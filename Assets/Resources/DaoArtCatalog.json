@@ -1,0 +1,5811 @@
+{
+  "gameName": "一符镇万妖",
+  "assets": [
+    {
+      "id": "preserved-ui__bg_courtyard_landscape",
+      "resource": "DaoArt/original-base__bg_courtyard_landscape",
+      "kind": "preserved-ui",
+      "sourceSha256": "86b72a2c6dd4fdac1e04d58feff5839bcd0f445143955800b388a4df16524fe3",
+      "width": 1672,
+      "height": 941,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "86b72a2c6dd4fdac1e04d58feff5839bcd0f445143955800b388a4df16524fe3",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/backgrounds/bg_courtyard_landscape.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__bg_courtyard_portrait",
+      "resource": "DaoArt/original-base__bg_courtyard_portrait",
+      "kind": "preserved-ui",
+      "sourceSha256": "7270768f412aef435fc2e7799bfd8ac527a2ca8d89f0312709eb6f33663256dd",
+      "width": 941,
+      "height": 1672,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7270768f412aef435fc2e7799bfd8ac527a2ca8d89f0312709eb6f33663256dd",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/backgrounds/bg_courtyard_portrait.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__hero_demo",
+      "resource": "DaoArt/preserved-ui__hero_demo",
+      "kind": "preserved-ui",
+      "sourceSha256": "daa2ed747fc003ab41bc6c4de779916c2614b092ccfd9702e52b1e118b453712",
+      "width": 1024,
+      "height": 1536,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "daa2ed747fc003ab41bc6c4de779916c2614b092ccfd9702e52b1e118b453712",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/characters/hero_demo.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__add_round",
+      "resource": "DaoArt/preserved-ui__add_round",
+      "kind": "preserved-ui",
+      "sourceSha256": "f5277030ba66d149d3ae6c0fac47cdf30efc4d551a9c6d840404057fd876f0f6",
+      "width": 91,
+      "height": 91,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f5277030ba66d149d3ae6c0fac47cdf30efc4d551a9c6d840404057fd876f0f6",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/add_round.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__button_primary",
+      "resource": "DaoArt/preserved-ui__button_primary",
+      "kind": "preserved-ui",
+      "sourceSha256": "e9e5ada2210d1f57741a3955b7166002c0a41142a92a40f089125678c1c5a24e",
+      "width": 376,
+      "height": 97,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        66,
+        30,
+        66,
+        30
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e9e5ada2210d1f57741a3955b7166002c0a41142a92a40f089125678c1c5a24e",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/button_primary.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__button_primary_disabled",
+      "resource": "DaoArt/preserved-ui__button_primary_disabled",
+      "kind": "preserved-ui",
+      "sourceSha256": "6b619c6c38adb5bee52f66d2854f950a9e760d9242ed628c935d1c0c5e4c1489",
+      "width": 376,
+      "height": 97,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        66,
+        30,
+        66,
+        30
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6b619c6c38adb5bee52f66d2854f950a9e760d9242ed628c935d1c0c5e4c1489",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/button_primary_disabled.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__button_primary_pressed",
+      "resource": "DaoArt/preserved-ui__button_primary_pressed",
+      "kind": "preserved-ui",
+      "sourceSha256": "c9f154c822ee5c3d9f8522ad3c35e3f7964752824a3c44a28f3a32b8d922f6ea",
+      "width": 376,
+      "height": 97,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        66,
+        30,
+        66,
+        30
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c9f154c822ee5c3d9f8522ad3c35e3f7964752824a3c44a28f3a32b8d922f6ea",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/button_primary_pressed.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__button_scheme",
+      "resource": "DaoArt/preserved-ui__button_scheme",
+      "kind": "preserved-ui",
+      "sourceSha256": "451990db93a0bba54cf0dc7856196c215ba8cc348672b00bf107a464505f5a32",
+      "width": 389,
+      "height": 79,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        30,
+        24,
+        30,
+        24
+      ],
+      "textureOnly": false,
+      "baselineSha256": "451990db93a0bba54cf0dc7856196c215ba8cc348672b00bf107a464505f5a32",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/button_scheme.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__button_secondary",
+      "resource": "DaoArt/preserved-ui__button_secondary",
+      "kind": "preserved-ui",
+      "sourceSha256": "96fe5fe53fb30def6e5ee8931179911cfd6a21be1d092359f69d5941cb2999f5",
+      "width": 271,
+      "height": 82,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        30,
+        27,
+        30,
+        27
+      ],
+      "textureOnly": false,
+      "baselineSha256": "96fe5fe53fb30def6e5ee8931179911cfd6a21be1d092359f69d5941cb2999f5",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/button_secondary.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__button_secondary_disabled",
+      "resource": "DaoArt/preserved-ui__button_secondary_disabled",
+      "kind": "preserved-ui",
+      "sourceSha256": "05fac93dd91faf4fca5cf4e759eee0c6536b57da250e2ab149ce557bae32476f",
+      "width": 271,
+      "height": 82,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        30,
+        27,
+        30,
+        27
+      ],
+      "textureOnly": false,
+      "baselineSha256": "05fac93dd91faf4fca5cf4e759eee0c6536b57da250e2ab149ce557bae32476f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/button_secondary_disabled.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__button_secondary_pressed",
+      "resource": "DaoArt/preserved-ui__button_secondary_pressed",
+      "kind": "preserved-ui",
+      "sourceSha256": "a7c713d6e494e173609751a35b8932565e0e85561378d67d5f18d02e8ad65199",
+      "width": 271,
+      "height": 82,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        30,
+        27,
+        30,
+        27
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a7c713d6e494e173609751a35b8932565e0e85561378d67d5f18d02e8ad65199",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/button_secondary_pressed.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__card_normal",
+      "resource": "DaoArt/preserved-ui__card_normal",
+      "kind": "preserved-ui",
+      "sourceSha256": "ad58f542cacdea60ef0e9bbae2d40819c7fa39a8a4ebedc1fc46d8d675ee27fa",
+      "width": 419,
+      "height": 135,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        21,
+        21,
+        21,
+        21
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ad58f542cacdea60ef0e9bbae2d40819c7fa39a8a4ebedc1fc46d8d675ee27fa",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/card_normal.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__card_paper",
+      "resource": "DaoArt/preserved-ui__card_paper",
+      "kind": "preserved-ui",
+      "sourceSha256": "3296c51cee62208be6f4af16d5009999384edb2dacaa6ef88f52eda2192e6d2e",
+      "width": 631,
+      "height": 198,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        27,
+        24,
+        27,
+        24
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3296c51cee62208be6f4af16d5009999384edb2dacaa6ef88f52eda2192e6d2e",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/card_paper.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__card_selected",
+      "resource": "DaoArt/preserved-ui__card_selected",
+      "kind": "preserved-ui",
+      "sourceSha256": "f8ad6f7d944af4f7c5b5c8daeb2d62ec45f977e579656fee7759d99f7b793260",
+      "width": 419,
+      "height": 135,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        21,
+        21,
+        21,
+        21
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f8ad6f7d944af4f7c5b5c8daeb2d62ec45f977e579656fee7759d99f7b793260",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/card_selected.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__checkbox_off",
+      "resource": "DaoArt/preserved-ui__checkbox_off",
+      "kind": "preserved-ui",
+      "sourceSha256": "76b6c9f4246d3e979010fe65002dc5566f816f4008892e2a6ef541a747f49407",
+      "width": 98,
+      "height": 98,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "76b6c9f4246d3e979010fe65002dc5566f816f4008892e2a6ef541a747f49407",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/checkbox_off.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__checkbox_on",
+      "resource": "DaoArt/preserved-ui__checkbox_on",
+      "kind": "preserved-ui",
+      "sourceSha256": "35cf5de473b3a6273b1e81113bf4f26852950f9057d1e15382ced690e6af250c",
+      "width": 98,
+      "height": 98,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "35cf5de473b3a6273b1e81113bf4f26852950f9057d1e15382ced690e6af250c",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/checkbox_on.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__close",
+      "resource": "DaoArt/preserved-ui__close",
+      "kind": "preserved-ui",
+      "sourceSha256": "26b3ccd040e44df84573174ab22bbfe72bceacc35dd96f5538c879ccfb8df3cc",
+      "width": 82,
+      "height": 82,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "26b3ccd040e44df84573174ab22bbfe72bceacc35dd96f5538c879ccfb8df3cc",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/close.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__cooldown_mask",
+      "resource": "DaoArt/preserved-ui__cooldown_mask",
+      "kind": "preserved-ui",
+      "sourceSha256": "ce551906cc4d6de1f6caabbb71f154e2c444d28811a5a30e63388864ad66e7de",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ce551906cc4d6de1f6caabbb71f154e2c444d28811a5a30e63388864ad66e7de",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/cooldown_mask.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__divider",
+      "resource": "DaoArt/preserved-ui__divider",
+      "kind": "preserved-ui",
+      "sourceSha256": "628ddbfc48a51b5c7e0375ad4fd25d734e559c051c5b69b41963fc9c3a40bbe3",
+      "width": 34,
+      "height": 661,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "628ddbfc48a51b5c7e0375ad4fd25d734e559c051c5b69b41963fc9c3a40bbe3",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/divider.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__dropdown_arrow",
+      "resource": "DaoArt/preserved-ui__dropdown_arrow",
+      "kind": "preserved-ui",
+      "sourceSha256": "3e7782d11939e08db08a68ac58e750394ba59f5dc97b74779b8cfc82b239172e",
+      "width": 36,
+      "height": 27,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3e7782d11939e08db08a68ac58e750394ba59f5dc97b74779b8cfc82b239172e",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/dropdown_arrow.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__item_slot_frame",
+      "resource": "DaoArt/preserved-ui__item_slot_frame",
+      "kind": "preserved-ui",
+      "sourceSha256": "fab13d1b2dd5bef7260209fc22fcbd15c9e5a835b83d359ed0d3b5b9d5a0e4a0",
+      "width": 134,
+      "height": 115,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "textureOnly": false,
+      "baselineSha256": "fab13d1b2dd5bef7260209fc22fcbd15c9e5a835b83d359ed0d3b5b9d5a0e4a0",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/item_slot_frame.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__item_slot_tile",
+      "resource": "DaoArt/preserved-ui__item_slot_tile",
+      "kind": "preserved-ui",
+      "sourceSha256": "e169239dce633412d6bfddfb91fd7a337d67f2efb27d9b9ade6ae1e496c306e0",
+      "width": 116,
+      "height": 98,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e169239dce633412d6bfddfb91fd7a337d67f2efb27d9b9ade6ae1e496c306e0",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/item_slot_tile.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__lantern",
+      "resource": "DaoArt/preserved-ui__lantern",
+      "kind": "preserved-ui",
+      "sourceSha256": "0ed0f5b0e7c18a683f44d3598f665cc6b00daea5f4368269f1ec464650af2224",
+      "width": 220,
+      "height": 393,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0ed0f5b0e7c18a683f44d3598f665cc6b00daea5f4368269f1ec464650af2224",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/lantern.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__list_row",
+      "resource": "DaoArt/preserved-ui__list_row",
+      "kind": "preserved-ui",
+      "sourceSha256": "706797419d8d1d8daa67b3915af7b53a01f760ae5590ed5214655985a79a155b",
+      "width": 851,
+      "height": 97,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        24,
+        19,
+        24,
+        19
+      ],
+      "textureOnly": false,
+      "baselineSha256": "706797419d8d1d8daa67b3915af7b53a01f760ae5590ed5214655985a79a155b",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/list_row.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__notice_icon",
+      "resource": "DaoArt/preserved-ui__notice_icon",
+      "kind": "preserved-ui",
+      "sourceSha256": "cbf6754ffe44bbbbf2c6fc31e27153e22b07debcd9072ac55188ed388aff510b",
+      "width": 47,
+      "height": 47,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "cbf6754ffe44bbbbf2c6fc31e27153e22b07debcd9072ac55188ed388aff510b",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/notice_icon.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__overlay_dim",
+      "resource": "DaoArt/preserved-ui__overlay_dim",
+      "kind": "preserved-ui",
+      "sourceSha256": "5deffa96b780e002ed9e903588f9e2f85d9dfefac1deb4e2523556b9571675c3",
+      "width": 16,
+      "height": 16,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "5deffa96b780e002ed9e903588f9e2f85d9dfefac1deb4e2523556b9571675c3",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/overlay_dim.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__panel_main",
+      "resource": "DaoArt/preserved-ui__panel_main",
+      "kind": "preserved-ui",
+      "sourceSha256": "7aba0f0d6834a5f70eeb29c4308d57f171594e3e9894921569fdd6a602720663",
+      "width": 1546,
+      "height": 743,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        97,
+        74,
+        97,
+        99
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7aba0f0d6834a5f70eeb29c4308d57f171594e3e9894921569fdd6a602720663",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/panel_main.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__paper_tile",
+      "resource": "DaoArt/preserved-ui__paper_tile",
+      "kind": "preserved-ui",
+      "sourceSha256": "1e49b07c8c1fd508ab4798d3b68c28dd827b2421afa6438a15f6c81175d26992",
+      "width": 375,
+      "height": 57,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1e49b07c8c1fd508ab4798d3b68c28dd827b2421afa6438a15f6c81175d26992",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/paper_tile.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__portrait_ring",
+      "resource": "DaoArt/preserved-ui__portrait_ring",
+      "kind": "preserved-ui",
+      "sourceSha256": "920d271ede006157ef337f2467f666d5189f5ee9d7ec4d0cde9ac5626a35d945",
+      "width": 91,
+      "height": 91,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "920d271ede006157ef337f2467f666d5189f5ee9d7ec4d0cde9ac5626a35d945",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/portrait_ring.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__section_header",
+      "resource": "DaoArt/preserved-ui__section_header",
+      "kind": "preserved-ui",
+      "sourceSha256": "98dc6c9898d54286999b7be1010e94019582b7232a24df8cfc714ecebbc0fbda",
+      "width": 422,
+      "height": 57,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        42,
+        20,
+        42,
+        20
+      ],
+      "textureOnly": false,
+      "baselineSha256": "98dc6c9898d54286999b7be1010e94019582b7232a24df8cfc714ecebbc0fbda",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/section_header.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__section_plate",
+      "resource": "DaoArt/preserved-ui__section_plate",
+      "kind": "preserved-ui",
+      "sourceSha256": "0233d6e1ba16bd2b4b7c11a5a4680ef61fae9b1c6b161c3f3d28f047d23c305f",
+      "width": 433,
+      "height": 72,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        76,
+        16,
+        72,
+        21
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0233d6e1ba16bd2b4b7c11a5a4680ef61fae9b1c6b161c3f3d28f047d23c305f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/section_plate.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__slider_fill",
+      "resource": "DaoArt/preserved-ui__slider_fill",
+      "kind": "preserved-ui",
+      "sourceSha256": "6613b6f5a4ac1d03e1e92082efc92fd61c339b98d04523ac2a289bdac75acf0f",
+      "width": 60,
+      "height": 23,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6613b6f5a4ac1d03e1e92082efc92fd61c339b98d04523ac2a289bdac75acf0f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/slider_fill.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__slider_thumb",
+      "resource": "DaoArt/preserved-ui__slider_thumb",
+      "kind": "preserved-ui",
+      "sourceSha256": "9cab35f55f601663f5f0020600e5815b81de09e303262ddda4be2571207d2aef",
+      "width": 51,
+      "height": 51,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9cab35f55f601663f5f0020600e5815b81de09e303262ddda4be2571207d2aef",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/slider_thumb.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__slider_track",
+      "resource": "DaoArt/preserved-ui__slider_track",
+      "kind": "preserved-ui",
+      "sourceSha256": "f35d337bd76d4481db6636aba64172c0d86621fbddc043f3af1c6f7e1ae9697f",
+      "width": 324,
+      "height": 23,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f35d337bd76d4481db6636aba64172c0d86621fbddc043f3af1c6f7e1ae9697f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/slider_track.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__slot_selection",
+      "resource": "DaoArt/preserved-ui__slot_selection",
+      "kind": "preserved-ui",
+      "sourceSha256": "b2b403c507f3e51ab3f07499f07df566f007f269a261065b55b68e507c03da37",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "textureOnly": false,
+      "baselineSha256": "b2b403c507f3e51ab3f07499f07df566f007f269a261065b55b68e507c03da37",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/slot_selection.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__stat_field",
+      "resource": "DaoArt/preserved-ui__stat_field",
+      "kind": "preserved-ui",
+      "sourceSha256": "c175e6e627776393cb7371df797ebe88bdfa0916769829269089ee22ac9b8c46",
+      "width": 273,
+      "height": 62,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c175e6e627776393cb7371df797ebe88bdfa0916769829269089ee22ac9b8c46",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/stat_field.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__status_offline",
+      "resource": "DaoArt/preserved-ui__status_offline",
+      "kind": "preserved-ui",
+      "sourceSha256": "0a821ae6ec37a9713a2d8a2bbacda259e185e10590b39b3e8893da0feb047263",
+      "width": 30,
+      "height": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0a821ae6ec37a9713a2d8a2bbacda259e185e10590b39b3e8893da0feb047263",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/status_offline.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__status_online",
+      "resource": "DaoArt/preserved-ui__status_online",
+      "kind": "preserved-ui",
+      "sourceSha256": "9a953fce2f65e4189086d692d9671df706898fe0fa2883b44837fe72ec254011",
+      "width": 30,
+      "height": 33,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9a953fce2f65e4189086d692d9671df706898fe0fa2883b44837fe72ec254011",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/status_online.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__step_minus",
+      "resource": "DaoArt/preserved-ui__step_minus",
+      "kind": "preserved-ui",
+      "sourceSha256": "e788695456c8d65c590bf0b35fbfc027b7baaccb4e42ae39983fb72e529feaa6",
+      "width": 66,
+      "height": 65,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e788695456c8d65c590bf0b35fbfc027b7baaccb4e42ae39983fb72e529feaa6",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/step_minus.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__step_plate",
+      "resource": "DaoArt/preserved-ui__step_plate",
+      "kind": "preserved-ui",
+      "sourceSha256": "e90a79a03cfc48f8716c57c39bfeb922e3d3f4c052642c8d1c1b90c5b5358033",
+      "width": 66,
+      "height": 65,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e90a79a03cfc48f8716c57c39bfeb922e3d3f4c052642c8d1c1b90c5b5358033",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/step_plate.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__step_plus",
+      "resource": "DaoArt/preserved-ui__step_plus",
+      "kind": "preserved-ui",
+      "sourceSha256": "cc5a01c6224ab1d2c5b29e448ccd8a18d4fd30d431dd068c279d598f2237e71f",
+      "width": 66,
+      "height": 65,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "cc5a01c6224ab1d2c5b29e448ccd8a18d4fd30d431dd068c279d598f2237e71f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/step_plus.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__tab_horizontal",
+      "resource": "DaoArt/preserved-ui__tab_horizontal",
+      "kind": "preserved-ui",
+      "sourceSha256": "c5dda5483942a74e0a831f853b9ee5c10ffe46c778960b188fb909617a6aaa65",
+      "width": 279,
+      "height": 71,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        27,
+        24,
+        27,
+        24
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c5dda5483942a74e0a831f853b9ee5c10ffe46c778960b188fb909617a6aaa65",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/tab_horizontal.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__tab_vertical_normal",
+      "resource": "DaoArt/preserved-ui__tab_vertical_normal",
+      "kind": "preserved-ui",
+      "sourceSha256": "6e25333add80f2325ec87c6f58022444453eb7373f4483c817a55ff165b985cc",
+      "width": 97,
+      "height": 127,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        13,
+        21,
+        29,
+        21
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6e25333add80f2325ec87c6f58022444453eb7373f4483c817a55ff165b985cc",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/tab_vertical_normal.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__tab_vertical_selected",
+      "resource": "DaoArt/preserved-ui__tab_vertical_selected",
+      "kind": "preserved-ui",
+      "sourceSha256": "67ac18f09129d07a0b52aabdf90e34ae62f3c16e7fb7b8730f10713d2f5f5fb9",
+      "width": 97,
+      "height": 127,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        13,
+        21,
+        24,
+        21
+      ],
+      "textureOnly": false,
+      "baselineSha256": "67ac18f09129d07a0b52aabdf90e34ae62f3c16e7fb7b8730f10713d2f5f5fb9",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/tab_vertical_selected.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__tassel",
+      "resource": "DaoArt/preserved-ui__tassel",
+      "kind": "preserved-ui",
+      "sourceSha256": "20abbf34762758034e2c87749111a3c06dedf74d013cadc7aa997502517776a5",
+      "width": 30,
+      "height": 81,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "20abbf34762758034e2c87749111a3c06dedf74d013cadc7aa997502517776a5",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/tassel.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__title_plate",
+      "resource": "DaoArt/preserved-ui__title_plate",
+      "kind": "preserved-ui",
+      "sourceSha256": "b9a01536ef28813328ea538341925106c0b7fe84fe910af49e9b93abef8c96a8",
+      "width": 655,
+      "height": 110,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "b9a01536ef28813328ea538341925106c0b7fe84fe910af49e9b93abef8c96a8",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/common/title_plate.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__badge_compass",
+      "resource": "DaoArt/preserved-ui__badge_compass",
+      "kind": "preserved-ui",
+      "sourceSha256": "1b415e8aaf92a22801e2413d6312648445140d3d399e73de60b89f17a0ad1b5c",
+      "width": 120,
+      "height": 120,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1b415e8aaf92a22801e2413d6312648445140d3d399e73de60b89f17a0ad1b5c",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/badge_compass.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__badge_lotus",
+      "resource": "DaoArt/preserved-ui__badge_lotus",
+      "kind": "preserved-ui",
+      "sourceSha256": "15f4ad1ea7ac089d4fefe25f2fae3d46cc459996639afb8192aee3bd84ca0429",
+      "width": 120,
+      "height": 120,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "15f4ad1ea7ac089d4fefe25f2fae3d46cc459996639afb8192aee3bd84ca0429",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/badge_lotus.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__badge_taiji",
+      "resource": "DaoArt/preserved-ui__badge_taiji",
+      "kind": "preserved-ui",
+      "sourceSha256": "c652c5f8377541bed5c8d6c3d23ef32fe1677b9a406f80f6805e44f70846feac",
+      "width": 120,
+      "height": 120,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c652c5f8377541bed5c8d6c3d23ef32fe1677b9a406f80f6805e44f70846feac",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/badge_taiji.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__icon_boots",
+      "resource": "DaoArt/preserved-ui__icon_boots",
+      "kind": "preserved-ui",
+      "sourceSha256": "b980fcec5f8e7307174d45f8f74ef432dfbbbf5f3343c2067976af1a9cdbe2f5",
+      "width": 600,
+      "height": 600,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "b980fcec5f8e7307174d45f8f74ef432dfbbbf5f3343c2067976af1a9cdbe2f5",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/icon_boots.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__icon_gourd",
+      "resource": "DaoArt/preserved-ui__icon_gourd",
+      "kind": "preserved-ui",
+      "sourceSha256": "20eeab348181ca6dc8c24440f6ed8abddb6bf477e5055f74e79a72550088bb99",
+      "width": 600,
+      "height": 600,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "20eeab348181ca6dc8c24440f6ed8abddb6bf477e5055f74e79a72550088bb99",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/icon_gourd.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__icon_pavilion",
+      "resource": "DaoArt/preserved-ui__icon_pavilion",
+      "kind": "preserved-ui",
+      "sourceSha256": "e85ad587ac4a3a68a3afe0b704f2f20a0c871e6088e0967be129f26bd0205a15",
+      "width": 120,
+      "height": 120,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e85ad587ac4a3a68a3afe0b704f2f20a0c871e6088e0967be129f26bd0205a15",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/icon_pavilion.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__icon_scroll",
+      "resource": "DaoArt/preserved-ui__icon_scroll",
+      "kind": "preserved-ui",
+      "sourceSha256": "dac54bf8263f566c4f35d837fd02b5d08eb3deb7db7aecb87df31ad337da6232",
+      "width": 600,
+      "height": 600,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "dac54bf8263f566c4f35d837fd02b5d08eb3deb7db7aecb87df31ad337da6232",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/icon_scroll.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__icon_sword",
+      "resource": "DaoArt/preserved-ui__icon_sword",
+      "kind": "preserved-ui",
+      "sourceSha256": "4f10322dbfced9be6135fb37b07e20ee101df3b05a8954d448aeecd488be2c7f",
+      "width": 600,
+      "height": 600,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "4f10322dbfced9be6135fb37b07e20ee101df3b05a8954d448aeecd488be2c7f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/icon_sword.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__icon_talisman",
+      "resource": "DaoArt/preserved-ui__icon_talisman",
+      "kind": "preserved-ui",
+      "sourceSha256": "d37bacddf236139086ef718493ad9ea974c56a72957fc590dc37aa7fa7ee8107",
+      "width": 600,
+      "height": 600,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d37bacddf236139086ef718493ad9ea974c56a72957fc590dc37aa7fa7ee8107",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/icon_talisman.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__reward_coin_tile",
+      "resource": "DaoArt/preserved-ui__reward_coin_tile",
+      "kind": "preserved-ui",
+      "sourceSha256": "a01e72ecfb786f61d116f2960fd97d7386a083a9d97335ca9140598522f8c4d1",
+      "width": 116,
+      "height": 98,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a01e72ecfb786f61d116f2960fd97d7386a083a9d97335ca9140598522f8c4d1",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/reward_coin_tile.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__reward_crystal_tile",
+      "resource": "DaoArt/preserved-ui__reward_crystal_tile",
+      "kind": "preserved-ui",
+      "sourceSha256": "0cdd4ef4c8838409317d55a4217b3ffb286673920886cc979aa3395cc8d35d55",
+      "width": 116,
+      "height": 98,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0cdd4ef4c8838409317d55a4217b3ffb286673920886cc979aa3395cc8d35d55",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/reward_crystal_tile.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__reward_gourd_tile",
+      "resource": "DaoArt/preserved-ui__reward_gourd_tile",
+      "kind": "preserved-ui",
+      "sourceSha256": "0b2c964de6c69f505f7186939f3045060b5395cf5a8aefee3607858be28fd6b5",
+      "width": 116,
+      "height": 98,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0b2c964de6c69f505f7186939f3045060b5395cf5a8aefee3607858be28fd6b5",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/reward_gourd_tile.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__reward_mooncake_tile",
+      "resource": "DaoArt/preserved-ui__reward_mooncake_tile",
+      "kind": "preserved-ui",
+      "sourceSha256": "4c4de1f818220aa09c31bda174d0ff78678ee397367022794c43859ebdd45f51",
+      "width": 116,
+      "height": 98,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "4c4de1f818220aa09c31bda174d0ff78678ee397367022794c43859ebdd45f51",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/icons/reward_mooncake_tile.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__boss01_E",
+      "resource": "DaoArt/preserved-ui__boss01_E",
+      "kind": "preserved-ui",
+      "sourceSha256": "ebcfc3acffcf5f4b54190e3954e3e16dc280c3829447d00e55c601cf2113bc4f",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ebcfc3acffcf5f4b54190e3954e3e16dc280c3829447d00e55c601cf2113bc4f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/boss01/boss01_E.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__boss01_target",
+      "resource": "DaoArt/preserved-ui__boss01_target",
+      "kind": "preserved-ui",
+      "sourceSha256": "88ef97b4e884352a24c1b3b770694671f1a26921532dd89150296cf58165bab9",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "88ef97b4e884352a24c1b3b770694671f1a26921532dd89150296cf58165bab9",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/boss01/boss01_target.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__elite01_E",
+      "resource": "DaoArt/preserved-ui__elite01_E",
+      "kind": "preserved-ui",
+      "sourceSha256": "f48097dd016557281ee9740e140fbd426967a65a49aba49e1610cbbda07af5ed",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f48097dd016557281ee9740e140fbd426967a65a49aba49e1610cbbda07af5ed",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/elite01/elite01_E.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__elite01_target",
+      "resource": "DaoArt/preserved-ui__elite01_target",
+      "kind": "preserved-ui",
+      "sourceSha256": "f5777be14756356a8d66e71024340ef1342f5e6657cec9a4be0291f563468042",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f5777be14756356a8d66e71024340ef1342f5e6657cec9a4be0291f563468042",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/elite01/elite01_target.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob01_E",
+      "resource": "DaoArt/preserved-ui__mob01_E",
+      "kind": "preserved-ui",
+      "sourceSha256": "1e0e80f8cf0fb98ba8467f9805b0c26fdaa24def1b5cda1761003ff0b6be9e4c",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1e0e80f8cf0fb98ba8467f9805b0c26fdaa24def1b5cda1761003ff0b6be9e4c",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob01/mob01_E.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob01_portrait",
+      "resource": "DaoArt/preserved-ui__mob01_portrait",
+      "kind": "preserved-ui",
+      "sourceSha256": "319df0bbbc134a2c8b82f71f7e1c8ce2fd47687ec1db808cee85a318c20b5546",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "319df0bbbc134a2c8b82f71f7e1c8ce2fd47687ec1db808cee85a318c20b5546",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob01/mob01_portrait.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob01_target",
+      "resource": "DaoArt/preserved-ui__mob01_target",
+      "kind": "preserved-ui",
+      "sourceSha256": "d5dc18592ad7b0265af055b59f04cd33c1f70de5f6e8fd5254788343d8b19482",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d5dc18592ad7b0265af055b59f04cd33c1f70de5f6e8fd5254788343d8b19482",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob01/mob01_target.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob02_E",
+      "resource": "DaoArt/preserved-ui__mob02_E",
+      "kind": "preserved-ui",
+      "sourceSha256": "84339de75ff92d7a877de962b2be3663fbc3f61d1123f2ae4f9052a3fd4288f1",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "84339de75ff92d7a877de962b2be3663fbc3f61d1123f2ae4f9052a3fd4288f1",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob02/mob02_E.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob02_target",
+      "resource": "DaoArt/preserved-ui__mob02_target",
+      "kind": "preserved-ui",
+      "sourceSha256": "84f29be922b5d7e7993cf67a899b6ade6cff8a777dc4cd3202cf4abe42e68edc",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "84f29be922b5d7e7993cf67a899b6ade6cff8a777dc4cd3202cf4abe42e68edc",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob02/mob02_target.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob03_E",
+      "resource": "DaoArt/preserved-ui__mob03_E",
+      "kind": "preserved-ui",
+      "sourceSha256": "2f70c9a67e49f3380619218c5081ce051e5afb4055871dff537e844629d1ba69",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2f70c9a67e49f3380619218c5081ce051e5afb4055871dff537e844629d1ba69",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob03/mob03_E.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob03_target",
+      "resource": "DaoArt/preserved-ui__mob03_target",
+      "kind": "preserved-ui",
+      "sourceSha256": "c5d774bfd0b0d61b44548b7aa3c57b6cb848f9cff9c53229355c0715d7c329f5",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c5d774bfd0b0d61b44548b7aa3c57b6cb848f9cff9c53229355c0715d7c329f5",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob03/mob03_target.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob04_E",
+      "resource": "DaoArt/preserved-ui__mob04_E",
+      "kind": "preserved-ui",
+      "sourceSha256": "cd709131437fd595bf46a54554ec3b78bc91aa41bfbfdc3f783156fe40cac833",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "cd709131437fd595bf46a54554ec3b78bc91aa41bfbfdc3f783156fe40cac833",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob04/mob04_E.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "preserved-ui__mob04_target",
+      "resource": "DaoArt/preserved-ui__mob04_target",
+      "kind": "preserved-ui",
+      "sourceSha256": "bc8e48453cd99dced67955a423fae45bf74d1556b6457aa8ffd351e81e954bae",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "bc8e48453cd99dced67955a423fae45bf74d1556b6457aa8ffd351e81e954bae",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/preserved-ui/monsters/mob04/mob04_target.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "original-base__orig_mob01_runtime_E",
+      "resource": "DaoArt/original-base__orig_mob01_runtime_E",
+      "kind": "original-base",
+      "sourceSha256": "5808c1cfc68be80bed4f153577d06f1a4bdfb0579b4df444697489461cb2e7ed",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1a2e274eb5bb938437310c582d5f4cb27e4b2aaefd7218117f6ce3de033d3e06",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob01_runtime_E.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob01_portrait",
+      "resource": "DaoArt/original-base__orig_mob01_portrait",
+      "kind": "original-base",
+      "sourceSha256": "41ad571908cd54eb745e88d4e489214de8dd7257b4d85e00e397b04c4ff2a268",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "630edb22e633a4a833da9159476b8c6dad71edd5ad034056a47ec768fd52d6db",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob01_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob01_target",
+      "resource": "DaoArt/original-base__orig_mob01_target",
+      "kind": "original-base",
+      "sourceSha256": "5afcac1a2b12d255d0d2a952b82733a5d7625978085066d61533e737ec699926",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "b2be33e512ef745ca4c9e03aa79b9f7cf8d649887446135d220642a17cf75d55",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob01_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob02_runtime_E",
+      "resource": "DaoArt/original-base__orig_mob02_runtime_E",
+      "kind": "original-base",
+      "sourceSha256": "1c0a660fba40f8e7e7568aaf29a556b67b23df94d5ad3d3ebb0aacf6bdfec84d",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "67f5b9b97235f3e9f4429db74846340314569dfcc485a4e15948a3308318fd06",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob02_runtime_E.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob02_portrait",
+      "resource": "DaoArt/original-base__orig_mob02_portrait",
+      "kind": "original-base",
+      "sourceSha256": "1db16a50e59f65ac2406391589b5384ae56f5fd1f38c5071d8c8c91bdb77f77b",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8927098c8dc7bce6c043a33158da2ce81c4f13af862959833451711d14b1e893",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob02_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob02_target",
+      "resource": "DaoArt/original-base__orig_mob02_target",
+      "kind": "original-base",
+      "sourceSha256": "523dcc9fbaf4b288a539980938f2eafa2600f66fcdb0cdbb201b5e915219db03",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "cdd4f9acd4c738e8cd332899cd606e71b09161b53fd89f4657fac9f7d5dd0266",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob02_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob03_runtime_E",
+      "resource": "DaoArt/original-base__orig_mob03_runtime_E",
+      "kind": "original-base",
+      "sourceSha256": "e872d68b792b36d27e47e96617fc99d0cf22ac957dd15ea309a9d13c15b08d2a",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "44d301453f2ce88371aa4c112e9ba5beafe95af4c7b695591f923eb59be9b3ef",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob03_runtime_E.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob03_portrait",
+      "resource": "DaoArt/original-base__orig_mob03_portrait",
+      "kind": "original-base",
+      "sourceSha256": "f7b790be4edf818bc46730e5d4282319625cc3d69924213de6184e7d82ac24d8",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e6ce6172397a5480e6fcae7f7bb1887ac5d5eab64af4d58142b73edea9c712b8",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob03_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob03_target",
+      "resource": "DaoArt/original-base__orig_mob03_target",
+      "kind": "original-base",
+      "sourceSha256": "9ef3e095b52dc15495b806d14a3b2811910356cccf812a5a13dd65f6d306b9fe",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "fd37b6979b44848455341e385bf478bb10d7b0c99afa99cab9c861991b315939",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob03_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob04_runtime_E",
+      "resource": "DaoArt/original-base__orig_mob04_runtime_E",
+      "kind": "original-base",
+      "sourceSha256": "7fff263551c4a164074486825b7c4da77490da182a99f4beade02205e75e7e2e",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "dbdfd25234153a928d16ec21e4b72dda01b5a85a2656ed7013923e88883e23b6",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob04_runtime_E.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob04_portrait",
+      "resource": "DaoArt/original-base__orig_mob04_portrait",
+      "kind": "original-base",
+      "sourceSha256": "17fa54655235eee4c2ab3d35653c3f3ba40d83af5cb48b91471018743f9cd924",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6ce4193df05b3197becde424c6e80052a0b5bed32fbd108e24b65bd66b1d5f3d",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob04_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_mob04_target",
+      "resource": "DaoArt/original-base__orig_mob04_target",
+      "kind": "original-base",
+      "sourceSha256": "c8950ebe8d97269d2699e80121b8d44bc186b1452f504211e69ee376d6307f5d",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e6165b35fb808d3af4a8fb0c9dbd6a3b13dd0b8b9190f68a5901125fca382482",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_mob04_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_boss_minor_runtime_E",
+      "resource": "DaoArt/original-base__orig_boss_minor_runtime_E",
+      "kind": "original-base",
+      "sourceSha256": "f2f7bc889ee6faa4c40a6f3cd3152de6c3967963e273f561a61c5e296819e78a",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f718cc687a20f74808e121af3178d330a67466b357854b024e6bc23986de8e09",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_boss_minor_runtime_E.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_boss_minor_portrait",
+      "resource": "DaoArt/original-base__orig_boss_minor_portrait",
+      "kind": "original-base",
+      "sourceSha256": "f93894a82330d1e8d8956aae8291d9e87cd1a26db242e8a283c9ee5905212582",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "949c0d0bebba0c40b9e5a733ee541190b009b75742cc1305fee0aae5a7a66e82",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_boss_minor_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_boss_minor_target",
+      "resource": "DaoArt/original-base__orig_boss_minor_target",
+      "kind": "original-base",
+      "sourceSha256": "afb68224cae367eae958b84845aa334dd4471430729ee36bfbb4b3b89ba382c3",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ff8da2cf2abfca91e0fdb51a7df935cce1e8c5cc6c42a9de8613ec0595a6b53f",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_boss_minor_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_boss01_runtime_E",
+      "resource": "DaoArt/original-base__orig_boss01_runtime_E",
+      "kind": "original-base",
+      "sourceSha256": "ee8b1120707a7b1bf3fde57556bbf0c0b4812afef7e661b4f04b0c5a6391ec9c",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "fa41e00123dd9a02b394c26298f347b3f6a3519d8d6535f1a220e99c07a41559",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_boss01_runtime_E.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_boss01_portrait",
+      "resource": "DaoArt/original-base__orig_boss01_portrait",
+      "kind": "original-base",
+      "sourceSha256": "34a18adfea4ab825ce6970d0cd53d3f64d4ec80e0a014c0fc35cd53fefbd6500",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "42c5495479f4f247e6ff07a6ca2ec99c47c3832cc765ccf26fcafa8cdeea6a96",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_boss01_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__orig_boss01_target",
+      "resource": "DaoArt/original-base__orig_boss01_target",
+      "kind": "original-base",
+      "sourceSha256": "7f284197e832952302d99d43dadc868379c7f3d03844196255d3706df163f8d7",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "073adca34d55aa964a0bbbc3e065c8a1003bb2053ea41c101252557c5802feea",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__orig_boss01_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__panel_main",
+      "resource": "DaoArt/original-base__panel_main",
+      "kind": "original-base",
+      "sourceSha256": "5bdf33f8830b357e6ecb9ffeb87d28a7e52ca8112413915c7ff082a7150f2b01",
+      "width": 604,
+      "height": 627,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d97f410d20a07a1e06b43d6890dcf7d98f4b36b06d6e8a6662932c464e13267c",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__panel_main.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__card_normal",
+      "resource": "DaoArt/original-base__card_normal",
+      "kind": "original-base",
+      "sourceSha256": "e3c0ec2e8f646bd428b18d82852b631735e3c3a9e88414643dde63d196f7ea7e",
+      "width": 475,
+      "height": 704,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "67142fc5227eedc474c31c5afa05ff61041e970db8f6a85bac05f42496026deb",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__card_normal.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__card_selected",
+      "resource": "DaoArt/original-base__card_selected",
+      "kind": "original-base",
+      "sourceSha256": "e138133f12c1c36d47cb0e689e586aba8ee281ccf286539d2395f958bfc03418",
+      "width": 475,
+      "height": 704,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8976ed85831ffb503181aef04285409bedfb5a5ae6dfd1c9a6cc0098ab184bd0",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__card_selected.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__title_plate",
+      "resource": "DaoArt/original-base__title_plate",
+      "kind": "original-base",
+      "sourceSha256": "f0b3d97f50fb53c5e78a672d21d641477bdcbf652f472c694cf0a8129cc66d6a",
+      "width": 562,
+      "height": 152,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "adc27cb8bdb50b39e78413a4b1e9f19d50ec0cff07be80b6b1277bd6385e8a2c",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__title_plate.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__button_primary",
+      "resource": "DaoArt/original-base__button_primary",
+      "kind": "original-base",
+      "sourceSha256": "9cddbf330552234ebac1a325f61f4155c2108456d3aeded227846d7bc336feb4",
+      "width": 435,
+      "height": 142,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        50,
+        34,
+        50,
+        34
+      ],
+      "textureOnly": false,
+      "baselineSha256": "381d4f6e95e5da37446fe41411160aaa71ae05423abc4e3c548526332bb39ee9",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__button_primary.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__button_secondary",
+      "resource": "DaoArt/original-base__button_secondary",
+      "kind": "original-base",
+      "sourceSha256": "23bc9d41ae43ae9242efc95966d69671eb8e44a538cbc689a86c1e388a815bc2",
+      "width": 446,
+      "height": 141,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        50,
+        34,
+        50,
+        34
+      ],
+      "textureOnly": false,
+      "baselineSha256": "fa30c922cd8194ee30ba14614e2625a68d2a37f24058f142d055218e639a1da2",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__button_secondary.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__icon_sword",
+      "resource": "DaoArt/abilities__icon_sword",
+      "kind": "original-base",
+      "sourceSha256": "fa68ba9179e4af7a6d352066d59dd3c5a2199b49be8f5fede189fd7dac4bc259",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "dbf1fff5f1a25872471adca5ef8397b280001f68731404d1d22bdf5c03020da1",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__icon_sword.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__icon_protection",
+      "resource": "DaoArt/abilities__icon_protection",
+      "kind": "original-base",
+      "sourceSha256": "b8f388cd374ddd300c81b398173a244b492809cb2728526e879502dbf66bdaa0",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "92ef2a57e07da95e22a39fcfc0de8a15ad93c3b7a6b8fba3cc1c2fa5f99e86fd",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__icon_protection.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__icon_gourd",
+      "resource": "DaoArt/abilities__icon_gourd",
+      "kind": "original-base",
+      "sourceSha256": "9f07b73fea559fdb3e24b267296bc11ef698f6c3f828e63f4bf7c130539db013",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0c315e057fa88e5ab14ec7905c214e362784778e2a2e283b49bcbfe043814435",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__icon_gourd.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__icon_thunder",
+      "resource": "DaoArt/abilities__icon_thunder",
+      "kind": "original-base",
+      "sourceSha256": "dd528f0a2e6cefc43ea48598ac6a32d2a840b77269e822da25ba0348d6cb0ef9",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6eab93c5d8d70022a7864c8fe831ae33515242470a97ac590af84e523cc450c1",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__icon_thunder.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__hero_daotong",
+      "resource": "DaoArt/original-base__hero_daotong",
+      "kind": "original-base",
+      "sourceSha256": "78ea2578b82a071d08ee5abe1090294553dbefe6894e7c07bf80bb45ba191773",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f9f45f52c6ce6d91124cdf34bda716702ec8e12eb35ffc7b3b61d3e4d4074e62",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__hero_daotong.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__hero_lingyi",
+      "resource": "DaoArt/original-base__hero_lingyi",
+      "kind": "original-base",
+      "sourceSha256": "f51a67850b2c3d89ec2903cce544bb9f5cbf48ab499b790684d4467f96ef4877",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "10cd58ca8f0c3fc2965ba93efd45af192cc31c6416ca2ce6819082632bc07498",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__hero_lingyi.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__hero_leixiu",
+      "resource": "DaoArt/original-base__hero_leixiu",
+      "kind": "original-base",
+      "sourceSha256": "0bec63135d7d89a688987ecaa3bab27c75c068ade3572beda572e4c0ea1dd017",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "442ea1aa1cfc11a275b209eeb6e458608609b04f327cf00953341b19205213bd",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/original-base__hero_leixiu.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__item_bomb",
+      "resource": "DaoArt/original-base__item_bomb",
+      "kind": "original-base",
+      "sourceSha256": "d411ba692b069ecf96b2a2c9378027570460eaecdee278db22a9d3ab9f744198",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7c3e236ca46ff50af81d639f0186cdb497a7b07dca4d3ba7435d6658b9171f6e",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__item_bomb.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__item_magnet",
+      "resource": "DaoArt/original-base__item_magnet",
+      "kind": "original-base",
+      "sourceSha256": "6cf46fac81785b013b4cc097e34e3fc3f5c21f37f27ad103b38634484f5c8050",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a62f3f05ccda0738f2a1d2f15ecd2dde9c0c928b1d95d56eed6008d3d6f2f362",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__item_magnet.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__item_heal",
+      "resource": "DaoArt/original-base__item_heal",
+      "kind": "original-base",
+      "sourceSha256": "790fdb3c0ca1673622ff258d2a7a47454b974531a2343470d54fa1313a8ecb34",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9d41a40cfd6eebd110c32b9aad799553fdb5e334f9aa8c762604e148dc37eefe",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__item_heal.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__item_regen",
+      "resource": "DaoArt/original-base__item_regen",
+      "kind": "original-base",
+      "sourceSha256": "7b7c8382aede7344dafeb34b70944dca9eec55d05ce224ebf615505a9ec73644",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "5d41b6fc7a1fb601cbe8fad44c905c26c25fd37c9e1f4c5fd7df2029d3e5b9e7",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__item_regen.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__chest_closed",
+      "resource": "DaoArt/original-base__chest_closed",
+      "kind": "original-base",
+      "sourceSha256": "9c3c3983516ea59a6e7736e03be262c2c77703185b172898ceb8506a05169578",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e6ea6057fe8369fc53e19cf7ab70e47b2cb4cd23291545f31339f20fcbe72682",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__chest_closed.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__chest_opening",
+      "resource": "DaoArt/original-base__chest_opening",
+      "kind": "original-base",
+      "sourceSha256": "0621c76cbdbbcdd34655cd6565459d578206982d4369a08e3d1a69ffb5fbd025",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f090151c1e26ddda45f12f3c49aa9ad3a6f7bfddfdb267bf83ef1094ae56b5c0",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__chest_opening.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__chest_open",
+      "resource": "DaoArt/original-base__chest_open",
+      "kind": "original-base",
+      "sourceSha256": "47fd7afad0c33164abcf48eb907e15e45213849a1ec691b3a4b143c1877da6c4",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2b9b28e221a0d66d2ba96cddcc3daa450594780176ace27b17812f2d069355f7",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__chest_open.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__bg_courtyard_landscape",
+      "resource": "DaoArt/original-base__bg_courtyard_landscape",
+      "kind": "original-base",
+      "sourceSha256": "86b72a2c6dd4fdac1e04d58feff5839bcd0f445143955800b388a4df16524fe3",
+      "width": 1672,
+      "height": 941,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "86b72a2c6dd4fdac1e04d58feff5839bcd0f445143955800b388a4df16524fe3",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/original-base/context/bg_courtyard_landscape.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "original-base__bg_courtyard_portrait",
+      "resource": "DaoArt/original-base__bg_courtyard_portrait",
+      "kind": "original-base",
+      "sourceSha256": "7270768f412aef435fc2e7799bfd8ac527a2ca8d89f0312709eb6f33663256dd",
+      "width": 941,
+      "height": 1672,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7270768f412aef435fc2e7799bfd8ac527a2ca8d89f0312709eb6f33663256dd",
+      "runtimeOverride": false,
+      "sourceFile": "assets/final/original-base/context/bg_courtyard_portrait.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "original-base__panel_surface",
+      "resource": "DaoArt/original-base__panel_surface",
+      "kind": "original-base",
+      "sourceSha256": "ff4dda33e949e1170f80447a8f947b5a990ae0b0a16d4d650a3bedeb340d3f0e",
+      "width": 718,
+      "height": 376,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        90,
+        90,
+        90,
+        90
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c8694f59ff5562c71d58b61f7fd1619e662afbc103b7adaecd3d4831193a47cb",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__panel_surface.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "original-base__panel_small",
+      "resource": "DaoArt/original-base__panel_small",
+      "kind": "original-base",
+      "sourceSha256": "b6aa26d80fdb6db1f41b70a5d0b4b04c59796af341bba9e8c957b6b496f471c8",
+      "width": 359,
+      "height": 188,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d98b10756f20121447a5ae9c7fe7129f70ecf9e515b4480e9a98714b74a84cc3",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/original-base__panel_small.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_lightsaber",
+      "resource": "DaoArt/abilities__ability_lightsaber",
+      "kind": "abilities",
+      "sourceSha256": "1bde4a42aefdc7a0c603eb93536c8731e827426b34507389007eebe1f17a75ce",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6f37d05caafbe4ac3ca8dec2b89462222d8c7eb345cec451c347f405fb6e52f8",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_lightsaber.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_machete",
+      "resource": "DaoArt/abilities__ability_machete",
+      "kind": "abilities",
+      "sourceSha256": "5a694f12195292e6c3b9ebd97a9e68c1e78b93e3d8781cb249803a1a25b4d864",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ccca6c88e29f51d6a7376536378d108b386740637dd8228c72b92af426f94dd2",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_machete.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_lifesteal",
+      "resource": "DaoArt/abilities__ability_lifesteal",
+      "kind": "abilities",
+      "sourceSha256": "d6c90c1ea619f50a92b71cd29b2f81bf2bbd727b306cba2f607dbb9a5a763857",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0cfddaf3735d19f9b5a2d79a9a57756f7371469bba18c4478d9ac85396cebf36",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_lifesteal.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__icon_gourd",
+      "resource": "DaoArt/abilities__icon_gourd",
+      "kind": "abilities",
+      "sourceSha256": "9f07b73fea559fdb3e24b267296bc11ef698f6c3f828e63f4bf7c130539db013",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0c315e057fa88e5ab14ec7905c214e362784778e2a2e283b49bcbfe043814435",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__icon_gourd.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_bat",
+      "resource": "DaoArt/abilities__ability_bat",
+      "kind": "abilities",
+      "sourceSha256": "771c430fb76f7f4b7eb401a6162081b3d23282f0b9d3bbda3a735d81326c40b4",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8bbc7172586350f0b80870c82c25dab0d8febbcedbe348da951052755bc274da",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_bat.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_dagger",
+      "resource": "DaoArt/abilities__ability_dagger",
+      "kind": "abilities",
+      "sourceSha256": "e6e547c3da0f6a1249afde318c8f4add48932c984c9b510e1678589d1ebf38fb",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6198ad1b34fc6ea5f50591b753fb242565508f38d584115ac20224a3908afaca",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_dagger.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__icon_sword",
+      "resource": "DaoArt/abilities__icon_sword",
+      "kind": "abilities",
+      "sourceSha256": "fa68ba9179e4af7a6d352066d59dd3c5a2199b49be8f5fede189fd7dac4bc259",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "dbf1fff5f1a25872471adca5ef8397b280001f68731404d1d22bdf5c03020da1",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__icon_sword.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__icon_thunder",
+      "resource": "DaoArt/abilities__icon_thunder",
+      "kind": "abilities",
+      "sourceSha256": "dd528f0a2e6cefc43ea48598ac6a32d2a840b77269e822da25ba0348d6cb0ef9",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6eab93c5d8d70022a7864c8fe831ae33515242470a97ac590af84e523cc450c1",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__icon_thunder.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_machine_gun",
+      "resource": "DaoArt/abilities__ability_machine_gun",
+      "kind": "abilities",
+      "sourceSha256": "702b815c98ddd5e1bf773d67e3c58b1d99015dca3e6d54235eea71c2119808fd",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9f021e62a64481874a36052bbea2e2f2914e8c49d7e2f4e7bfc82021df061a0f",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_machine_gun.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_shuriken",
+      "resource": "DaoArt/abilities__ability_shuriken",
+      "kind": "abilities",
+      "sourceSha256": "9a4c744f1cd9263e04b8aa996a3a4ae2f67edaefb9a8e7c4c3eb23289fd3ee0c",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3107d07902db5904999cee7899d36fd8267129ac7eb53e7bed63a4177df2ca66",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_shuriken.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_book",
+      "resource": "DaoArt/abilities__ability_book",
+      "kind": "abilities",
+      "sourceSha256": "aeb7345e4adb8ade0193cdc2e80978ace9bae3456887ad676ff3d6607c26f950",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d2450f2df24528da8b7387ed487ee1024aa5d661b4226a8bb1650f73b870c805",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_book.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_grenade",
+      "resource": "DaoArt/abilities__ability_grenade",
+      "kind": "abilities",
+      "sourceSha256": "f8feb4a8d16f76070b1924b7ae684405bb3686bb7a7d43a1fdbde1940235c1eb",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8115c606df5e115045c15dc82c88935782ba23283900a7c5630ff26be5e448e1",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_grenade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_molotov",
+      "resource": "DaoArt/abilities__ability_molotov",
+      "kind": "abilities",
+      "sourceSha256": "3beb7b33f3665bb89c5015b7f2f0e097fcc581c7240251b48efd6c926d56612c",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8401f3dabcbaf3689ad3ddede98e46b43e9804eae79cffa52b5ded080e55a555",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_molotov.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_aoe_upgrade",
+      "resource": "DaoArt/abilities__ability_aoe_upgrade",
+      "kind": "abilities",
+      "sourceSha256": "eff7440aa766aa7427d91ef58a326c3328cb35f5c6193b1453def9d2705b515e",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "63d1c433d9de202468c8d40f72dc71c9a3de14d03d026eab471b05f2e8b447de",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_aoe_upgrade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__icon_protection",
+      "resource": "DaoArt/abilities__icon_protection",
+      "kind": "abilities",
+      "sourceSha256": "b8f388cd374ddd300c81b398173a244b492809cb2728526e879502dbf66bdaa0",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "92ef2a57e07da95e22a39fcfc0de8a15ad93c3b7a6b8fba3cc1c2fa5f99e86fd",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__icon_protection.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_cooldown_upgrade",
+      "resource": "DaoArt/abilities__ability_cooldown_upgrade",
+      "kind": "abilities",
+      "sourceSha256": "89cde335aba0c4fe8d1289e4b864556d5f5c344c825674ad830882ce1e574ce1",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "530b087f9fc05674cb2974a23bdd00aa5b6fe9dfdf8af26ed4b02247045b0de8",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_cooldown_upgrade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_damage_upgrade",
+      "resource": "DaoArt/abilities__ability_damage_upgrade",
+      "kind": "abilities",
+      "sourceSha256": "61b777b3dee8f0cd9a1cc09c09d73de897f72f2c3142f0d46a059dc5d7cd9974",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "21dd3076da90f2835e9f78a3cd824ef53ef96ae7c6fed5706507d72f3eee119c",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_damage_upgrade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_ice_skate",
+      "resource": "DaoArt/abilities__ability_ice_skate",
+      "kind": "abilities",
+      "sourceSha256": "d20f34ecb3afbc4854638ad1c30c85626e389ad7fbe8faff503ecd0ae73d9ed7",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "4478fd1e67885d90297c6fb4f8cbbbbcf55c075d1dfeb9942c74b59640ce1e20",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_ice_skate.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_knockback_upgrade",
+      "resource": "DaoArt/abilities__ability_knockback_upgrade",
+      "kind": "abilities",
+      "sourceSha256": "921fe85f803f8ca4e6ea0431149334e750f332049b855d3e801058e84de03460",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "fe3c7df65bd3683e8e6d79d0a75f1ef218c7f6e1ad93786bfb9032ed44e1eea4",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_knockback_upgrade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_projectile_count_upgrade",
+      "resource": "DaoArt/abilities__ability_projectile_count_upgrade",
+      "kind": "abilities",
+      "sourceSha256": "c27582967c36ea279520ff95daf28630272160ccbce20e963976d136174c2503",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3bbb1aa52773514984da2527d6470f0cf0e4471db64f8a853419af70af786fb5",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_projectile_count_upgrade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "abilities__ability_projectile_speed_upgrade",
+      "resource": "DaoArt/abilities__ability_projectile_speed_upgrade",
+      "kind": "abilities",
+      "sourceSha256": "67eebec8fa078693c36f8fcdf2a07fb4f83f4d000706fb69dca40d03cd7e8d80",
+      "width": 384,
+      "height": 384,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "38bae1d04db3c3027f7f5a5058056a671087cf95581b09f3c07e9b92657e2f37",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/ui-icons/abilities__ability_projectile_speed_upgrade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__proj_wind_blade",
+      "resource": "DaoArt/combat__proj_wind_blade",
+      "kind": "combat",
+      "sourceSha256": "e8f27a256bd39fc1db2d93675c714a834e5d2cbdb59bc827ed1205b7ed74ebfd",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8043087092865d0dfe445a61c1ad1c1ec083e85eaf90cd9605c0b5c72cc1071d",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/proj_wind_blade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__proj_jade_bolt",
+      "resource": "DaoArt/combat__proj_jade_bolt",
+      "kind": "combat",
+      "sourceSha256": "b05fb016f089843331afd3305f4f497789dbdba7ab8638bb9a8c35daa79fae81",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c40b50c818fd5c62291847ae4426db968cf5adc8f85a87994f2ad5f1596ade54",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/proj_jade_bolt.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__proj_thunder_dart",
+      "resource": "DaoArt/combat__proj_thunder_dart",
+      "kind": "combat",
+      "sourceSha256": "289b95935b918d69d297a2d78ab352394dec30ae455cf3a8df9e424cdf7b9ded",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1cd66e4af1d77b2950736e4fc18ad7e925fa3cdcbcf514995ef539cd417b097c",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/proj_thunder_dart.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__throw_grenade",
+      "resource": "DaoArt/combat__throw_grenade",
+      "kind": "combat",
+      "sourceSha256": "c3b3f3aef0bd8f27ddcc69655f9b2a72a211d52a38b0800a2f6100b181a2f52b",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a1ae432a3dfecf8d5f3f34d3c4b05cc0ce0640807ad07f82eec47c2b5b3fa6c1",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/throw_grenade.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__proj_jade_fragment",
+      "resource": "DaoArt/combat__proj_jade_fragment",
+      "kind": "combat",
+      "sourceSha256": "9889e361d99fa445d57ef4b9c4d8d3b54ae2e0cfbdc57889f9801209ee185bb6",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "512bd57baff1636a54d6605ae3ab08eab11920e1b0a55fb2a2eb23bc1ad4f320",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/proj_jade_fragment.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__throw_fire_flask",
+      "resource": "DaoArt/combat__throw_fire_flask",
+      "kind": "combat",
+      "sourceSha256": "a667be23aacb0d5d55c48825c3b7e0ded7281244c6ee47ad3ac831377e3dc182",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c23a9c52c6f38883e0ad7876904f9516a7e1e9e1d38eb27d7341f6696cb942bf",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/throw_fire_flask.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__boom_jade_ring",
+      "resource": "DaoArt/combat__boom_jade_ring",
+      "kind": "combat",
+      "sourceSha256": "a164f1259b5f88cd6d11e9b9989f8a3f8b873d7a2cf9ec697aea5b76dc569b5b",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "46120a2bc276579e129e52993c78583005584e9b010738795ea14e338500fa99",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/boom_jade_ring.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__boom_flying_knife",
+      "resource": "DaoArt/combat__boom_flying_knife",
+      "kind": "combat",
+      "sourceSha256": "52a8916219e3d285f515bc5db1f850a9ea5987b47350b237f24a59b11829308e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d1cf30f89a09dc6c585857687419b6f8b6e2674e003ae3f39117915a99731c1b",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/boom_flying_knife.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__orbit_dao_book",
+      "resource": "DaoArt/combat__orbit_dao_book",
+      "kind": "combat",
+      "sourceSha256": "da726d55af1189b10f422e83a9a336b7152cc2f10f43e92b22724a4bf61f916b",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d28f06925fd7212399d361d0bbc9936b9cd3c25954ce20ebbcd6a2eb26fe962d",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/orbit_dao_book.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__enemy_paper_dart",
+      "resource": "DaoArt/combat__enemy_paper_dart",
+      "kind": "combat",
+      "sourceSha256": "550f34024a9ce3873484aae4b0f663b2367e9d086d7205ac827e3b37b60b351b",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ec72a292d897263b2e050c2198cc85d0e3f6addb9049d650347db0531d78fdfd",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/enemy_paper_dart.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__enemy_return_disc",
+      "resource": "DaoArt/combat__enemy_return_disc",
+      "kind": "combat",
+      "sourceSha256": "943195371e3ac198482c9c53163f7193dca61bca60b6e124b648985ef8c0bbd7",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c3b63ea6d2a28d6315a89680a6ea4ba84d2df0ab171a079ea77ed0c36548a55f",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/enemy_return_disc.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__enemy_lob_orb_pending",
+      "resource": "DaoArt/combat__enemy_lob_orb_pending",
+      "kind": "combat",
+      "sourceSha256": "2d50548d5e054efafa471b72f2bfc128926345f5b1fc075e6e851e73d97381e4",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c3048216d96c064ac0f4a68605dc88c3fc1eb1d2650580b09f1e6c86f9502200",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/enemy_lob_orb_pending.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__xp_white_1",
+      "resource": "DaoArt/combat__xp_white_1",
+      "kind": "combat",
+      "sourceSha256": "40d89292d6a2bbaf155e9cb2c2f211ea4df124216731359ffc8eca35263fc980",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a5f6ac88a7e68fe956e70a2a4df9ef8519ff9efc6aacb47455a74339a19f4755",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/xp_white_1.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__xp_blue_2",
+      "resource": "DaoArt/combat__xp_blue_2",
+      "kind": "combat",
+      "sourceSha256": "3f771e6ef84295299b6e0c0b556140b710bf6fdb0009f37682712841683f3628",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a68b01c6bbbccde0f413b0ea7efc62eeb30bce0d2bf0a9b21a569c0cb7e6717c",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/xp_blue_2.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__xp_green_10",
+      "resource": "DaoArt/combat__xp_green_10",
+      "kind": "combat",
+      "sourceSha256": "dd724ae5e771175ebea916e8cee67cf2216b2e92f1c912dbc805b5ca006887a1",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "961c72deaee3e7d2c622e7c001ad9c9123451e77962e81d41d9aadd215d164b6",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/xp_green_10.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__xp_red_50",
+      "resource": "DaoArt/combat__xp_red_50",
+      "kind": "combat",
+      "sourceSha256": "6464841699d7e61811dfa57d827e218966667aa00f1438182dfa937520014b55",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e0e2bab3241146df0e54ad16685d5bbf61ea74508efd77f08e3f604da9c943f5",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/xp_red_50.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__money_bronze_1",
+      "resource": "DaoArt/combat__money_bronze_1",
+      "kind": "combat",
+      "sourceSha256": "3feb0070da7fdc526dfa17dfa3f30d537bb735984403313f19ed8e153f9af619",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "42fa946344561529cb0b7319d19d9a0f8bf2bb8ffb02213f2c51d559a54e3a6a",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/money_bronze_1.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__money_silver_2",
+      "resource": "DaoArt/combat__money_silver_2",
+      "kind": "combat",
+      "sourceSha256": "c7aa67081472d89cb660c37a133d5cda80090c21d47a94f1a963c13b42fbe5f9",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2ba5bf6d0df6c2c16fceb3ab5a08179b525e96a9fadecb5f86ea594d960f28dc",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/money_silver_2.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__money_gold_5",
+      "resource": "DaoArt/combat__money_gold_5",
+      "kind": "combat",
+      "sourceSha256": "7f4647f75da599dbdd7d6375bec7169fa029510d70580f0d95a38600b531b18b",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "07143095f7d02acfddbbbe073ea2d63aceababf4e26a58dfd23d17c740a4cef3",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/money_gold_5.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__money_pouch_30",
+      "resource": "DaoArt/combat__money_pouch_30",
+      "kind": "combat",
+      "sourceSha256": "f24ad99c24da9d8f4c5375e576604b794bca236fddb626d17588843415a844a4",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "dc47ddbee80c0d247a30043b33e2ad68ce517cc9a68413089f4e103c8c3a1f9c",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/money_pouch_30.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__money_bag_50",
+      "resource": "DaoArt/combat__money_bag_50",
+      "kind": "combat",
+      "sourceSha256": "83c6063a05f03d9f536574fda218faf6efa8fd2e7939000e4dfd7bda02796264",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e3a0e5dd65282c29eb8546395dccae439ecc4c90f1cf33a05dfd66a566c5ed1b",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/money_bag_50.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__particle_ivory_cloud",
+      "resource": "DaoArt/combat__particle_ivory_cloud",
+      "kind": "combat",
+      "sourceSha256": "15b242989095b5c825c90b4d3757477717e54e2789fbfffd94ce6f54c1aaee12",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "955f0748155dc363e4f7f7f948a26c17bb9a1ee3715edf481ff7f71ec751f393",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/particle_ivory_cloud.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__particle_gold_spark",
+      "resource": "DaoArt/combat__particle_gold_spark",
+      "kind": "combat",
+      "sourceSha256": "00d0cd390cbf7b5fb672c8cafcbf78fd38f4623a88f2acbc27a5a55d77a1ae2c",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d2bceab20e0eb647b50261966c05d2c5e0a18ea8c3b9a89e2affa9f786629644",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/particle_gold_spark.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__particle_jade_leaf",
+      "resource": "DaoArt/combat__particle_jade_leaf",
+      "kind": "combat",
+      "sourceSha256": "c81def7f987900d0e96de2dd9484aa90e03d2cc362784470d96af0af181864b4",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "56e3c7fe5a458283fb5224171f3b4dcb3868f3902f47647774c9627c3fea671a",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/particle_jade_leaf.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__particle_cinnabar_flame",
+      "resource": "DaoArt/combat__particle_cinnabar_flame",
+      "kind": "combat",
+      "sourceSha256": "33298ecebab84718b3ab862ab087d844dabff056c8941cb598125256f58db11b",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c304ce97c0c7547a61b7b68529d2e82258d0ab74bfc56076f53c417c0842d23b",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/particle_cinnabar_flame.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__particle_jade_glow",
+      "resource": "DaoArt/combat__particle_jade_glow",
+      "kind": "combat",
+      "sourceSha256": "ffa169b769fc14039f8eeba6a82d20a355f9cf12d2db1a16c524b0359d8375d5",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "4620e103b5368a4b64904520f6c630ede9565e2423ab5af1fb556d4aae174f86",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/particle_jade_glow.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__charge_warning_brush",
+      "resource": "DaoArt/combat__charge_warning_brush",
+      "kind": "combat",
+      "sourceSha256": "b80b3c5abe148ede2c8c1e53acb66f915861368dae5e3a42f385f80975853747",
+      "width": 512,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ced4bd4dfb1608a2466b0bffc2a1fd64f2f813ee92b1eb01889cfd556d589534",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/charge_warning_brush.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__weapon_sword",
+      "resource": "DaoArt/combat__weapon_sword",
+      "kind": "combat",
+      "sourceSha256": "4487ad45cd121f9380ff689ff3ceed8b4f12fc7de6fd4312ba52fb67764497c4",
+      "width": 512,
+      "height": 256,
+      "pivot": [
+        0.203125,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "077a687b95e6c9d7fd759741852a76f2305429818728ab0d2840db6d89e1ee78",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/weapon_sword.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__weapon_mace",
+      "resource": "DaoArt/combat__weapon_mace",
+      "kind": "combat",
+      "sourceSha256": "607670e893d5f626f97270f7b6b04bf39a838ccb7e2c309b82a880390352f7dc",
+      "width": 512,
+      "height": 256,
+      "pivot": [
+        0.203125,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1040446925a3c73236c3c42fabd48ce2e71deb28543e6703cc98dece06a5b4a0",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/weapon_mace.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__weapon_dagger",
+      "resource": "DaoArt/combat__weapon_dagger",
+      "kind": "combat",
+      "sourceSha256": "827d2692a18187dbe324d637b9e04dcc2d40f2ed2ce51bd385c440b5d9bdb11a",
+      "width": 512,
+      "height": 256,
+      "pivot": [
+        0.203125,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d640cbad3bda0acc871c36275c43d9545a92a0f0ffdb8f9b7be0d55557634711",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v2/assets/combat/weapons/weapon_dagger.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__emitter_talisman_case",
+      "resource": "DaoArt/combat__emitter_talisman_case",
+      "kind": "combat",
+      "sourceSha256": "f7b3d5e78d55e40cc05751ae983f2db876ea642e12e9d889f98fa19e8d06fd2f",
+      "width": 512,
+      "height": 256,
+      "pivot": [
+        0.203125,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "504c8b5c21a037f8f1c87cde8358abbd2e3f41961c20ad113573465222172e0d",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/emitter_talisman_case.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__emitter_thunder_launcher",
+      "resource": "DaoArt/combat__emitter_thunder_launcher",
+      "kind": "combat",
+      "sourceSha256": "4af8f57f8265645242adda2e4429f75eaf6e690e3624665e1fc7dbbaea4f13f2",
+      "width": 512,
+      "height": 256,
+      "pivot": [
+        0.203125,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "45ad79659394f9e8d68e2e30e36174a85f3cc5c63a641ee66fd46860a59b144a",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/emitter_thunder_launcher.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_explosion_00",
+      "resource": "DaoArt/combat__fx_explosion_00",
+      "kind": "combat",
+      "sourceSha256": "e3b70d68deb7b5d000bb991f84ba4543a29ac1f1ea61038e99754feb3beb6980",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "bf40c8af6a134bf2fe4d9139c5b9ce74f1fcc689ebc10ae84df00b0939e05458",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_explosion_00.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_explosion_01",
+      "resource": "DaoArt/combat__fx_explosion_01",
+      "kind": "combat",
+      "sourceSha256": "3c836236a3830f804b5d1921843cfdfd0c024ba7f0570158f67ca7cbfbf57801",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c8ab6acd8136490ec0a3553b4f0ae5014b467398a5d205002a399ba48d76ca75",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_explosion_01.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_explosion_02",
+      "resource": "DaoArt/combat__fx_explosion_02",
+      "kind": "combat",
+      "sourceSha256": "cf6e066a3919a03fa141fc29f06bf2c7f23ec332639c3b0c626163d26095a927",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "ce5063ce4a131ff1b47c31575de4ac82908b2e69c9bef6a97d1f591891d3a4b2",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_explosion_02.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_explosion_03",
+      "resource": "DaoArt/combat__fx_explosion_03",
+      "kind": "combat",
+      "sourceSha256": "c29fb67d4b6cb3c324019b4c65b3583bd89825142c10986f785c805326f3128d",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "661274f016cc3a000e0e8ee335138f6b4a7119f52788ac3c98421affe6da6e0b",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_explosion_03.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_explosion_04",
+      "resource": "DaoArt/combat__fx_explosion_04",
+      "kind": "combat",
+      "sourceSha256": "f1c2c7bd3c51e6e52677d3e7c813211d60eb0f77945aa24b59ad06ab84fe614b",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7a84cd4d2312ab13147564f817de994af529a28651abd32a7f74e27ab73a2d2b",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_explosion_04.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_explosion_05",
+      "resource": "DaoArt/combat__fx_explosion_05",
+      "kind": "combat",
+      "sourceSha256": "8a192c965a7454bb27c0c25ab1872d1605007a3432f69da93eebe457c39de142",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "79e45111d3aa88d54d85b1fef973d4827b7a9c045f4e66061d2f59855f6a6e49",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_explosion_05.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_firefield_00",
+      "resource": "DaoArt/combat__fx_firefield_00",
+      "kind": "combat",
+      "sourceSha256": "50e3ca521a37ea38d8d092902eda0bd0831cbfae35d293dd41a739234185101d",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.3125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1b6cbd5ca5f55e0e7818a3214415d5c36978f3a3f0b513184258da4e6eaa5eea",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_firefield_00.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_firefield_01",
+      "resource": "DaoArt/combat__fx_firefield_01",
+      "kind": "combat",
+      "sourceSha256": "9fbe159b54228c16ccaae9b0de66e0a67ead3dcf6a9b7bb356fc102f3395beaa",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.3125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "acfa11a84ffc8e5842a8495c2a90d680f0d48860fc24e7f2b3b2b0f3adc39a4a",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_firefield_01.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_firefield_02",
+      "resource": "DaoArt/combat__fx_firefield_02",
+      "kind": "combat",
+      "sourceSha256": "38c261fce2577998e52ced6ea725aa2abd784844ad4eebd2b61f3416019e5acb",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.3125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0dc5f2653c409fa12d9e44b3cbed0720380dc30eae04b86bd5dcffff81030a6f",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_firefield_02.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_firefield_03",
+      "resource": "DaoArt/combat__fx_firefield_03",
+      "kind": "combat",
+      "sourceSha256": "c1e9b66b1dcc76308aae871d80ff91825385b7b3691e47730ac691ff8cff980e",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.3125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2314c1ca96e6235684b019cda0f9b0aa092f77d21c6b8a9b4c6eb3968b0241e8",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_firefield_03.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_firefield_04",
+      "resource": "DaoArt/combat__fx_firefield_04",
+      "kind": "combat",
+      "sourceSha256": "18f11cd8c0519a0468687deffdd761ea3eab2f2a52a0768bd87ee147de155e58",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.3125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7622700343fa42e39be7655d509ca828202a5fedaa063bfea14182c98462a0d0",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_firefield_04.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "combat__fx_firefield_05",
+      "resource": "DaoArt/combat__fx_firefield_05",
+      "kind": "combat",
+      "sourceSha256": "26add6e64b6115c0361f4c8598167a23a8645713b7cb9e94517bd545190c700e",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.3125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "bc1484d4a79895657fe571634e1273e255b04ffe5a7fdebee397e850446ff100",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/combat/fx_firefield_05.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "orig_mob05_runtime",
+      "resource": "DaoArt/orig_mob05_runtime",
+      "kind": "new-static",
+      "sourceSha256": "a0eaf7099da50b8b202433598e2656414f880882d75e19e96e6894d5e5a17509",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7dcbd5709f7c73ffbdbab1bd47ad7520166d88963aa81dc239685c80dcc30e71",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/orig_mob05_runtime.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "orig_mob05_portrait",
+      "resource": "DaoArt/orig_mob05_portrait",
+      "kind": "new-static",
+      "sourceSha256": "eba7ad035d4404be55eeba588f18e4a53a39f22bab2787e48c72d551ed938489",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d41f18418e67ba8948e6cdfa7731730a89cad98b5d98e24cd5950aae41e60c32",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/orig_mob05_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "orig_mob05_target",
+      "resource": "DaoArt/orig_mob05_target",
+      "kind": "new-static",
+      "sourceSha256": "6f81ed9c11dd3a8b9382641d79f009e27b774d128f369dcbacaad90644fa106e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8e722752e5ccfb36ea2bb045e0988d419b2e19a5bf4aeca92f806c31e5a1e277",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/orig_mob05_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "orig_mob06_runtime",
+      "resource": "DaoArt/orig_mob06_runtime",
+      "kind": "new-static",
+      "sourceSha256": "f0b988f025a8a12501bb29d0524fca39d8da11bee96a0a7a8821a14bb93d35ac",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "042b1eb1ea478e4163355b2b30aa003c639883cb9a8df0c2b5851c97b35194c6",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/orig_mob06_runtime.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "orig_mob06_portrait",
+      "resource": "DaoArt/orig_mob06_portrait",
+      "kind": "new-static",
+      "sourceSha256": "27ff9838e5cf3565def3d76c82dc4c0450f5a843b79c782d1f80eafa377c2273",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c6a39623052f64527babf0350ff4e8103983a563c2a0034337bbd04f175e9163",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/orig_mob06_portrait.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "orig_mob06_target",
+      "resource": "DaoArt/orig_mob06_target",
+      "kind": "new-static",
+      "sourceSha256": "a3cec323719ae201bca8d0c67accf48d68e397c04b735350b86f768c99f0887e",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "261ede6ddab93f27fb77e31a151f6c4901ce31dbb34ed98d8681eede09ded71b",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/characters/orig_mob06_target.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "fx_gravity_well",
+      "resource": "DaoArt/fx_gravity_well",
+      "kind": "new-static",
+      "sourceSha256": "ba5f03c93a7c81129ca4d1290572410ad3176875ae7b127ba1b319bb3241c865",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "96a3c08991e1e2edf65064cbd00f477de73a7f5fab09efd793117ffba95dcc58",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/environment-utility/fx_gravity_well.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "look_indicator",
+      "resource": "DaoArt/look_indicator",
+      "kind": "new-static",
+      "sourceSha256": "5d6bd9f7ddaf658bf986099c29d2a74de1dc4c6475e7a0f2686a28b469fed164",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "81bf7e7bbe598932ec05e90e3fe52f8d341218145b065fc6f603693f64ccfe41",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/environment-utility/look_indicator.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "soft_shadow",
+      "resource": "DaoArt/soft_shadow",
+      "kind": "new-static",
+      "sourceSha256": "1069810ad4935eea9a3054400e08428304bae3f3d9e853b86d160e2d98add435",
+      "width": 512,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d01216ac22db74fde4d0c72d6e4d60711a9d5a9f7e7775bc5ce62cf107fcfdd0",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/environment-utility/soft_shadow.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "env_repeat_noise",
+      "resource": "DaoArt/env_repeat_noise",
+      "kind": "technical-data",
+      "sourceSha256": "68d8906fdf2a973487c9a872d54ef5fc0be917ed746ed896b1a795bda036e4b3",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": true,
+      "baselineSha256": "68d8906fdf2a973487c9a872d54ef5fc0be917ed746ed896b1a795bda036e4b3",
+      "runtimeOverride": false,
+      "sourceFile": "assets/technical/env_repeat_noise.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "flash_white",
+      "resource": "DaoArt/flash_white",
+      "kind": "technical-data",
+      "sourceSha256": "508e92238640e05034d4f6ac7d906a3288e82dbe047b7e8f55ff4d993a7523ef",
+      "width": 4,
+      "height": 4,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "508e92238640e05034d4f6ac7d906a3288e82dbe047b7e8f55ff4d993a7523ef",
+      "runtimeOverride": false,
+      "sourceFile": "assets/utility/flash_white.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "env_battle_ground_01",
+      "resource": "DaoArt/env_battle_ground_01",
+      "kind": "environment",
+      "sourceSha256": "f65dc74881217b8eed8448759a28aed77a48d7eedfedad8230cba415842283eb",
+      "width": 1254,
+      "height": 1254,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": true,
+      "baselineSha256": "1ed2d2eae867411ecf1a6688554392e4794c416ad8e002b689f382d4c8b88c5b",
+      "runtimeOverride": true,
+      "sourceFile": "runtime-overrides-v3/assets/environment-utility/env_battle_ground_01.png",
+      "sourceLayer": "v3"
+    },
+    {
+      "id": "hero_daotong_walk_00",
+      "resource": "DaoArt/hero_daotong_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "b2f67279f9e751851f81258fd41826e79d7fcc91693ba51b03cb440476cd6da2",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "b2f67279f9e751851f81258fd41826e79d7fcc91693ba51b03cb440476cd6da2",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_daotong/walk/hero_daotong_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_daotong_walk_01",
+      "resource": "DaoArt/hero_daotong_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "6156c0c7f9e476a3b58fe1f9eb8fc8b1cf9e6c68f46784f4b1f59e1dff88226b",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6156c0c7f9e476a3b58fe1f9eb8fc8b1cf9e6c68f46784f4b1f59e1dff88226b",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_daotong/walk/hero_daotong_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_daotong_walk_02",
+      "resource": "DaoArt/hero_daotong_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "0f1c4d80251dbb8f13b54319e02c0da70dfe8fd04afc1415710208fc3a18271d",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "0f1c4d80251dbb8f13b54319e02c0da70dfe8fd04afc1415710208fc3a18271d",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_daotong/walk/hero_daotong_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_daotong_walk_03",
+      "resource": "DaoArt/hero_daotong_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "fb4b40e18b1e292eb11e20d2c01d162fe43a0c163a19115962eeef109850f178",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "fb4b40e18b1e292eb11e20d2c01d162fe43a0c163a19115962eeef109850f178",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_daotong/walk/hero_daotong_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_lingyi_walk_00",
+      "resource": "DaoArt/hero_lingyi_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "f8d26f79e492d17d9b8206c5cd119b744d74ef439b608e00bfa08d41bee89961",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f8d26f79e492d17d9b8206c5cd119b744d74ef439b608e00bfa08d41bee89961",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_lingyi/walk/hero_lingyi_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_lingyi_walk_01",
+      "resource": "DaoArt/hero_lingyi_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "501302e9b38cf9413898944f027fabc90e1a659e981c9ce005b72bf8045cf6c9",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "501302e9b38cf9413898944f027fabc90e1a659e981c9ce005b72bf8045cf6c9",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_lingyi/walk/hero_lingyi_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_lingyi_walk_02",
+      "resource": "DaoArt/hero_lingyi_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "5d7538a675a48d9f5685173fc86235af1ff902723e1277a95c528e3932a59594",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "5d7538a675a48d9f5685173fc86235af1ff902723e1277a95c528e3932a59594",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_lingyi/walk/hero_lingyi_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_lingyi_walk_03",
+      "resource": "DaoArt/hero_lingyi_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "6bc34d6f3f5ddb899c870ee0a28d65417f7fb5ec319899233227a57f3b719d6a",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6bc34d6f3f5ddb899c870ee0a28d65417f7fb5ec319899233227a57f3b719d6a",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_lingyi/walk/hero_lingyi_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_leixiu_walk_00",
+      "resource": "DaoArt/hero_leixiu_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "e7ce7798072fd2357b6038f17e3f0bee9937bc7c697b87b6e75bdfc1c215b771",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e7ce7798072fd2357b6038f17e3f0bee9937bc7c697b87b6e75bdfc1c215b771",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_leixiu/walk/hero_leixiu_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_leixiu_walk_01",
+      "resource": "DaoArt/hero_leixiu_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "cc37d7dfb3b2af1db0372f5b69e4db84be64d9e5ad80c70795e84963295c36a4",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "cc37d7dfb3b2af1db0372f5b69e4db84be64d9e5ad80c70795e84963295c36a4",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_leixiu/walk/hero_leixiu_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_leixiu_walk_02",
+      "resource": "DaoArt/hero_leixiu_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "7851f46405e3e0585f2fc3aa00db4ad8e2ee94132a63992f8cae9851cc686a46",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "7851f46405e3e0585f2fc3aa00db4ad8e2ee94132a63992f8cae9851cc686a46",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_leixiu/walk/hero_leixiu_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "hero_leixiu_walk_03",
+      "resource": "DaoArt/hero_leixiu_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "822573f7f43f3146de50795cc98d32fed2783efcf9f02651e3b4e5de3306fc44",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "822573f7f43f3146de50795cc98d32fed2783efcf9f02651e3b4e5de3306fc44",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/hero_leixiu/walk/hero_leixiu_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob01_walk_00",
+      "resource": "DaoArt/orig_mob01_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "88cc655926bda41f3ea3b3ab4dc3ba357b3f1345543c6794f41f075c20b658b4",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "88cc655926bda41f3ea3b3ab4dc3ba357b3f1345543c6794f41f075c20b658b4",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob01/walk/orig_mob01_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob01_walk_01",
+      "resource": "DaoArt/orig_mob01_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "617f580e063c9c4c88adfc88d947e33fcc3275c871ab2447854b2fdfb478aa11",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "617f580e063c9c4c88adfc88d947e33fcc3275c871ab2447854b2fdfb478aa11",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob01/walk/orig_mob01_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob01_walk_02",
+      "resource": "DaoArt/orig_mob01_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "1066035a39c588bffb8c5521666cb10d02c4b16859b7f6b16cfe6c5983781158",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1066035a39c588bffb8c5521666cb10d02c4b16859b7f6b16cfe6c5983781158",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob01/walk/orig_mob01_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob01_walk_03",
+      "resource": "DaoArt/orig_mob01_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "fb2ec7a7377cbabfd1d50391c1a9c7104d69d82db42d9bb1c570edf8719a7ff0",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "fb2ec7a7377cbabfd1d50391c1a9c7104d69d82db42d9bb1c570edf8719a7ff0",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob01/walk/orig_mob01_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob02_walk_00",
+      "resource": "DaoArt/orig_mob02_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "57de05a1a9ef06c20b3d471e96ae58fedcd7c067680ca01c118930d529a20df6",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "57de05a1a9ef06c20b3d471e96ae58fedcd7c067680ca01c118930d529a20df6",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob02/walk/orig_mob02_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob02_walk_01",
+      "resource": "DaoArt/orig_mob02_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "a9a387b8239840067b2601a1d5b777d96762abc256af8980f78a30a94a8ed86e",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a9a387b8239840067b2601a1d5b777d96762abc256af8980f78a30a94a8ed86e",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob02/walk/orig_mob02_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob02_walk_02",
+      "resource": "DaoArt/orig_mob02_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "3180e48e442f2a304590b5bcfa69fc8f5cc5f9468fa21e016d8582c7c396b839",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3180e48e442f2a304590b5bcfa69fc8f5cc5f9468fa21e016d8582c7c396b839",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob02/walk/orig_mob02_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob02_walk_03",
+      "resource": "DaoArt/orig_mob02_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "3616cc925ad9d6c4519122aaed2115948f54bfbb1b0470961e86e2d988240ffc",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3616cc925ad9d6c4519122aaed2115948f54bfbb1b0470961e86e2d988240ffc",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob02/walk/orig_mob02_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob03_walk_00",
+      "resource": "DaoArt/orig_mob03_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "860b1f49cacd8563129f65894c291006b063f2b3d674b5a3c6c62891d539a331",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "860b1f49cacd8563129f65894c291006b063f2b3d674b5a3c6c62891d539a331",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob03/walk/orig_mob03_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob03_walk_01",
+      "resource": "DaoArt/orig_mob03_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "9b7dd0343f601c9cf6f9737d0b0db8652d9e1ae3ecc4352f63eb947663ab095f",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9b7dd0343f601c9cf6f9737d0b0db8652d9e1ae3ecc4352f63eb947663ab095f",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob03/walk/orig_mob03_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob03_walk_02",
+      "resource": "DaoArt/orig_mob03_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "2e107cca431eb180852197c3f0ba8b6563a9cfbcf6c617b413be449e24e0a18e",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2e107cca431eb180852197c3f0ba8b6563a9cfbcf6c617b413be449e24e0a18e",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob03/walk/orig_mob03_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob03_walk_03",
+      "resource": "DaoArt/orig_mob03_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "452599e9ca08194af47766a659e40c463a8d363d9a5530aaeff19fb4c126a65c",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "452599e9ca08194af47766a659e40c463a8d363d9a5530aaeff19fb4c126a65c",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob03/walk/orig_mob03_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob04_walk_00",
+      "resource": "DaoArt/orig_mob04_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "4627ea114ae5822c3e0f4d996106c2b4c461e1c6d5658cfb973d0e81953338fe",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "4627ea114ae5822c3e0f4d996106c2b4c461e1c6d5658cfb973d0e81953338fe",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob04/walk/orig_mob04_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob04_walk_01",
+      "resource": "DaoArt/orig_mob04_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "42d274bddaa6d5ca0beca4585046771bbabc7c91d2d3ed3bcb4fe7e71551bfcc",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "42d274bddaa6d5ca0beca4585046771bbabc7c91d2d3ed3bcb4fe7e71551bfcc",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob04/walk/orig_mob04_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob04_walk_02",
+      "resource": "DaoArt/orig_mob04_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "8b29596c492590cac222ed56ab3ff64640dc34916e963ef8928050516f35bf87",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "8b29596c492590cac222ed56ab3ff64640dc34916e963ef8928050516f35bf87",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob04/walk/orig_mob04_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob04_walk_03",
+      "resource": "DaoArt/orig_mob04_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "3e020ed30b7faf0b3848f5a77913bad084255cd7f0297b63006f192536b4b20a",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3e020ed30b7faf0b3848f5a77913bad084255cd7f0297b63006f192536b4b20a",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob04/walk/orig_mob04_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob05_walk_00",
+      "resource": "DaoArt/orig_mob05_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "dec97774bf980f4f9a3ec29872dc1b76afbcb177f7ddf57c090eba11db424388",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "dec97774bf980f4f9a3ec29872dc1b76afbcb177f7ddf57c090eba11db424388",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob05/walk/orig_mob05_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob05_walk_01",
+      "resource": "DaoArt/orig_mob05_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "9bcb55d93f447b129c6641d812c37b97c9cb0b3e05295db46fe42a97479d3c44",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9bcb55d93f447b129c6641d812c37b97c9cb0b3e05295db46fe42a97479d3c44",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob05/walk/orig_mob05_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob05_walk_02",
+      "resource": "DaoArt/orig_mob05_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "bb84b91c6158287988d3a761352ae75846c53d1f24edbc44eb1aa0c07ea3b50c",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "bb84b91c6158287988d3a761352ae75846c53d1f24edbc44eb1aa0c07ea3b50c",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob05/walk/orig_mob05_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob05_walk_03",
+      "resource": "DaoArt/orig_mob05_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "6ec3bad7083089fed6de0a0b9bf744e119e380b452e2a3558dd3baf602d54d3a",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6ec3bad7083089fed6de0a0b9bf744e119e380b452e2a3558dd3baf602d54d3a",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob05/walk/orig_mob05_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob06_walk_00",
+      "resource": "DaoArt/orig_mob06_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "9bf3192b6c33a696255d69b4d34d97a58a2a92e8ab1d46bf905982a1ef75c31e",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9bf3192b6c33a696255d69b4d34d97a58a2a92e8ab1d46bf905982a1ef75c31e",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob06/walk/orig_mob06_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob06_walk_01",
+      "resource": "DaoArt/orig_mob06_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "46f593c0a2aeb9cee7a20366c92720b658f33ae05f98d153ee49ef663857a5d0",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "46f593c0a2aeb9cee7a20366c92720b658f33ae05f98d153ee49ef663857a5d0",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob06/walk/orig_mob06_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob06_walk_02",
+      "resource": "DaoArt/orig_mob06_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "a123e7d5a8773be96192a2bd69d5469961ec26b433b7a08f528770fa516a2cdf",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a123e7d5a8773be96192a2bd69d5469961ec26b433b7a08f528770fa516a2cdf",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob06/walk/orig_mob06_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_mob06_walk_03",
+      "resource": "DaoArt/orig_mob06_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "600b83f1c984e75bb822709758903bf262c6f9f483ae36d482b19e7ebfcc9d3b",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "600b83f1c984e75bb822709758903bf262c6f9f483ae36d482b19e7ebfcc9d3b",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_mob06/walk/orig_mob06_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss_minor_walk_00",
+      "resource": "DaoArt/orig_boss_minor_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "2fdf695ed330076952876abd143c10526be18ccf31b23bc3feb2280ddfa37cbd",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2fdf695ed330076952876abd143c10526be18ccf31b23bc3feb2280ddfa37cbd",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss_minor/walk/orig_boss_minor_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss_minor_walk_01",
+      "resource": "DaoArt/orig_boss_minor_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "045018c1614e85186dd3aab733ba8a0c303cd8c6d923028614cdbe5da8bc6208",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "045018c1614e85186dd3aab733ba8a0c303cd8c6d923028614cdbe5da8bc6208",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss_minor/walk/orig_boss_minor_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss_minor_walk_02",
+      "resource": "DaoArt/orig_boss_minor_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "c14a39d3b7fae23d506a3b96249d5a377d458bdeed4ce4a968b091f62cbc6d0b",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "c14a39d3b7fae23d506a3b96249d5a377d458bdeed4ce4a968b091f62cbc6d0b",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss_minor/walk/orig_boss_minor_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss_minor_walk_03",
+      "resource": "DaoArt/orig_boss_minor_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "9fdf5917eda47f57f42e29c68954df7a42f462915ae3821fcdbd8af25d69f527",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9fdf5917eda47f57f42e29c68954df7a42f462915ae3821fcdbd8af25d69f527",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss_minor/walk/orig_boss_minor_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss01_walk_00",
+      "resource": "DaoArt/orig_boss01_walk_00",
+      "kind": "character-walk-frame",
+      "sourceSha256": "2547f49d530beef6ec7290b3a1ced90f4257d0423754fbdd55df69454663a514",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2547f49d530beef6ec7290b3a1ced90f4257d0423754fbdd55df69454663a514",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss01/walk/orig_boss01_walk_00.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss01_walk_01",
+      "resource": "DaoArt/orig_boss01_walk_01",
+      "kind": "character-walk-frame",
+      "sourceSha256": "3bf9d636a64e29f958ebe2c87ee85ea927b25ec49efbc8782e23e9fb2b95414e",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "3bf9d636a64e29f958ebe2c87ee85ea927b25ec49efbc8782e23e9fb2b95414e",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss01/walk/orig_boss01_walk_01.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss01_walk_02",
+      "resource": "DaoArt/orig_boss01_walk_02",
+      "kind": "character-walk-frame",
+      "sourceSha256": "94a0b9c228ad3c2a0295eec1a9ec8349fd935f533288a39506de7197f6be3e5c",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "94a0b9c228ad3c2a0295eec1a9ec8349fd935f533288a39506de7197f6be3e5c",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss01/walk/orig_boss01_walk_02.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "orig_boss01_walk_03",
+      "resource": "DaoArt/orig_boss01_walk_03",
+      "kind": "character-walk-frame",
+      "sourceSha256": "e0fc1adc000b50cd806e5c46a26238167bb02062f63e001d5a7e6ffc27bf5b43",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e0fc1adc000b50cd806e5c46a26238167bb02062f63e001d5a7e6ffc27bf5b43",
+      "runtimeOverride": false,
+      "sourceFile": "assets/motion/orig_boss01/walk/orig_boss01_walk_03.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "branding__yifu-zhen-wanyao-logo-primary",
+      "resource": "DaoArt/branding__yifu-zhen-wanyao-logo-primary",
+      "kind": "branding",
+      "sourceSha256": "d82510c49589471d5174d373189fd26d6031f8802e47b3d269b0a71b5718582d",
+      "width": 1680,
+      "height": 1120,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d82510c49589471d5174d373189fd26d6031f8802e47b3d269b0a71b5718582d",
+      "runtimeOverride": false,
+      "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-logo-primary.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "branding__yifu-zhen-wanyao-logo-primary-1200w",
+      "resource": "DaoArt/branding__yifu-zhen-wanyao-logo-primary-1200w",
+      "kind": "branding",
+      "sourceSha256": "9fc47f8a38b4a05969e405c408f002ad79d3dfe1b3fd810876cd0a96fe339759",
+      "width": 1200,
+      "height": 800,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "9fc47f8a38b4a05969e405c408f002ad79d3dfe1b3fd810876cd0a96fe339759",
+      "runtimeOverride": false,
+      "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-logo-primary-1200w.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "branding__yifu-zhen-wanyao-logo-primary-768w",
+      "resource": "DaoArt/branding__yifu-zhen-wanyao-logo-primary-768w",
+      "kind": "branding",
+      "sourceSha256": "e2cf3744de0d8b9bba2497aa265f74d9bdfd506a804d17d5aef2efc4b3ae361c",
+      "width": 768,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e2cf3744de0d8b9bba2497aa265f74d9bdfd506a804d17d5aef2efc4b3ae361c",
+      "runtimeOverride": false,
+      "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-logo-primary-768w.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "branding__yifu-zhen-wanyao-brand-emblem",
+      "resource": "DaoArt/branding__yifu-zhen-wanyao-brand-emblem",
+      "kind": "branding",
+      "sourceSha256": "115da8c9d1efea40b59887dbc4e07e8d7e15e1b4b33bb8abc78c387f35bc4299",
+      "width": 1392,
+      "height": 1392,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "115da8c9d1efea40b59887dbc4e07e8d7e15e1b4b33bb8abc78c387f35bc4299",
+      "runtimeOverride": false,
+      "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-brand-emblem.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "branding__yifu-zhen-wanyao-brand-emblem-512w",
+      "resource": "DaoArt/branding__yifu-zhen-wanyao-brand-emblem-512w",
+      "kind": "branding",
+      "sourceSha256": "6a6c42aa17425e0296d242340dd04a453f9e9d5704632ac7e44f5af0f2a8990e",
+      "width": 512,
+      "height": 512,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6a6c42aa17425e0296d242340dd04a453f9e9d5704632ac7e44f5af0f2a8990e",
+      "runtimeOverride": false,
+      "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-brand-emblem-512w.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "branding__yifu-zhen-wanyao-brand-emblem-256w",
+      "resource": "DaoArt/branding__yifu-zhen-wanyao-brand-emblem-256w",
+      "kind": "branding",
+      "sourceSha256": "a50d17b5abed447acc2e579fbb1981089fb86c28fdef0753bd65a34c1c93f9c1",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a50d17b5abed447acc2e579fbb1981089fb86c28fdef0753bd65a34c1c93f9c1",
+      "runtimeOverride": false,
+      "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-brand-emblem-256w.png",
+      "sourceLayer": "baseline"
+    },
+    {
+      "id": "branding__yifu-zhen-wanyao-brand-emblem-128w",
+      "resource": "DaoArt/branding__yifu-zhen-wanyao-brand-emblem-128w",
+      "kind": "branding",
+      "sourceSha256": "f1b1a1aba9c64641c9c8b36204e9d97442fb863e513d49d7c6508489bb72cff7",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f1b1a1aba9c64641c9c8b36204e9d97442fb863e513d49d7c6508489bb72cff7",
+      "runtimeOverride": false,
+      "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-brand-emblem-128w.png",
+      "sourceLayer": "baseline"
+    }
+  ],
+  "actors": [
+    {
+      "id": "hero_daotong",
+      "name": "青云道童",
+      "staticArt": "original-base__hero_daotong",
+      "frames": [
+        "hero_daotong_walk_00",
+        "hero_daotong_walk_01",
+        "hero_daotong_walk_02",
+        "hero_daotong_walk_03"
+      ],
+      "seconds": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "displayHeight": 1.35,
+      "staticVisibleHeightPx": 768,
+      "floating": false
+    },
+    {
+      "id": "hero_lingyi",
+      "name": "清荷灵医",
+      "staticArt": "original-base__hero_lingyi",
+      "frames": [
+        "hero_lingyi_walk_00",
+        "hero_lingyi_walk_01",
+        "hero_lingyi_walk_02",
+        "hero_lingyi_walk_03"
+      ],
+      "seconds": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "displayHeight": 1.35,
+      "staticVisibleHeightPx": 748,
+      "floating": false
+    },
+    {
+      "id": "hero_leixiu",
+      "name": "玄霆道人",
+      "staticArt": "original-base__hero_leixiu",
+      "frames": [
+        "hero_leixiu_walk_00",
+        "hero_leixiu_walk_01",
+        "hero_leixiu_walk_02",
+        "hero_leixiu_walk_03"
+      ],
+      "seconds": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "displayHeight": 1.35,
+      "staticVisibleHeightPx": 769,
+      "floating": false
+    },
+    {
+      "id": "orig_mob01",
+      "name": "青符灵",
+      "staticArt": "original-base__orig_mob01_runtime_E",
+      "frames": [
+        "orig_mob01_walk_00",
+        "orig_mob01_walk_01",
+        "orig_mob01_walk_02",
+        "orig_mob01_walk_03"
+      ],
+      "seconds": [
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "displayHeight": 1.05,
+      "staticVisibleHeightPx": 747,
+      "floating": false
+    },
+    {
+      "id": "orig_mob02",
+      "name": "苔玉小魁",
+      "staticArt": "original-base__orig_mob02_runtime_E",
+      "frames": [
+        "orig_mob02_walk_00",
+        "orig_mob02_walk_01",
+        "orig_mob02_walk_02",
+        "orig_mob02_walk_03"
+      ],
+      "seconds": [
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "displayHeight": 1.05,
+      "staticVisibleHeightPx": 768,
+      "floating": false
+    },
+    {
+      "id": "orig_mob03",
+      "name": "灯芯小魅",
+      "staticArt": "original-base__orig_mob03_runtime_E",
+      "frames": [
+        "orig_mob03_walk_00",
+        "orig_mob03_walk_01",
+        "orig_mob03_walk_02",
+        "orig_mob03_walk_03"
+      ],
+      "seconds": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "displayHeight": 1.05,
+      "staticVisibleHeightPx": 729,
+      "floating": true
+    },
+    {
+      "id": "orig_mob04",
+      "name": "竹甲小妖",
+      "staticArt": "original-base__orig_mob04_runtime_E",
+      "frames": [
+        "orig_mob04_walk_00",
+        "orig_mob04_walk_01",
+        "orig_mob04_walk_02",
+        "orig_mob04_walk_03"
+      ],
+      "seconds": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "displayHeight": 1.05,
+      "staticVisibleHeightPx": 757,
+      "floating": false
+    },
+    {
+      "id": "orig_mob05",
+      "name": "桃木小傀",
+      "staticArt": "orig_mob05_runtime",
+      "frames": [
+        "orig_mob05_walk_00",
+        "orig_mob05_walk_01",
+        "orig_mob05_walk_02",
+        "orig_mob05_walk_03"
+      ],
+      "seconds": [
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "displayHeight": 1.05,
+      "staticVisibleHeightPx": 762,
+      "floating": false
+    },
+    {
+      "id": "orig_mob06",
+      "name": "玄甲山魈",
+      "staticArt": "orig_mob06_runtime",
+      "frames": [
+        "orig_mob06_walk_00",
+        "orig_mob06_walk_01",
+        "orig_mob06_walk_02",
+        "orig_mob06_walk_03"
+      ],
+      "seconds": [
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "displayHeight": 1.05,
+      "staticVisibleHeightPx": 753,
+      "floating": false
+    },
+    {
+      "id": "orig_boss_minor",
+      "name": "铜铃卫",
+      "staticArt": "original-base__orig_boss_minor_runtime_E",
+      "frames": [
+        "orig_boss_minor_walk_00",
+        "orig_boss_minor_walk_01",
+        "orig_boss_minor_walk_02",
+        "orig_boss_minor_walk_03"
+      ],
+      "seconds": [
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "displayHeight": 1.8,
+      "staticVisibleHeightPx": 698,
+      "floating": false
+    },
+    {
+      "id": "orig_boss01",
+      "name": "玄坛石尊",
+      "staticArt": "original-base__orig_boss01_runtime_E",
+      "frames": [
+        "orig_boss01_walk_00",
+        "orig_boss01_walk_01",
+        "orig_boss01_walk_02",
+        "orig_boss01_walk_03"
+      ],
+      "seconds": [
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "displayHeight": 1.8,
+      "staticVisibleHeightPx": 674,
+      "floating": false
+    }
+  ],
+  "runtimeOverrideLayers": [
+    {
+      "layer": "v2",
+      "file": "E:\\work\\image\\道家Q版UI_20261026_054400\\full-game-art-v1\\runtime-overrides-v2\\manifest.json",
+      "sha256": "dad5c0c079b4a1c8b90ce5cc6921cd10d0f91dd4876c9df1e55f657b0d0aa13e",
+      "assetCount": 1
+    },
+    {
+      "layer": "v3",
+      "file": "E:\\work\\image\\道家Q版UI_20261026_054400\\full-game-art-v1\\runtime-overrides-v3\\manifest.json",
+      "sha256": "5f6d59290c239e3de2815ce8a03a49b911f8b83ed6ffa0ec3c7d8b8a4d822107",
+      "assetCount": 115
+    }
+  ],
+  "sourceLayerCounts": {
+    "baseline": 127,
+    "v3": 115
+  }
+}

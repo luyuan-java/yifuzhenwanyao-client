@@ -1,0 +1,149 @@
+using System;
+using System.Collections;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+using YifuGame.Protocol;
+
+namespace YifuGame.Network
+{
+    /// <summary>
+    /// 基于 UnityWebRequest 的全平台 HTTPS/CORS 平台服接口客户端（兼容 PC / 移动 / WebGL / 小游戏 / 主机）。
+    /// </summary>
+    public sealed class YifuPlatformApiClient
+    {
+        public string BaseUrl { get; set; }
+        public string PlatformId { get; set; }
+        public string SessionToken { get; set; }
+
+        public YifuPlatformApiClient(string baseUrl, string platformId)
+        {
+            BaseUrl = (baseUrl ?? "http://127.0.0.1:18081").TrimEnd('/');
+            PlatformId = string.IsNullOrEmpty(platformId) ? "standalone_pc" : platformId;
+        }
+
+        public IEnumerator Login(LoginRequestDto req, Action<LoginResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/auth/login", req, onDone);
+        }
+
+        public IEnumerator GetShopCatalog(string playerId, Action<ShopCatalogResponseDto, string> onDone)
+        {
+            string path = "/api/v1/shop/catalog?playerId=" + UnityWebRequest.EscapeURL(playerId ?? "") +
+                          "&platformId=" + UnityWebRequest.EscapeURL(PlatformId);
+            return GetJson(path, onDone);
+        }
+
+        public IEnumerator Purchase(PurchaseRequestDto req, Action<PurchaseResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/shop/purchase", req, onDone);
+        }
+
+        public IEnumerator GetTravelPass(string playerId, Action<TravelPassStatusResponseDto, string> onDone)
+        {
+            string path = "/api/v1/pass/status?playerId=" + UnityWebRequest.EscapeURL(playerId ?? "");
+            return GetJson(path, onDone);
+        }
+
+        public IEnumerator ClaimTravelPass(ClaimPassRequestDto req, Action<string, string> onDone)
+        {
+            return PostRaw("/api/v1/pass/claim", JsonUtility.ToJson(req), onDone);
+        }
+
+        public IEnumerator ClaimVoluntaryRewardedAd(ClaimRewardedAdRequestDto req, Action<ClaimRewardedAdResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/ads/rewarded/claim", req, onDone);
+        }
+
+        public IEnumerator CreateRoom(CreateRoomRequestDto req, Action<RoomResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/rooms/create", req, onDone);
+        }
+
+        public IEnumerator JoinRoom(JoinRoomRequestDto req, Action<RoomResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/rooms/join", req, onDone);
+        }
+
+        public IEnumerator StartRoom(StartRoomRequestDto req, Action<StartRoomResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/rooms/start", req, onDone);
+        }
+
+        private IEnumerator GetJson<TResp>(string path, Action<TResp, string> onDone) where TResp : class
+        {
+            using (var req = UnityWebRequest.Get(BaseUrl + path))
+            {
+                ApplyHeaders(req);
+                req.timeout = 8;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success)
+                {
+                    onDone?.Invoke(null, req.error + " " + req.downloadHandler?.text);
+                    yield break;
+                }
+                try
+                {
+                    var parsed = JsonUtility.FromJson<TResp>(req.downloadHandler.text);
+                    onDone?.Invoke(parsed, null);
+                }
+                catch (Exception ex)
+                {
+                    onDone?.Invoke(null, ex.Message);
+                }
+            }
+        }
+
+        private IEnumerator PostJson<TReq, TResp>(string path, TReq body, Action<TResp, string> onDone) where TResp : class
+        {
+            string json = JsonUtility.ToJson(body);
+            yield return PostRaw(path, json, (text, err) =>
+            {
+                if (!string.IsNullOrEmpty(err))
+                {
+                    onDone?.Invoke(null, err);
+                    return;
+                }
+                try
+                {
+                    var parsed = JsonUtility.FromJson<TResp>(text);
+                    onDone?.Invoke(parsed, null);
+                }
+                catch (Exception ex)
+                {
+                    onDone?.Invoke(null, ex.Message);
+                }
+            });
+        }
+
+        private IEnumerator PostRaw(string path, string json, Action<string, string> onDone)
+        {
+            byte[] raw = Encoding.UTF8.GetBytes(json ?? "{}");
+            using (var req = new UnityWebRequest(BaseUrl + path, UnityWebRequest.kHttpVerbPOST))
+            {
+                req.uploadHandler = new UploadHandlerRaw(raw);
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("Content-Type", "application/json");
+                ApplyHeaders(req);
+                req.timeout = 8;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success)
+                {
+                    onDone?.Invoke(null, req.error + " " + req.downloadHandler?.text);
+                    yield break;
+                }
+                onDone?.Invoke(req.downloadHandler.text, null);
+            }
+        }
+
+        private void ApplyHeaders(UnityWebRequest req)
+        {
+            req.SetRequestHeader("X-Platform-Id", PlatformId);
+            req.SetRequestHeader("X-Client-Version", Application.version);
+            if (!string.IsNullOrEmpty(SessionToken))
+            {
+                req.SetRequestHeader("Authorization", "Bearer " + SessionToken);
+            }
+        }
+    }
+}

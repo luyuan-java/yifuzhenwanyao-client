@@ -1,0 +1,453 @@
+using System;
+
+namespace YifuGame.Protocol
+{
+    // 所有客户端/服务端交互 DTO 严格采用扁平字段与强类型数组（禁用 Dictionary/map），
+    // 确保 Unity JsonUtility 在 PC / Android / iOS / HarmonyOS / WebGL / 小游戏 / 主机 IL2CPP 下 100% 原生可用。
+
+    [Serializable]
+    public sealed class AntiWorkPolicyDto
+    {
+        public int staminaCap;
+        public int dailyMandatoryQuests;
+        public bool loginStreakPenalty;
+        public bool fixedHourForcedEvents;
+        public bool combatPowerLeaderboard;
+        public bool zeroPayToWinEnforced;
+    }
+
+    [Serializable]
+    public sealed class PlatformMonetizationPolicyDto
+    {
+        public string platformId;
+        public string tier;
+        public bool buyToPlayBase;
+        public bool contentDlcEnabled;
+        public bool interstitialAdsAllowed;
+        public bool rewardedAdsVoluntaryOnly;
+        public bool rewardedAdSlotEnabled;
+        public bool permanentAdFreeCardAvailable;
+        public bool directCosmeticShopAvailable;
+        public bool gachaLootboxAllowed;
+        public bool neverExpiringPassAvailable;
+    }
+
+    [Serializable]
+    public sealed class PlayerProfileDto
+    {
+        public string playerId;
+        public string nickname;
+        public string platformId;
+        public string selectedHeroId;
+        public string equippedSkinId;
+        public string equippedVfxId;
+        public string equippedRoomThemeId;
+        public int festiveCoins;
+        public bool hasPermanentAdFree;
+        public bool travelPassUnlocked;
+        public int travelPassXp;
+        public int[] claimedFreeLevels;
+        public int[] claimedPaidLevels;
+        public string[] ownedItemIds;
+        public int matchesPlayed;
+        public int totalKills;
+        public int totalRevives;
+        public int bestWave;
+    }
+
+    [Serializable]
+    public sealed class LoginRequestDto
+    {
+        public string platformId;
+        public string platformToken;
+        public string deviceId;
+        public string nickname;
+    }
+
+    [Serializable]
+    public sealed class LoginResponseDto
+    {
+        public bool ok;
+        public string sessionToken;
+        public PlayerProfileDto profile;
+        public AntiWorkPolicyDto antiWorkPolicy;
+        public PlatformMonetizationPolicyDto monetizationPolicy;
+        public string battleWsBaseUrl;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class CatalogItemDto
+    {
+        public string itemId;
+        public string title;
+        public string description;
+        public string category;
+        public string previewSpriteId;
+        public int priceCoins;
+        public int priceCentsCny;
+        public string[] bundleItemIds;
+        public bool supportsGifting;
+        public bool sharesWithSquad;
+        public int combatBonus;
+        public int attackBonus;
+        public int hpBonus;
+        public int speedBonus;
+        public bool isGacha;
+        public bool neverExpires;
+    }
+
+    [Serializable]
+    public sealed class ShopCatalogResponseDto
+    {
+        public bool ok;
+        public PlatformMonetizationPolicyDto platformPolicy;
+        public AntiWorkPolicyDto antiWorkPolicy;
+        public int festiveCoins;
+        public bool hasPermanentAdFree;
+        public string[] ownedItemIds;
+        public CatalogItemDto[] items;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class PurchaseRequestDto
+    {
+        public string playerId;
+        public string itemId;
+        public bool payWithCoins;
+        public string platformReceipt;
+    }
+
+    [Serializable]
+    public sealed class PurchaseResponseDto
+    {
+        public bool ok;
+        public string purchasedItemId;
+        public string[] grantedItemIds;
+        public int combatBonusGranted;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class PassTierDto
+    {
+        public int level;
+        public int requiredXp;
+        public string freeRewardTitle;
+        public int freeRewardCoins;
+        public string freeRewardItemId;
+        public string paidRewardTitle;
+        public int paidRewardCoins;
+        public string paidRewardItemId;
+        public int combatBonus;
+    }
+
+    [Serializable]
+    public sealed class TravelPassStatusResponseDto
+    {
+        public bool ok;
+        public string passId;
+        public string title;
+        public bool neverExpires;
+        public long expiresAtUnix;
+        public bool unlocked;
+        public int currentXp;
+        public int[] claimedFreeLevels;
+        public int[] claimedPaidLevels;
+        public PassTierDto[] tiers;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class ClaimPassRequestDto
+    {
+        public string playerId;
+        public int level;
+        public bool paidTrack;
+    }
+
+    [Serializable]
+    public sealed class ClaimRewardedAdRequestDto
+    {
+        public string playerId;
+        public string platformId;
+        public string slotId;
+        public bool userInitiated;
+    }
+
+    [Serializable]
+    public sealed class ClaimRewardedAdResponseDto
+    {
+        public bool ok;
+        public bool skippedViaAdFree;
+        public int rewardCoinsGranted;
+        public int combatBonusGranted;
+        public int totalFestiveCoins;
+        public string message;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class RoomMemberDto
+    {
+        public string playerId;
+        public string nickname;
+        public string heroId;
+        public string skinId;
+        public string ownsRoomThemeId;
+        public bool ready;
+    }
+
+    [Serializable]
+    public sealed class RoomViewDto
+    {
+        public string roomId;
+        public string roomCode;
+        public string hostPlayerId;
+        public string mode;
+        public int maxPlayers;
+        public string status;
+        public string matchId;
+        public string[] affixes;
+        public string sharedRoomThemeId;
+        public string sharedByPlayerId;
+        public int sharedThemeCombatBonus;
+        public RoomMemberDto[] members;
+    }
+
+    [Serializable]
+    public sealed class CreateRoomRequestDto
+    {
+        public string playerId;
+        public string mode;
+        public int maxPlayers;
+        public string heroId;
+        public string[] affixes;
+    }
+
+    [Serializable]
+    public sealed class JoinRoomRequestDto
+    {
+        public string playerId;
+        public string roomId;
+        public string roomCode;
+        public string heroId;
+    }
+
+    [Serializable]
+    public sealed class StartRoomRequestDto
+    {
+        public string playerId;
+        public string roomId;
+    }
+
+    [Serializable]
+    public sealed class RoomResponseDto
+    {
+        public bool ok;
+        public RoomViewDto room;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class PlayerBattleGrantDto
+    {
+        public string playerId;
+        public string battleTicket;
+        public string battleWsUrl;
+    }
+
+    [Serializable]
+    public sealed class StartRoomResponseDto
+    {
+        public bool ok;
+        public string matchId;
+        public RoomViewDto room;
+        public PlayerBattleGrantDto[] playerGrants;
+        public string errorMessage;
+    }
+
+    // --- 战斗服 WebSocket 实时协议 DTO ---
+
+    [Serializable]
+    public sealed class BattleClientMessageDto
+    {
+        public string type;
+        public long seq;
+        public float moveX;
+        public float moveY;
+        public string upgradeId;
+        public string emoteId;
+        public bool enterEndless;
+    }
+
+    [Serializable]
+    public sealed class BattlePlayerViewDto
+    {
+        public string playerId;
+        public string nickname;
+        public string heroId;
+        public string skinId;
+        public float x;
+        public float y;
+        public bool facingLeft;
+        public bool moving;
+        public int hp;
+        public int maxHp;
+        public bool downed;
+        public float reviveProgress;
+        public bool connected;
+        public int kills;
+        public int coinsCollected;
+        public int rerollsRemaining;
+        public bool pendingUpgrade;
+        public string[] activeAbilityIds;
+    }
+
+    [Serializable]
+    public sealed class BattleMonsterViewDto
+    {
+        public long entityId;
+        public string actorId;
+        public string name;
+        public bool isBoss;
+        public float x;
+        public float y;
+        public bool facingLeft;
+        public int hp;
+        public int maxHp;
+    }
+
+    [Serializable]
+    public sealed class BattleProjectileViewDto
+    {
+        public long entityId;
+        public string spriteId;
+        public string ownerId;
+        public float x;
+        public float y;
+    }
+
+    [Serializable]
+    public sealed class BattlePickupViewDto
+    {
+        public long entityId;
+        public string kind;
+        public string spriteId;
+        public float x;
+        public float y;
+    }
+
+    [Serializable]
+    public sealed class BattleShrineViewDto
+    {
+        public string shrineId;
+        public string kind;
+        public string title;
+        public float x;
+        public float y;
+        public float radius;
+        public float progress;
+        public bool completed;
+    }
+
+    [Serializable]
+    public sealed class BattleSnapshotDto
+    {
+        public long tick;
+        public float elapsedSec;
+        public int wave;
+        public string phase;
+        public bool endlessMode;
+        public string roomThemeId;
+        public string sharedByPlayerId;
+        public int teamThemeCombatBonus;
+        public string[] affixes;
+        public int teamLevel;
+        public int teamXp;
+        public int nextLevelXp;
+        public int totalKills;
+        public BattlePlayerViewDto[] players;
+        public BattleMonsterViewDto[] monsters;
+        public BattleProjectileViewDto[] projectiles;
+        public BattlePickupViewDto[] pickups;
+        public BattleShrineViewDto[] shrines;
+    }
+
+    [Serializable]
+    public sealed class UpgradeCardViewDto
+    {
+        public string upgradeId;
+        public string title;
+        public string description;
+        public string iconId;
+        public string category;
+        public int nextLevel;
+    }
+
+    [Serializable]
+    public sealed class UpgradeOfferViewDto
+    {
+        public long offerId;
+        public int teamLevel;
+        public int rerollsRemaining;
+        public bool canSkip;
+        public string skipRewardText;
+        public UpgradeCardViewDto[] choices;
+    }
+
+    [Serializable]
+    public sealed class EmoteBroadcastViewDto
+    {
+        public string playerId;
+        public string nickname;
+        public string emoteId;
+    }
+
+    [Serializable]
+    public sealed class PlayerSettlementRowDto
+    {
+        public string playerId;
+        public string nickname;
+        public string heroId;
+        public int kills;
+        public int revivesAssisted;
+        public int shrinesCompleted;
+        public int passXpEarned;
+        public int festiveCoins;
+        public bool isMvp;
+    }
+
+    [Serializable]
+    public sealed class SettlementSummaryDto
+    {
+        public string matchId;
+        public string roomId;
+        public string result;
+        public int wavesCleared;
+        public int durationSec;
+        public bool endlessModeReached;
+        public string[] affixes;
+        public string roomThemeId;
+        public int totalKills;
+        public PlayerSettlementRowDto[] players;
+    }
+
+    [Serializable]
+    public sealed class BattleServerEnvelopeDto
+    {
+        public string type;
+        public long serverTimeMs;
+        public string matchId;
+        public string roomId;
+        public string playerId;
+        public string reconnectToken;
+        public string errorMessage;
+        public BattleSnapshotDto snapshot;
+        public UpgradeOfferViewDto upgradeOffer;
+        public EmoteBroadcastViewDto emoteEvent;
+        public SettlementSummaryDto settlement;
+    }
+}

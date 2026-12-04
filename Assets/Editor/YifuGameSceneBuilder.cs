@@ -1,0 +1,62 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using YifuGame.Game;
+using YifuGame.Network;
+
+namespace YifuGame.Editor
+{
+    /// <summary>
+    /// 一键生成《一符镇万妖》跨平台多人联机主场景 MainGame.unity，
+    /// 确保场景中完整挂载 MainCamera、UGUI EventSystem + StandaloneInputModule 与多人联机主控脚本。
+    /// </summary>
+    public static class YifuGameSceneBuilder
+    {
+        private const string MainScenePath = "Assets/Scenes/MainGame.unity";
+        private const string ArtScenePath = "Assets/Scenes/ArtIntegration.unity";
+
+        [MenuItem("一符镇万妖/生成跨平台多人联机主场景 (MainGame)")]
+        public static void BuildMainGameScene()
+        {
+            Directory.CreateDirectory("Assets/Scenes");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            camGo.tag = "MainCamera";
+            var cam = camGo.GetComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 5.6f;
+            cam.backgroundColor = new Color(0.92f, 0.89f, 0.79f);
+            camGo.transform.position = new Vector3(0, 0, -10);
+
+            // 强制在场景层级挂载 UGUI EventSystem + StandaloneInputModule，保障键鼠/触控/手柄焦点导航
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            var controllerGo = new GameObject("YifuMultiplayerGameController",
+                typeof(YifuWebSocketClient), typeof(YifuMultiplayerGameController));
+            controllerGo.GetComponent<YifuMultiplayerGameController>().platformHttpBaseUrl = "http://127.0.0.1:18081";
+
+            EditorSceneManager.SaveScene(scene, MainScenePath);
+
+            var buildScenes = new System.Collections.Generic.List<EditorBuildSettingsScene>
+            {
+                new EditorBuildSettingsScene(MainScenePath, true)
+            };
+            if (File.Exists(ArtScenePath))
+            {
+                buildScenes.Add(new EditorBuildSettingsScene(ArtScenePath, true));
+            }
+            EditorBuildSettings.scenes = buildScenes.ToArray();
+            PlayerSettings.productName = "一符镇万妖";
+            AssetDatabase.SaveAssets();
+
+            Directory.CreateDirectory("IntegrationReports");
+            File.WriteAllText("IntegrationReports/main-game-scene-build.json",
+                "{\"ok\":true,\"scene\":\"" + MainScenePath + "\",\"hasEventSystem\":true,\"unityVersion\":\"" + Application.unityVersion + "\",\"timestampUtc\":\"" + DateTime.UtcNow.ToString("o") + "\"}\n");
+            Debug.Log("Yifu MainGame scene built successfully with EventSystem and MultiplayerController.");
+        }
+    }
+}
