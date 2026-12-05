@@ -67,6 +67,50 @@ namespace YifuGame.Editor
             Debug.Log("Yifu MainGame scene and URP pipeline built successfully with EventSystem and MultiplayerController.");
         }
 
+        [MenuItem("一符镇万妖/构建 WebGL 多人客户端 (Builds/WebGL)")]
+        public static void BuildWebGLClient()
+        {
+            BuildMainGameScene();
+
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.defaultWebScreenWidth = 1280;
+            PlayerSettings.defaultWebScreenHeight = 720;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.WebGL.dataCaching = false;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.template = "PROJECT:YifuResponsive";
+
+            string outputDir = "Builds/WebGL";
+            Directory.CreateDirectory(outputDir);
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { MainScenePath },
+                locationPathName = outputDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+
+            var report = BuildPipeline.BuildPlayer(options);
+            Directory.CreateDirectory("IntegrationReports");
+            File.WriteAllText("IntegrationReports/webgl-build-report.json",
+                "{\"ok\":" + (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? "true" : "false") +
+                ",\"result\":\"" + report.summary.result +
+                "\",\"outputPath\":\"" + outputDir +
+                "\",\"totalSizeBytes\":" + report.summary.totalSize +
+                ",\"totalErrors\":" + report.summary.totalErrors +
+                ",\"totalWarnings\":" + report.summary.totalWarnings +
+                ",\"unityVersion\":\"" + Application.unityVersion +
+                "\",\"timestampUtc\":\"" + DateTime.UtcNow.ToString("o") + "\"}\n");
+
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            {
+                throw new Exception("WebGL build failed: " + report.summary.result + " (errors=" + report.summary.totalErrors + ")");
+            }
+            Debug.Log("Yifu WebGL client built cleanly to " + outputDir + " (" + report.summary.totalSize + " bytes).");
+        }
+
         private static void EnsureUrpPipelineAssigned()
         {
             Directory.CreateDirectory("Assets/Settings");

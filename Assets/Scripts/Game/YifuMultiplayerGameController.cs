@@ -59,6 +59,10 @@ namespace YifuGame.Game
         private string currentBattleWsUrl;
         private long inputSeq;
         private float nextInputSendTime;
+        private float nextRoomPollTime;
+        private bool roomPollInFlight;
+        private bool joiningBattleInFlight;
+        private bool onLobbyPage;
         private bool inBattle;
         private string activeModalKind = "";
         private readonly Dictionary<string, ArtActor> playerActors = new Dictionary<string, ArtActor>();
@@ -109,6 +113,16 @@ namespace YifuGame.Game
         private void Awake()
         {
             UnifiedInputController.EnsureEventSystem();
+            string urlApi = WebGlMiniGamePlatformService.TryGetUrlQueryParam("api");
+            if (!string.IsNullOrEmpty(urlApi)) platformHttpBaseUrl = urlApi.TrimEnd('/');
+            string urlWs = WebGlMiniGamePlatformService.TryGetUrlQueryParam("ws");
+            if (!string.IsNullOrEmpty(urlWs)) fallbackBattleWsBaseUrl = urlWs.TrimEnd('/');
+            string urlHero = WebGlMiniGamePlatformService.TryGetUrlQueryParam("hero");
+            if (urlHero == "hero_daotong" || urlHero == "hero_lingyi" || urlHero == "hero_leixiu")
+            {
+                selectedHeroId = urlHero;
+            }
+
             platform = PlatformServiceFactory.CreateDefault();
             api = new YifuPlatformApiClient(platformHttpBaseUrl, platform.PlatformId);
 
@@ -186,7 +200,11 @@ namespace YifuGame.Game
                     }
                     loginState = resp;
                     api.SessionToken = resp.sessionToken;
-                    selectedHeroId = string.IsNullOrEmpty(resp.profile.selectedHeroId) ? "hero_daotong" : resp.profile.selectedHeroId;
+                    string urlHero = WebGlMiniGamePlatformService.TryGetUrlQueryParam("hero");
+                    if (urlHero == "hero_daotong" || urlHero == "hero_lingyi" || urlHero == "hero_leixiu")
+                        selectedHeroId = urlHero;
+                    else
+                        selectedHeroId = string.IsNullOrEmpty(resp.profile.selectedHeroId) ? "hero_daotong" : resp.profile.selectedHeroId;
                     SetBanner("欢迎道友 " + resp.profile.nickname + " · " + platform.DisplayName + "（无体力/0数值/随时停）");
                     ShowLobbyPage();
                 }));
@@ -240,6 +258,29 @@ namespace YifuGame.Game
                 }
             }
 
+            else if (activeRoom != null && loginState != null && !roomPollInFlight && !joiningBattleInFlight && Time.unscaledTime >= nextRoomPollTime)
+            {
+                nextRoomPollTime = Time.unscaledTime + 1.2f;
+                roomPollInFlight = true;
+                string pollRoomId = activeRoom.roomId;
+                StartCoroutine(api.GetRoom(pollRoomId, (resp, _) =>
+                {
+                    roomPollInFlight = false;
+                    if (inBattle || activeRoom == null || activeRoom.roomId != pollRoomId) return;
+                    if (resp == null || !resp.ok || resp.room == null) return;
+                    int prevCount = activeRoom.members != null ? activeRoom.members.Length : 0;
+                    int nextCount = resp.room.members != null ? resp.room.members.Length : 0;
+                    bool changed = prevCount != nextCount || activeRoom.status != resp.room.status || activeRoom.sharedRoomThemeId != resp.room.sharedRoomThemeId;
+                    activeRoom = resp.room;
+                    if (activeRoom.status == "in_battle")
+                    {
+                        JoinActiveRoomBattle();
+                        return;
+                    }
+                    if (changed && onLobbyPage) ShowLobbyPage();
+                }));
+            }
+
             if (Input.GetKeyDown(KeyCode.Escape) && !inBattle)
             {
                 ShowLobbyPage();
@@ -248,6 +289,7 @@ namespace YifuGame.Game
 
         private void ResetPage(bool keepBattleWorld)
         {
+            onLobbyPage = false;
             if (pageRoot != null) Destroy(pageRoot.gameObject);
             if (!keepBattleWorld) ClearBattleWorld();
             pageRoot = MakeRect("PageRoot", safeRoot, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -286,6 +328,7 @@ namespace YifuGame.Game
         private void ShowLobbyPage()
         {
             ResetPage(false);
+            onLobbyPage = true;
             bool portrait = Screen.height > Screen.width;
             MakeImage(portrait ? "original-base__bg_courtyard_portrait" : "original-base__bg_courtyard_landscape",
                 pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, scaler.referenceResolution, false);
@@ -335,21 +378,32 @@ namespace YifuGame.Game
             codeField.onValueChanged.AddListener(v => joinRoomCodeInput = (v ?? "").Trim().ToUpperInvariant());
             MakeButton("房码加入开黑", pageRoot, new Vector2(0.5f, 0f), new Vector2(180, 152), new Vector2(280, 60), () => JoinRoomByCode(joinRoomCodeInput), false);
 
-            // 若当前已创建/加入房间，展示房码、刷新、全队共享主题横幅与一键发车
+            // 若当前已创建/加入房间，展示房码、队员名单、全队共享主题横幅与一键发车
             if (activeRoom != null)
             {
                 var roomBar = MakeImage("preserved-ui__section_plate", pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 64), new Vector2(1380, 92), true);
+                string membersDesc = "";
+                if (activeRoom.members != null)
+                {
+                    for (int m = 0; m < activeRoom.members.Length; m++)
+                    {
+                        if (m > 0) membersDesc += "、";
+                        membersDesc += activeRoom.members[m].nickname;
+                    }
+                }
                 string themeDesc = string.IsNullOrEmpty(activeRoom.sharedByPlayerId)
-                    ? "默认道家庭院"
-                    : ("全队共享春节主题：" + activeRoom.sharedRoomThemeId + "（0 数值 · 分享者 " + activeRoom.sharedByPlayerId + "）");
+                    ? ("队员：" + membersDesc)
+                    : ("共享主题：" + activeRoom.sharedRoomThemeId + " · 队员：" + membersDesc);
                 MakeLabel("房间码：" + activeRoom.roomCode + "  |  人数：" + (activeRoom.members != null ? activeRoom.members.Length : 1) + "/" + activeRoom.maxPlayers + "\n" + themeDesc,
-                    roomBar.transform, new Vector2(0.5f, 0.5f), new Vector2(-240, 0), new Vector2(760, 82), 19);
+                    roomBar.transform, new Vector2(0.5f, 0.5f), new Vector2(-240, 0), new Vector2(760, 82), 18);
                 MakeButton("刷新队伍", roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-430, 0), new Vector2(140, 58), RefreshActiveRoom);
                 MakeButton("邀请好友", roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-270, 0), new Vector2(150, 58), () =>
                 {
                     platform.InviteFriend(activeRoom.roomCode, "来《一符镇万妖》一起开黑镇妖！", (_, msg) => { SetBanner(msg); ShowLobbyPage(); });
                 });
-                MakeButton("立即开战", roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-95, 0), new Vector2(165, 58), LaunchRoomIntoBattle);
+                bool isHost = loginState == null || string.IsNullOrEmpty(activeRoom.hostPlayerId) || activeRoom.hostPlayerId == loginState.profile.playerId;
+                string startLabel = activeRoom.status == "in_battle" ? "进入战斗" : (isHost ? "立即开战" : "等待房主开战");
+                MakeButton(startLabel, roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-95, 0), new Vector2(165, 58), LaunchRoomIntoBattle, !isHost && activeRoom.status != "in_battle");
             }
             else if (loginState != null && YifuMonetizationGuard.ShouldShowVoluntaryRewardEntry(
                 loginState.monetizationPolicy, platform.SupportsVoluntaryRewardedAds, loginState.profile.hasPermanentAdFree))
@@ -493,13 +547,26 @@ namespace YifuGame.Game
 
         private void LaunchRoomIntoBattle()
         {
-            if (loginState == null || activeRoom == null) return;
+            if (loginState == null || activeRoom == null || joiningBattleInFlight) return;
+            if (activeRoom.status == "in_battle")
+            {
+                JoinActiveRoomBattle();
+                return;
+            }
+            if (!string.IsNullOrEmpty(activeRoom.hostPlayerId) && activeRoom.hostPlayerId != loginState.profile.playerId)
+            {
+                SetBanner("已入队（房码 " + activeRoom.roomCode + "），房主点击【立即开战】后全队自动进入战斗");
+                ShowLobbyPage();
+                return;
+            }
+            joiningBattleInFlight = true;
             StartCoroutine(api.StartRoom(new StartRoomRequestDto
             {
                 playerId = loginState.profile.playerId,
                 roomId = activeRoom.roomId
             }, (resp, err) =>
             {
+                joiningBattleInFlight = false;
                 if (resp == null || !resp.ok || resp.playerGrants == null)
                 {
                     SetBanner("拉起多人战斗服失败（请确认 yifuzhenwanyao-battle-server :18082 已启动）：" + err);
@@ -522,6 +589,30 @@ namespace YifuGame.Game
                     return;
                 }
                 EnterBattleScene(myGrant.battleWsUrl);
+            }));
+        }
+
+        private void JoinActiveRoomBattle()
+        {
+            if (loginState == null || activeRoom == null || inBattle || joiningBattleInFlight) return;
+            joiningBattleInFlight = true;
+            StartCoroutine(api.GetReconnectTicket(new ReconnectTicketRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                roomId = activeRoom.roomId
+            }, (resp, err) =>
+            {
+                joiningBattleInFlight = false;
+                if (inBattle) return;
+                if (resp != null && resp.ok && !string.IsNullOrEmpty(resp.battleWsUrl))
+                {
+                    EnterBattleScene(resp.battleWsUrl);
+                }
+                else
+                {
+                    SetBanner("进入队伍战斗失败：" + err);
+                    if (onLobbyPage) ShowLobbyPage();
+                }
             }));
         }
 

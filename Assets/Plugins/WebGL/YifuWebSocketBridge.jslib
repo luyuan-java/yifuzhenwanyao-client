@@ -1,4 +1,5 @@
 mergeInto(LibraryManager.library, {
+  YifuDetectWebHostPlatform__deps: ['$lengthBytesUTF8', '$stringToUTF8'],
   YifuDetectWebHostPlatform: function () {
     var host = "webgl";
     try {
@@ -23,6 +24,7 @@ mergeInto(LibraryManager.library, {
     return buf;
   },
 
+  YifuWsConnect__deps: ['$UTF8ToString', '$SendMessage'],
   YifuWsConnect: function (urlPtr, gameObjectPtr) {
     var url = UTF8ToString(urlPtr);
     var goName = UTF8ToString(gameObjectPtr);
@@ -30,6 +32,10 @@ mergeInto(LibraryManager.library, {
       window.__yifuWsState = { nextId: 1, sockets: {} };
     }
     var id = window.__yifuWsState.nextId++;
+
+    function isActive() {
+      return !!(window.__yifuWsState && window.__yifuWsState.sockets[id]);
+    }
 
     function notify(method, payload) {
       try {
@@ -51,15 +57,17 @@ mergeInto(LibraryManager.library, {
     if (mini) {
       var task = mini.connectSocket({ url: url });
       window.__yifuWsState.sockets[id] = { kind: "mini", handle: task };
-      task.onOpen(function () { notify("OnJsWsOpen", String(id)); });
+      task.onOpen(function () { if (isActive()) notify("OnJsWsOpen", String(id)); });
       task.onMessage(function (res) {
+        if (!isActive()) return;
         var text = typeof res.data === "string" ? res.data : "";
         notify("OnJsWsMessage", text);
       });
       task.onError(function (err) {
-        notify("OnJsWsError", (err && err.errMsg) ? err.errMsg : "minigame_ws_error");
+        if (isActive()) notify("OnJsWsError", (err && err.errMsg) ? err.errMsg : "minigame_ws_error");
       });
       task.onClose(function () {
+        if (!isActive()) return;
         delete window.__yifuWsState.sockets[id];
         notify("OnJsWsClose", String(id));
       });
@@ -68,18 +76,20 @@ mergeInto(LibraryManager.library, {
 
     var ws = new WebSocket(url);
     window.__yifuWsState.sockets[id] = { kind: "browser", handle: ws };
-    ws.onopen = function () { notify("OnJsWsOpen", String(id)); };
+    ws.onopen = function () { if (isActive()) notify("OnJsWsOpen", String(id)); };
     ws.onmessage = function (ev) {
-      if (typeof ev.data === "string") notify("OnJsWsMessage", ev.data);
+      if (isActive() && typeof ev.data === "string") notify("OnJsWsMessage", ev.data);
     };
-    ws.onerror = function () { notify("OnJsWsError", "browser_ws_error"); };
+    ws.onerror = function () { if (isActive()) notify("OnJsWsError", "browser_ws_error"); };
     ws.onclose = function () {
+      if (!isActive()) return;
       delete window.__yifuWsState.sockets[id];
       notify("OnJsWsClose", String(id));
     };
     return id;
   },
 
+  YifuWsSend__deps: ['$UTF8ToString'],
   YifuWsSend: function (id, msgPtr) {
     if (!window.__yifuWsState || !window.__yifuWsState.sockets[id]) return 0;
     var entry = window.__yifuWsState.sockets[id];

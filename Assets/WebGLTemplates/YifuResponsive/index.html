@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ece4ca;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    #unity-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #ece4ca;
+    }
+    #yifu-loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #f6eed8 0%, #e7d8b5 100%);
+      color: #214034;
+      z-index: 10;
+    }
+    #yifu-loading h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: 2px; }
+    #yifu-bar-wrap {
+      width: min(320px, 72vw);
+      height: 12px;
+      border-radius: 6px;
+      background: rgba(33, 64, 52, 0.16);
+      overflow: hidden;
+      border: 1px solid rgba(168, 125, 58, 0.45);
+    }
+    #yifu-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #c94635, #e2a23b);
+      transition: width 0.12s ease;
+    }
+    #yifu-status { margin-top: 8px; font-size: 13px; color: #54422a; }
+  </style>
+</head>
+<body>
+  <div id="yifu-loading">
+    <h2 id="yifu-title">一符镇万妖 · WebGL 联机客户端</h2>
+    <div id="yifu-bar-wrap"><div id="yifu-bar"></div></div>
+    <div id="yifu-status">正在载入道法资源… 0%</div>
+  </div>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var slot = params.get("slot");
+      if (slot) {
+        document.title = "一符镇万妖 · 玩家 " + slot + " 号";
+        document.getElementById("yifu-title").textContent = "一符镇万妖 · WebGL 玩家 " + slot + " 号";
+      }
+      var bar = document.getElementById("yifu-bar");
+      var statusEl = document.getElementById("yifu-status");
+      var overlay = document.getElementById("yifu-loading");
+      var canvas = document.querySelector("#unity-canvas");
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+      }, function (progress) {
+        var pct = Math.round(progress * 100);
+        bar.style.width = pct + "%";
+        statusEl.textContent = "正在载入道法资源… " + pct + "%";
+      }).then(function () {
+        overlay.style.display = "none";
+      }).catch(function (message) {
+        statusEl.textContent = "加载失败：" + message;
+        statusEl.style.color = "#a82424";
+      });
+    })();
+  </script>
+</body>
+</html>

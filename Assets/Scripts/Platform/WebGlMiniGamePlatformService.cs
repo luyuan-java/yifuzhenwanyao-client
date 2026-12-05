@@ -36,21 +36,72 @@ namespace YifuGame.Platform
             DisplayName = "小游戏 / WebGL · " + PlatformId;
         }
 
+        public static string TryGetUrlQueryParam(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return "";
+            string url = Application.absoluteURL;
+            if (string.IsNullOrEmpty(url)) return "";
+            int qIdx = url.IndexOf('?');
+            if (qIdx < 0 || qIdx + 1 >= url.Length) return "";
+            string query = url.Substring(qIdx + 1);
+            int hashIdx = query.IndexOf('#');
+            if (hashIdx >= 0) query = query.Substring(0, hashIdx);
+            string[] pairs = query.Split('&');
+            for (int i = 0; i < pairs.Length; i++)
+            {
+                if (string.IsNullOrEmpty(pairs[i])) continue;
+                int eq = pairs[i].IndexOf('=');
+                string k = eq >= 0 ? pairs[i].Substring(0, eq) : pairs[i];
+                if (!string.Equals(k, key, StringComparison.OrdinalIgnoreCase)) continue;
+                string raw = eq >= 0 ? pairs[i].Substring(eq + 1) : "";
+                return Uri.UnescapeDataString(raw.Replace('+', ' ')).Trim();
+            }
+            return "";
+        }
+
+        private static string DefaultSlotNickname(string slot)
+        {
+            switch (slot)
+            {
+                case "1": return "清风道童1号";
+                case "2": return "药王灵医2号";
+                case "3": return "天师雷修3号";
+                case "4": return "招财道友4号";
+                default: return "符箓道友_" + slot;
+            }
+        }
+
         public void Login(Action<PlatformAuthTicket> onComplete)
         {
-            string cachedId = PlayerPrefs.GetString("yifu_web_uid", "");
-            if (string.IsNullOrEmpty(cachedId))
+            string slot = TryGetUrlQueryParam("slot");
+            string customName = TryGetUrlQueryParam("name");
+            string cachedId;
+            string nickname;
+            if (!string.IsNullOrEmpty(slot))
             {
-                cachedId = "web_" + Guid.NewGuid().ToString("N").Substring(0, 10);
-                PlayerPrefs.SetString("yifu_web_uid", cachedId);
-                PlayerPrefs.Save();
+                // 按 URL ?slot=1..4 隔离多开账号，避免同机多浏览器窗口共享 PlayerPrefs 撞号
+                cachedId = "web_slot_" + slot;
+                nickname = !string.IsNullOrEmpty(customName) ? customName : DefaultSlotNickname(slot);
+            }
+            else
+            {
+                cachedId = PlayerPrefs.GetString("yifu_web_uid", "");
+                if (string.IsNullOrEmpty(cachedId))
+                {
+                    cachedId = "web_" + Guid.NewGuid().ToString("N").Substring(0, 10);
+                    PlayerPrefs.SetString("yifu_web_uid", cachedId);
+                    PlayerPrefs.Save();
+                }
+                nickname = !string.IsNullOrEmpty(customName)
+                    ? customName
+                    : ("符箓小仙_" + cachedId.Substring(cachedId.Length - 4));
             }
             onComplete?.Invoke(new PlatformAuthTicket
             {
                 platformId = PlatformId,
                 deviceId = cachedId,
                 platformToken = "minigame_code_" + PlatformId + "_" + cachedId,
-                suggestedNickname = "符箓小仙_" + cachedId.Substring(cachedId.Length - 4)
+                suggestedNickname = nickname
             });
         }
 
