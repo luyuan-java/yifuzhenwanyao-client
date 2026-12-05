@@ -7,7 +7,7 @@ AnimationClip:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: orig_mob04_walk
-  serializedVersion: 8
+  serializedVersion: 10
   m_Legacy: 0
   m_Compressed: 0
   m_UseHighQualityCurve: 1
@@ -31,10 +31,11 @@ AnimationClip:
     - time: 0.6
       value: {fileID: 21300000, guid: 438830a4c659e3f8ddd1491ec312a0b8, type: 3}
     attribute: m_Sprite
-    path:
+    path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
+  m_DiscreteCurves: []
   m_SampleRate: 60
   m_WrapMode: 0
   m_Bounds:

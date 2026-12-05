@@ -4375,9 +4375,9 @@
       "id": "env_battle_ground_01",
       "resource": "DaoArt/env_battle_ground_01",
       "kind": "environment",
-      "sourceSha256": "f65dc74881217b8eed8448759a28aed77a48d7eedfedad8230cba415842283eb",
-      "width": 1254,
-      "height": 1254,
+      "sourceSha256": "58f725c73170ffa270fed4d66761a95a9f3d336a111c4097e61f146dae69449d",
+      "width": 1024,
+      "height": 1024,
       "pivot": [
         0.5,
         0.5
@@ -4391,8 +4391,8 @@
       "textureOnly": true,
       "baselineSha256": "1ed2d2eae867411ecf1a6688554392e4794c416ad8e002b689f382d4c8b88c5b",
       "runtimeOverride": true,
-      "sourceFile": "runtime-overrides-v3/assets/environment-utility/env_battle_ground_01.png",
-      "sourceLayer": "v3"
+      "sourceFile": "runtime/sprites/env_battle_ground_01.png",
+      "sourceLayer": "gpt-image-2.6-sunburst-spring"
     },
     {
       "id": "hero_daotong_walk_00",
@@ -5566,6 +5566,52 @@
       "runtimeOverride": false,
       "sourceFile": "branding-v1/assets/yifu-zhen-wanyao-brand-emblem-128w.png",
       "sourceLayer": "baseline"
+    },
+    {
+      "id": "env_battle_arena_center_plaza",
+      "resource": "DaoArt/env_battle_arena_center_plaza",
+      "kind": "environment",
+      "sourceSha256": "2dfc3d1349d8890f2a3b518bd0d195fb05e623f25893bfa5b0f5ce7900c983ff",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2dfc3d1349d8890f2a3b518bd0d195fb05e623f25893bfa5b0f5ce7900c983ff",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/env_battle_arena_center_plaza.png",
+      "sourceLayer": "gpt-image-2.6-sunburst-spring"
+    },
+    {
+      "id": "env_battle_prop_lantern_pillar",
+      "resource": "DaoArt/env_battle_prop_lantern_pillar",
+      "kind": "environment",
+      "sourceSha256": "e8cae00f6cc0970e8a58df5ea9261e8e6c3ff08c6b06fa7a36ff4f6ee635b5ba",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "e8cae00f6cc0970e8a58df5ea9261e8e6c3ff08c6b06fa7a36ff4f6ee635b5ba",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/env_battle_prop_lantern_pillar.png",
+      "sourceLayer": "gpt-image-2.6-sunburst-spring"
     }
   ],
   "actors": [

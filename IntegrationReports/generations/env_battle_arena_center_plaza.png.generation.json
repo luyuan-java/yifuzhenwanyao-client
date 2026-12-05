@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "used_openai_api_key": true,
+  "route": "openai_images_api",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "model_requested": "gpt-image-2.6-sunburst",
+  "quality_requested": "max",
+  "size_requested": "1024x1024",
+  "background_requested": "transparent",
+  "key_source": "dpapi_slot_1",
+  "key_slot": 1,
+  "key_label": "account-1",
+  "key_masked": "sk-proj-...crkA",
+  "references": [
+    "F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-client\\Assets\\Resources\\DaoArt\\original-base__bg_courtyard_landscape.png",
+    "F:\\work\\image\\qdao_battle_arena_forest_bridge_2560x1080_v1.png"
+  ],
+  "output_path": "F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-art\\runtime\\sprites\\env_battle_arena_center_plaza.png",
+  "sha256": "2dfc3d1349d8890f2a3b518bd0d195fb05e623f25893bfa5b0f5ce7900c983ff",
+  "bytes": 2128802,
+  "created_utc": "2026-12-05T11:33:24Z",
+  "usage": {
+    "input_tokens": 3194,
+    "input_tokens_details": {
+      "image_tokens": 3008,
+      "text_tokens": 186
+    },
+    "output_tokens": 7024,
+    "output_tokens_details": {
+      "image_tokens": 7024,
+      "text_tokens": 0
+    },
+    "total_tokens": 10218
+  }
+}

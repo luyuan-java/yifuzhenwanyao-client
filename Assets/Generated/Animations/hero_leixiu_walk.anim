@@ -7,7 +7,7 @@ AnimationClip:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: hero_leixiu_walk
-  serializedVersion: 8
+  serializedVersion: 10
   m_Legacy: 0
   m_Compressed: 0
   m_UseHighQualityCurve: 1
@@ -31,10 +31,11 @@ AnimationClip:
     - time: 0.4
       value: {fileID: 21300000, guid: ce8e456decaac26f56cc5843481103db, type: 3}
     attribute: m_Sprite
-    path:
+    path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
+  m_DiscreteCurves: []
   m_SampleRate: 60
   m_WrapMode: 0
   m_Bounds:

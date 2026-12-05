@@ -1,0 +1,36 @@
+{
+    "passed": true,
+    "editorVersion": "7000.0.0a22",
+    "timestampUtc": "2026-12-05T11:36:21.9779635Z",
+    "method": "Actual Unity Editor PlayMode; live Animator/UI; camera RenderTexture captures at1920x1080 and1080x1920. Movement invoked through the same controller method, not physical input devices.",
+    "failure": "",
+    "checks": [
+        "Runtime preview bootstrap instantiated",
+        "Menu displays adopted logo",
+        "Menu displays hero_daotong",
+        "Menu displays hero_lingyi",
+        "Menu displays hero_leixiu",
+        "Eleven instantiated actor prefabs",
+        "All eleven Animator loops rendered four distinct sprites",
+        "Half-speed UI route updates all eleven Animator speeds",
+        "Movement command sets walking and left flip",
+        "Right movement restores right-facing sprite",
+        "Stop command clears walking",
+        "Ground follows beyond the old 100-unit boundary",
+        "Ground moves by whole texture repeats without UV phase jumps"
+    ],
+    "runtimeErrors": [],
+    "editorDiagnostics": [],
+    "captureFiles": [
+        "IntegrationReports/captures/menu-landscape.png",
+        "IntegrationReports/captures/menu-portrait.png",
+        "IntegrationReports/captures/actors-landscape.png",
+        "IntegrationReports/captures/actors-portrait-half.png",
+        "IntegrationReports/captures/movement-far-landscape.png"
+    ],
+    "functionalChecksPassed": true,
+    "editorSessionClean": true,
+    "realCombatGameplayVerified": false,
+    "physicalInputDevicesVerified": false,
+    "userVisualApproval": false
+}

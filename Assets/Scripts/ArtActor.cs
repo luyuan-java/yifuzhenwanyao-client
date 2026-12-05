@@ -12,6 +12,7 @@ namespace YifuArt
         private Animator animator;
         private ActorRow row;
         private Sprite[] frames;
+        private Texture2D boundTexture;
         private float clock;
         private bool ready;
         private void Start() { EnsureReady(); }
@@ -23,10 +24,19 @@ namespace YifuArt
             animator = GetComponent<Animator>();
             frames = new Sprite[row.frames.Length];
             for (int i = 0; i < frames.Length; i++) frames[i] = ArtCatalog.Sprite(row.frames[i]);
-            view.sprite = frames[0];
+            ArtCatalog.ApplySprite(view, frames[0]);
+            boundTexture = frames[0] != null ? frames[0].texture : null;
             float height = row.staticVisibleHeightPx / 128f;
             transform.localScale = Vector3.one * row.displayHeight / Mathf.Max(height, .01f);
             ready = true;
+        }
+        private void LateUpdate()
+        {
+            if (view != null && view.sprite != null && view.sprite.texture != boundTexture)
+            {
+                boundTexture = view.sprite.texture;
+                view.sharedMaterial = ArtCatalog.SpriteMaterialFor(boundTexture);
+            }
         }
         public void Move(Vector2 delta)
         {

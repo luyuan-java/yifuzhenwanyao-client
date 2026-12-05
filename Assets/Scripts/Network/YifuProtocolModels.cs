@@ -347,6 +347,18 @@ namespace YifuGame.Protocol
     }
 
     [Serializable]
+    public sealed class PlayerAbilityViewDto
+    {
+        public string abilityId;
+        public string title;
+        public string iconId;
+        public string category;
+        public int level;
+        public int maxLevel;
+        public float cooldownRatio;
+    }
+
+    [Serializable]
     public sealed class BattlePlayerViewDto
     {
         public string playerId;
@@ -367,6 +379,11 @@ namespace YifuGame.Protocol
         public int rerollsRemaining;
         public bool pendingUpgrade;
         public string[] activeAbilityIds;
+        public PlayerAbilityViewDto[] activeAbilities;
+        public float ultimateCooldown;
+        public float ultimateMaxCd;
+        public string ultimateTitle;
+        public string ultimateIconId;
     }
 
     [Serializable]
@@ -391,6 +408,8 @@ namespace YifuGame.Protocol
         public string ownerId;
         public float x;
         public float y;
+        public float vx;
+        public float vy;
     }
 
     [Serializable]

@@ -46,7 +46,9 @@ namespace YifuArt.Editor
                 }
                 Directory.CreateDirectory(Output + "/Animations");
                 Directory.CreateDirectory("Assets/Resources/DaoActors");
+                Directory.CreateDirectory("Assets/Resources/DaoMaterials");
                 Directory.CreateDirectory("Assets/Scenes"); AssetDatabase.Refresh();
+                EnsureRuntimeMaterials();
                 foreach (var actor in data.actors) BuildActor(actor);
                 bool hasUntitled = Enumerable.Range(0, SceneManager.sceneCount)
                     .Any(i => string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path));
@@ -56,7 +58,11 @@ namespace YifuArt.Editor
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, hasUntitled ? NewSceneMode.Single : NewSceneMode.Additive);
                 EditorSceneManager.SaveScene(scene, "Assets/Scenes/ArtIntegration.unity");
                 if (!hasUntitled) EditorSceneManager.CloseScene(scene, true);
-                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Scenes/ArtIntegration.unity", true) };
+                var buildScenes = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+                if (File.Exists("Assets/Scenes/MainGame.unity"))
+                    buildScenes.Add(new EditorBuildSettingsScene("Assets/Scenes/MainGame.unity", true));
+                buildScenes.Add(new EditorBuildSettingsScene("Assets/Scenes/ArtIntegration.unity", true));
+                EditorBuildSettings.scenes = buildScenes.ToArray();
                 PlayerSettings.productName = "一符镇万妖";
                 PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
                 PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
@@ -87,11 +93,36 @@ namespace YifuArt.Editor
             var toIdle = walkState.AddTransition(idleState); toIdle.hasExitTime = false; toIdle.duration = 0;
             toIdle.AddCondition(AnimatorConditionMode.IfNot, 0, "Walking");
             var go = new GameObject(row.id);
-            go.AddComponent<SpriteRenderer>().sprite = ArtCatalog.Sprite(row.frames[0]);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = ArtCatalog.Sprite(row.frames[0]);
+            var spriteMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/DaoMaterials/YifuSpriteDefault.mat");
+            if (spriteMat != null) sr.sharedMaterial = spriteMat;
             go.AddComponent<Animator>().runtimeAnimatorController = controller;
             go.AddComponent<ArtActor>().actorId = row.id;
             PrefabUtility.SaveAsPrefabAsset(go, "Assets/Resources/DaoActors/" + row.id + ".prefab");
             UnityEngine.Object.DestroyImmediate(go);
+        }
+        public static void EnsureRuntimeMaterials()
+        {
+            Directory.CreateDirectory("Assets/Resources/DaoMaterials");
+            EnsureMaterial("Assets/Resources/DaoMaterials/YifuSpriteDefault.mat", "Yifu/SpriteUnlit", "Sprites/Default");
+            EnsureMaterial("Assets/Resources/DaoMaterials/YifuGroundDefault.mat", "Yifu/GroundUnlit", "Unlit/Texture");
+        }
+        private static void EnsureMaterial(string path, string primaryShader, string fallbackShader)
+        {
+            var sh = Shader.Find(primaryShader) ?? Shader.Find(fallbackShader);
+            if (sh == null) return;
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(sh);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != sh)
+            {
+                mat.shader = sh;
+                EditorUtility.SetDirty(mat);
+            }
         }
         private static AnimationClip MakeClip(string path, ActorRow row, bool moving)
         {

@@ -26,6 +26,7 @@ namespace YifuGame.Editor
         public static void BuildMainGameScene()
         {
             EnsureUrpPipelineAssigned();
+            YifuArt.Editor.DaoProjectBuilder.EnsureRuntimeMaterials();
 
             Directory.CreateDirectory("Assets/Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -35,6 +36,7 @@ namespace YifuGame.Editor
             var cam = camGo.GetComponent<Camera>();
             cam.orthographic = true;
             cam.orthographicSize = 5.6f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.92f, 0.89f, 0.79f);
             camGo.transform.position = new Vector3(0, 0, -10);
 
