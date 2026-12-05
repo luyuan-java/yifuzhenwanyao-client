@@ -259,7 +259,9 @@ namespace YifuGame.Protocol
         public string nickname;
         public string heroId;
         public string skinId;
+        public string equippedVfxId;
         public string ownsRoomThemeId;
+        public string ownsDlcId;
         public bool ready;
     }
 
@@ -276,6 +278,10 @@ namespace YifuGame.Protocol
         public string[] affixes;
         public string sharedRoomThemeId;
         public string sharedByPlayerId;
+        public string sharedByNickname;
+        public string sharedDlcId;
+        public string sharedDlcByPlayerId;
+        public string sharedDlcByNickname;
         public int sharedThemeCombatBonus;
         public RoomMemberDto[] members;
     }
@@ -365,6 +371,7 @@ namespace YifuGame.Protocol
         public string nickname;
         public string heroId;
         public string skinId;
+        public string equippedVfxId;
         public float x;
         public float y;
         public bool facingLeft;
@@ -405,6 +412,7 @@ namespace YifuGame.Protocol
     {
         public long entityId;
         public string spriteId;
+        public string vfxSkinId;
         public string ownerId;
         public float x;
         public float y;
@@ -531,5 +539,81 @@ namespace YifuGame.Protocol
         public UpgradeOfferViewDto upgradeOffer;
         public EmoteBroadcastViewDto emoteEvent;
         public SettlementSummaryDto settlement;
+    }
+
+    [Serializable]
+    public sealed class OrderRecordDto
+    {
+        public string orderId;
+        public string playerId;
+        public string platformId;
+        public string itemId;
+        public bool payWithCoins;
+        public int amountCoins;
+        public int amountCentsCny;
+        public string receiptId;
+        public string verifiedChannel;
+        public string status;
+        public long createdAtUnix;
+    }
+
+    [Serializable]
+    public sealed class VerifyPaymentRequestDto
+    {
+        public string playerId;
+        public string platformId;
+        public string itemId;
+        public string receiptId;
+        public string signature;
+        public int amountCentsCny;
+    }
+
+    [Serializable]
+    public sealed class VerifyPaymentResponseDto
+    {
+        public bool ok;
+        public bool duplicate;
+        public OrderRecordDto order;
+        public string[] grantedItemIds;
+        public int combatBonusGranted;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class OrderListResponseDto
+    {
+        public bool ok;
+        public OrderRecordDto[] orders;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class AnalyticsEventRequestDto
+    {
+        public string playerId;
+        public string platformId;
+        public string eventName;
+        public string itemId;
+        public int value;
+    }
+
+    [Serializable]
+    public sealed class AnalyticsCountRowDto
+    {
+        public string eventName;
+        public int count;
+    }
+
+    [Serializable]
+    public sealed class AnalyticsSummaryResponseDto
+    {
+        public bool ok;
+        public int totalPlayers;
+        public int totalOrders;
+        public int totalRevenueCentsCny;
+        public int adFreeCardOwners;
+        public int travelPassOwners;
+        public AnalyticsCountRowDto[] events;
     }
 }

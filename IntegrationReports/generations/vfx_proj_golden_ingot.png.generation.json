@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "used_openai_api_key": true,
+  "route": "openai_images_api",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "model_requested": "gpt-image-2.6-sunburst",
+  "quality_requested": "max",
+  "size_requested": "1024x1024",
+  "background_requested": "transparent",
+  "key_source": "dpapi_slot_1",
+  "key_slot": 1,
+  "key_label": "account-1",
+  "key_masked": "sk-proj-...crkA",
+  "references": [
+    "F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-client\\Assets\\Resources\\DaoArt\\combat__weapon_sword.png",
+    "F:\\work\\image\\pack_festival_bundle.png"
+  ],
+  "output_path": "F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-art\\runtime\\sprites\\vfx_proj_golden_ingot.png",
+  "sha256": "2f5a690fbdcebae5a3eb259f2ec780d16e575310cd9e2791e23f66a6871abe1b",
+  "bytes": 937560,
+  "created_utc": "2026-12-05T17:53:03Z",
+  "usage": {
+    "input_tokens": 1674,
+    "input_tokens_details": {
+      "image_tokens": 1536,
+      "text_tokens": 138
+    },
+    "output_tokens": 7024,
+    "output_tokens_details": {
+      "image_tokens": 7024,
+      "text_tokens": 0
+    },
+    "total_tokens": 8698
+  }
+}

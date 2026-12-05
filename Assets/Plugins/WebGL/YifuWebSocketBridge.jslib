@@ -115,5 +115,78 @@ mergeInto(LibraryManager.library, {
       if (entry.kind === "mini") entry.handle.close({});
       else entry.handle.close();
     } catch (e) {}
+  },
+
+  YifuMiniGameShareInvite__deps: ['$UTF8ToString'],
+  YifuMiniGameShareInvite: function (roomCodePtr, titlePtr) {
+    var code = UTF8ToString(roomCodePtr);
+    var title = UTF8ToString(titlePtr);
+    try {
+      var mini = (typeof wx !== "undefined" && wx.shareAppMessage) ? wx
+        : ((typeof tt !== "undefined" && tt.shareAppMessage) ? tt
+        : ((typeof ks !== "undefined" && ks.shareAppMessage) ? ks
+        : ((typeof qq !== "undefined" && qq.shareAppMessage) ? qq : null)));
+      if (mini) {
+        mini.shareAppMessage({ title: title, query: "room=" + encodeURIComponent(code) });
+        return 1;
+      }
+      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code);
+        return 2;
+      }
+    } catch (e) {}
+    return 0;
+  },
+
+  YifuMiniGameShowRewardedAd__deps: ['$UTF8ToString', '$SendMessage'],
+  YifuMiniGameShowRewardedAd: function (adUnitIdPtr, gameObjectPtr) {
+    var adUnitId = UTF8ToString(adUnitIdPtr);
+    var goName = UTF8ToString(gameObjectPtr);
+    try {
+      var mini = (typeof wx !== "undefined" && wx.createRewardedVideoAd) ? wx
+        : ((typeof tt !== "undefined" && tt.createRewardedVideoAd) ? tt
+        : ((typeof ks !== "undefined" && ks.createRewardedVideoAd) ? ks : null));
+      if (!mini || !adUnitId) return 0;
+      var ad = mini.createRewardedVideoAd({ adUnitId: adUnitId });
+      ad.onClose(function (res) {
+        var ended = (!res || res.isEnded) ? "1" : "0";
+        if (typeof SendMessage === "function") SendMessage(goName, "OnJsRewardedAdResult", ended);
+      });
+      ad.show().catch(function () {
+        ad.load().then(function () { return ad.show(); }).catch(function () {
+          if (typeof SendMessage === "function") SendMessage(goName, "OnJsRewardedAdResult", "0");
+        });
+      });
+      return 1;
+    } catch (e) {}
+    return 0;
+  },
+
+  YifuMiniGameRequestPay__deps: ['$UTF8ToString', '$SendMessage'],
+  YifuMiniGameRequestPay: function (itemIdPtr, priceCents, gameObjectPtr) {
+    var itemId = UTF8ToString(itemIdPtr);
+    var goName = UTF8ToString(gameObjectPtr);
+    try {
+      if (typeof wx !== "undefined" && wx.requestMidasPayment) {
+        wx.requestMidasPayment({
+          mode: "game",
+          env: 0,
+          offerId: window.__YIFU_WX_OFFER_ID || "",
+          currencyType: "CNY",
+          buyQuantity: Math.max(1, Math.round(priceCents / 10)),
+          success: function () {
+            if (typeof SendMessage === "function") SendMessage(goName, "OnJsMiniGamePayResult", "ok:" + itemId);
+          },
+          fail: function () {
+            if (typeof SendMessage === "function") SendMessage(goName, "OnJsMiniGamePayResult", "fail:" + itemId);
+          }
+        });
+        return 1;
+      }
+      if (typeof tt !== "undefined" && tt.pay) {
+        return 0;
+      }
+    } catch (e) {}
+    return 0;
   }
 });

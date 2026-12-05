@@ -13,6 +13,8 @@ namespace YifuArt
         private ActorRow row;
         private Sprite[] frames;
         private Texture2D boundTexture;
+        private Vector3 baseScale = Vector3.one;
+        private bool singleFrameBob;
         private float clock;
         private bool ready;
         private void Start() { EnsureReady(); }
@@ -27,7 +29,9 @@ namespace YifuArt
             ArtCatalog.ApplySprite(view, frames[0]);
             boundTexture = frames[0] != null ? frames[0].texture : null;
             float height = row.staticVisibleHeightPx / 128f;
-            transform.localScale = Vector3.one * row.displayHeight / Mathf.Max(height, .01f);
+            baseScale = Vector3.one * row.displayHeight / Mathf.Max(height, .01f);
+            transform.localScale = baseScale;
+            singleFrameBob = frames.Length <= 1 || (frames.Length > 1 && frames[0] == frames[1]);
             ready = true;
         }
         private void LateUpdate()
@@ -55,7 +59,26 @@ namespace YifuArt
                 animator.speed = playbackSpeed;
                 return;
             }
-            if (!walking) { clock = 0; view.sprite = frames[0]; return; }
+            if (!walking)
+            {
+                clock = 0;
+                view.sprite = frames[0];
+                if (singleFrameBob)
+                {
+                    transform.localScale = baseScale;
+                    transform.localRotation = Quaternion.identity;
+                }
+                return;
+            }
+            if (singleFrameBob)
+            {
+                clock += Time.deltaTime * playbackSpeed * 9f;
+                float bob = Mathf.Sin(clock);
+                transform.localScale = new Vector3(baseScale.x * (1f - bob * 0.03f), baseScale.y * (1f + bob * 0.04f), baseScale.z);
+                transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Cos(clock * 0.5f) * 3.2f);
+                view.sprite = frames[0];
+                return;
+            }
             float duration = 0;
             foreach (float seconds in row.seconds) duration += seconds;
             clock = (clock + Time.deltaTime * playbackSpeed) % duration;

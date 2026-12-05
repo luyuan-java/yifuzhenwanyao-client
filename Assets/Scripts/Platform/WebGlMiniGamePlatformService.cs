@@ -14,6 +14,8 @@ namespace YifuGame.Platform
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")]
         private static extern string YifuDetectWebHostPlatform();
+        [DllImport("__Internal")]
+        private static extern int YifuMiniGameShareInvite(string roomCode, string shareTitle);
 #endif
 
         public string PlatformId { get; }
@@ -108,6 +110,20 @@ namespace YifuGame.Platform
 
         public void InviteFriend(string roomCode, string shareTitle, Action<bool, string> onComplete)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            int mode = 0;
+            try { mode = YifuMiniGameShareInvite(roomCode ?? "", shareTitle ?? "来《一符镇万妖》五人开黑镇妖！"); } catch { }
+            if (mode == 1)
+            {
+                onComplete?.Invoke(true, "已拉起 " + PlatformId + " 好友分享卡片，房间号：" + roomCode);
+                return;
+            }
+            if (mode == 2)
+            {
+                onComplete?.Invoke(true, "已复制房间号 " + roomCode + "，快发给好友一起 5 人开黑！");
+                return;
+            }
+#endif
             onComplete?.Invoke(true, "已拉起 " + PlatformId + " 好友分享卡片，房间号：" + roomCode);
         }
 

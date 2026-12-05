@@ -5612,6 +5612,98 @@
       "runtimeOverride": false,
       "sourceFile": "runtime/sprites/env_battle_prop_lantern_pillar.png",
       "sourceLayer": "gpt-image-2.6-sunburst-spring"
+    },
+    {
+      "id": "hero_huofu",
+      "resource": "DaoArt/hero_huofu",
+      "kind": "hero-character",
+      "sourceSha256": "a5775b9685dc04866147d437f4cd39a0011f29e56cff0128b2d1b0a7f7ff1dab",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a5775b9685dc04866147d437f4cd39a0011f29e56cff0128b2d1b0a7f7ff1dab",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/hero_huofu.png",
+      "sourceLayer": "openai-gpt-image-2.6-sunburst-max"
+    },
+    {
+      "id": "hero_jianxia",
+      "resource": "DaoArt/hero_jianxia",
+      "kind": "hero-character",
+      "sourceSha256": "612d13f46c9471e6c841adc966ce94fefd69ec682060a3eed50cc41dff5aa376",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "612d13f46c9471e6c841adc966ce94fefd69ec682060a3eed50cc41dff5aa376",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/hero_jianxia.png",
+      "sourceLayer": "openai-gpt-image-2.6-sunburst-max"
+    },
+    {
+      "id": "vfx_proj_golden_ingot",
+      "resource": "DaoArt/vfx_proj_golden_ingot",
+      "kind": "combat-vfx-skin",
+      "sourceSha256": "2f5a690fbdcebae5a3eb259f2ec780d16e575310cd9e2791e23f66a6871abe1b",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "2f5a690fbdcebae5a3eb259f2ec780d16e575310cd9e2791e23f66a6871abe1b",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/vfx_proj_golden_ingot.png",
+      "sourceLayer": "openai-gpt-image-2.6-sunburst-max"
+    },
+    {
+      "id": "vfx_proj_peach_sword",
+      "resource": "DaoArt/vfx_proj_peach_sword",
+      "kind": "combat-vfx-skin",
+      "sourceSha256": "f60c8080ca5e2b82c7cdaef44f390e7fa1aab9aad44001ede157674404006879",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "f60c8080ca5e2b82c7cdaef44f390e7fa1aab9aad44001ede157674404006879",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/vfx_proj_peach_sword.png",
+      "sourceLayer": "openai-gpt-image-2.6-sunburst-max"
     }
   ],
   "actors": [
@@ -5833,6 +5925,46 @@
       ],
       "displayHeight": 1.8,
       "staticVisibleHeightPx": 674,
+      "floating": false
+    },
+    {
+      "id": "hero_huofu",
+      "name": "赤焰符师",
+      "staticArt": "hero_huofu",
+      "frames": [
+        "hero_huofu",
+        "hero_huofu",
+        "hero_huofu",
+        "hero_huofu"
+      ],
+      "seconds": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "displayHeight": 1.35,
+      "staticVisibleHeightPx": 1003,
+      "floating": false
+    },
+    {
+      "id": "hero_jianxia",
+      "name": "玉衡剑侠",
+      "staticArt": "hero_jianxia",
+      "frames": [
+        "hero_jianxia",
+        "hero_jianxia",
+        "hero_jianxia",
+        "hero_jianxia"
+      ],
+      "seconds": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "displayHeight": 1.35,
+      "staticVisibleHeightPx": 991,
       "floating": false
     }
   ],

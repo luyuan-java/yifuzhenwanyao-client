@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "used_openai_api_key": true,
+  "route": "openai_images_api",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "model_requested": "gpt-image-2.6-sunburst",
+  "quality_requested": "max",
+  "size_requested": "1024x1024",
+  "background_requested": "transparent",
+  "key_source": "dpapi_slot_1",
+  "key_slot": 1,
+  "key_label": "account-1",
+  "key_masked": "sk-proj-...crkA",
+  "references": [
+    "F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-client\\Assets\\Resources\\DaoArt\\original-base__hero_daotong.png",
+    "F:\\work\\image\\pack_festival_bundle.png"
+  ],
+  "output_path": "F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-art\\runtime\\sprites\\hero_huofu.png",
+  "sha256": "a5775b9685dc04866147d437f4cd39a0011f29e56cff0128b2d1b0a7f7ff1dab",
+  "bytes": 1455872,
+  "created_utc": "2026-12-05T17:48:35Z",
+  "usage": {
+    "input_tokens": 2255,
+    "input_tokens_details": {
+      "image_tokens": 2048,
+      "text_tokens": 207
+    },
+    "output_tokens": 7024,
+    "output_tokens_details": {
+      "image_tokens": 7024,
+      "text_tokens": 0
+    },
+    "total_tokens": 9279
+  }
+}

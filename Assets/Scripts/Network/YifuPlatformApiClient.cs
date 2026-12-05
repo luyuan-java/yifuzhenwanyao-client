@@ -100,6 +100,26 @@ namespace YifuGame.Network
             return PostJson("/api/v1/rooms/reconnect-ticket", req, onDone);
         }
 
+        public IEnumerator VerifyPayment(VerifyPaymentRequestDto req, Action<VerifyPaymentResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/payments/verify", req, onDone);
+        }
+
+        public IEnumerator ListOrders(string playerId, Action<OrderListResponseDto, string> onDone)
+        {
+            return GetJson("/api/v1/orders?playerId=" + UnityWebRequest.EscapeURL(playerId ?? ""), onDone);
+        }
+
+        public IEnumerator TrackAnalyticsEvent(AnalyticsEventRequestDto req, Action<string, string> onDone)
+        {
+            return PostRaw("/api/v1/analytics/event", JsonUtility.ToJson(req), onDone);
+        }
+
+        public IEnumerator GetAnalyticsSummary(Action<AnalyticsSummaryResponseDto, string> onDone)
+        {
+            return GetJson("/api/v1/analytics/summary", onDone);
+        }
+
         private IEnumerator GetJson<TResp>(string path, Action<TResp, string> onDone) where TResp : class
         {
             using (var req = UnityWebRequest.Get(BaseUrl + path))
