@@ -67,6 +67,7 @@ namespace YifuGame.Platform
                 case "2": return "药王灵医2号";
                 case "3": return "天师雷修3号";
                 case "4": return "招财道友4号";
+                case "5": return "五行道友5号";
                 default: return "符箓道友_" + slot;
             }
         }

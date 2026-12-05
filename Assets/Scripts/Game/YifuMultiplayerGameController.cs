@@ -521,7 +521,7 @@ namespace YifuGame.Game
             {
                 playerId = loginState.profile.playerId,
                 mode = mode,
-                maxPlayers = mode == "solo" ? 1 : 4,
+                maxPlayers = mode == "solo" ? 1 : 5,
                 heroId = selectedHeroId,
                 affixes = selectedAffixes.ToArray()
             }, (resp, err) =>
@@ -1756,18 +1756,31 @@ namespace YifuGame.Game
             MakeImage(hRow.staticArt, bg.transform, new Vector2(0f, 0.5f), new Vector2(180, -8), new Vector2(230, 230), false);
 
             string detail = "";
+            bool compact = summary.players != null && summary.players.Length >= 3;
             if (summary.players != null)
             {
                 for (int i = 0; i < summary.players.Length; i++)
                 {
                     var r = summary.players[i];
-                    detail += (r.isMvp ? "[MVP] " : "") + r.nickname + "\n" +
-                              "击杀 " + r.kills + "  ·  互救 " + r.revivesAssisted + "  ·  奇遇 " + r.shrinesCompleted + "\n" +
-                              "永不过期战令经验 +" + r.passXpEarned + "  ·  招财灵币 +" + r.festiveCoins + "\n\n";
+                    if (compact)
+                    {
+                        detail += (r.isMvp ? "[MVP] " : "") + r.nickname +
+                                  " · 击杀 " + r.kills + " · 互救 " + r.revivesAssisted +
+                                  " · 战令+" + r.passXpEarned + " · 灵币+" + r.festiveCoins + "\n";
+                    }
+                    else
+                    {
+                        detail += (r.isMvp ? "[MVP] " : "") + r.nickname + "\n" +
+                                  "击杀 " + r.kills + "  ·  互救 " + r.revivesAssisted + "  ·  奇遇 " + r.shrinesCompleted + "\n" +
+                                  "永不过期战令经验 +" + r.passXpEarned + "  ·  招财灵币 +" + r.festiveCoins + "\n\n";
+                    }
                 }
             }
             var statPlate = MakeImage("preserved-ui__card_paper", bg.transform, new Vector2(1f, 0.5f), new Vector2(-415, -8), new Vector2(730, 290), true);
-            MakeLabel(detail.TrimEnd(), statPlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 250), 21);
+            var statLbl = MakeLabel(detail.TrimEnd(), statPlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680, 250), compact ? 18 : 21);
+            statLbl.resizeTextForBestFit = true;
+            statLbl.resizeTextMinSize = 13;
+            statLbl.resizeTextMaxSize = compact ? 19 : 21;
 
             MakeButton("返回大厅", bg.transform, new Vector2(0.5f, 0f), new Vector2(0, 74), new Vector2(340, 74), () =>
             {
