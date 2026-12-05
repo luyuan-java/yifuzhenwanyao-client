@@ -185,9 +185,16 @@ namespace YifuArt
             repeatedGround = quad.transform;
             if (groundMaterial == null)
             {
-                groundMaterial = new Material(Shader.Find("Unlit/Texture"));
-                groundMaterial.mainTexture = ArtCatalog.Texture("env_battle_ground_01");
+                var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Texture");
+                groundMaterial = new Material(sh);
+                var tex = ArtCatalog.Texture("env_battle_ground_01");
+                groundMaterial.mainTexture = tex;
                 groundMaterial.mainTextureScale = new Vector2(50, 50);
+                if (groundMaterial.HasProperty("_BaseMap"))
+                {
+                    groundMaterial.SetTexture("_BaseMap", tex);
+                    groundMaterial.SetTextureScale("_BaseMap", new Vector2(50, 50));
+                }
             }
             quad.GetComponent<MeshRenderer>().sharedMaterial = groundMaterial;
             Destroy(quad.GetComponent<Collider>());
