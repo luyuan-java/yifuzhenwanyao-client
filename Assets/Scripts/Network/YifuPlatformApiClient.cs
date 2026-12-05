@@ -27,6 +27,11 @@ namespace YifuGame.Network
             return PostJson("/api/v1/auth/login", req, onDone);
         }
 
+        public IEnumerator GetProfile(string playerId, Action<ProfileResponseDto, string> onDone)
+        {
+            return GetJson("/api/v1/profile?playerId=" + UnityWebRequest.EscapeURL(playerId ?? ""), onDone);
+        }
+
         public IEnumerator GetShopCatalog(string playerId, Action<ShopCatalogResponseDto, string> onDone)
         {
             string path = "/api/v1/shop/catalog?playerId=" + UnityWebRequest.EscapeURL(playerId ?? "") +
@@ -37,6 +42,16 @@ namespace YifuGame.Network
         public IEnumerator Purchase(PurchaseRequestDto req, Action<PurchaseResponseDto, string> onDone)
         {
             return PostJson("/api/v1/shop/purchase", req, onDone);
+        }
+
+        public IEnumerator EquipItem(EquipRequestDto req, Action<ProfileResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/shop/equip", req, onDone);
+        }
+
+        public IEnumerator GiftCosmetic(GiftRequestDto req, Action<GiftResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/shop/gift", req, onDone);
         }
 
         public IEnumerator GetTravelPass(string playerId, Action<TravelPassStatusResponseDto, string> onDone)
@@ -65,9 +80,24 @@ namespace YifuGame.Network
             return PostJson("/api/v1/rooms/join", req, onDone);
         }
 
+        public IEnumerator ListRooms(Action<RoomListResponseDto, string> onDone)
+        {
+            return GetJson("/api/v1/rooms/list", onDone);
+        }
+
+        public IEnumerator GetRoom(string roomId, Action<RoomResponseDto, string> onDone)
+        {
+            return GetJson("/api/v1/rooms/" + UnityWebRequest.EscapeURL(roomId ?? ""), onDone);
+        }
+
         public IEnumerator StartRoom(StartRoomRequestDto req, Action<StartRoomResponseDto, string> onDone)
         {
             return PostJson("/api/v1/rooms/start", req, onDone);
+        }
+
+        public IEnumerator GetReconnectTicket(ReconnectTicketRequestDto req, Action<ReconnectTicketResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/rooms/reconnect-ticket", req, onDone);
         }
 
         private IEnumerator GetJson<TResp>(string path, Action<TResp, string> onDone) where TResp : class

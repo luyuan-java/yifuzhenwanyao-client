@@ -152,7 +152,21 @@ namespace ClientContractCheck
             if (!sceneBuilder.Contains("EventSystem") || !sceneBuilder.Contains("StandaloneInputModule"))
                 throw new Exception("MainGame scene builder must explicitly mount EventSystem + StandaloneInputModule");
 
-            Console.WriteLine("  [PASS] WebGL/MiniGame jslib WSS hooks verified, zero raw TCP sockets, EventSystem mounted.");
+            string apiClient = File.ReadAllText(Path.Combine(clientRoot, "Assets", "Scripts", "Network", "YifuPlatformApiClient.cs"));
+            foreach (string route in new[] { "/api/v1/auth/login", "/api/v1/profile", "/api/v1/shop/catalog", "/api/v1/shop/purchase", "/api/v1/shop/equip", "/api/v1/shop/gift", "/api/v1/pass/status", "/api/v1/pass/claim", "/api/v1/ads/rewarded/claim", "/api/v1/rooms/create", "/api/v1/rooms/join", "/api/v1/rooms/list", "/api/v1/rooms/start", "/api/v1/rooms/reconnect-ticket" })
+            {
+                if (!apiClient.Contains(route))
+                    throw new Exception("YifuPlatformApiClient missing route wiring: " + route);
+            }
+
+            string ctrl = File.ReadAllText(Path.Combine(clientRoot, "Assets", "Scripts", "Game", "YifuMultiplayerGameController.cs"));
+            foreach (string symbol in new[] { "snap.shrines", "reviveProgress", "JoinRoomByCode", "OpenRoomListPage", "EquipCatalogItem", "ShowGiftModal", "ReconnectBattle", "SharedSpringThemeDecor" })
+            {
+                if (!ctrl.Contains(symbol))
+                    throw new Exception("YifuMultiplayerGameController missing UI/gameplay wiring: " + symbol);
+            }
+
+            Console.WriteLine("  [PASS] WebGL/MiniGame jslib WSS hooks, zero raw TCP, EventSystem, all 14 API routes, and full Lobby/Shop/Battle UI wiring verified.");
         }
     }
 }

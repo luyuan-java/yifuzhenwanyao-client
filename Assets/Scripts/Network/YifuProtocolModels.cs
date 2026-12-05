@@ -131,6 +131,69 @@ namespace YifuGame.Protocol
     }
 
     [Serializable]
+    public sealed class ProfileResponseDto
+    {
+        public bool ok;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class EquipRequestDto
+    {
+        public string playerId;
+        public string heroId;
+        public string itemId;
+    }
+
+    [Serializable]
+    public sealed class GiftRequestDto
+    {
+        public string fromPlayerId;
+        public string toPlayerId;
+        public string itemId;
+        public bool payWithCoins;
+    }
+
+    [Serializable]
+    public sealed class GiftResponseDto
+    {
+        public bool ok;
+        public string fromPlayerId;
+        public string toPlayerId;
+        public string[] giftedItemIds;
+        public int combatBonus;
+        public int senderCoinsLeft;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class RoomListResponseDto
+    {
+        public bool ok;
+        public RoomViewDto[] rooms;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class ReconnectTicketRequestDto
+    {
+        public string playerId;
+        public string roomId;
+    }
+
+    [Serializable]
+    public sealed class ReconnectTicketResponseDto
+    {
+        public bool ok;
+        public string matchId;
+        public string roomId;
+        public string battleTicket;
+        public string battleWsUrl;
+        public string errorMessage;
+    }
+
+    [Serializable]
     public sealed class PassTierDto
     {
         public int level;
