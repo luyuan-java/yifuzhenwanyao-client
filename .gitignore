@@ -29,3 +29,5 @@ Tools/ClientContractCheck/obj/
 .idea/
 .DS_Store
 Thumbs.db
+
+IntegrationReports/*.log
