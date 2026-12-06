@@ -165,13 +165,13 @@ namespace ClientContractCheck
             }
 
             string ctrl = File.ReadAllText(Path.Combine(clientRoot, "Assets", "Scripts", "Game", "YifuMultiplayerGameController.cs"));
-            foreach (string symbol in new[] { "snap.shrines", "reviveProgress", "JoinRoomByCode", "OpenRoomListPage", "EquipCatalogItem", "ShowGiftModal", "ReconnectBattle", "SharedSpringThemeDecor", "BattleSkillDock", "UpdateSkillBarFromPlayer", "HasValidUpgradeOffer", "TriggerUltimateSkill", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "QuickGiftTeammateFromSettlement", "OpenShopWithCategory", "vfx_proj_golden_ingot" })
+            foreach (string symbol in new[] { "snap.shrines", "reviveProgress", "JoinRoomByCode", "OpenRoomListPage", "EquipCatalogItem", "ShowGiftModal", "ReconnectBattle", "SharedSpringThemeDecor", "BattleSkillDock", "UpdateSkillBarFromPlayer", "HasValidUpgradeOffer", "TriggerUltimateSkill", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "QuickGiftTeammateFromSettlement", "OpenShopWithCategory", "vfx_proj_golden_ingot", "SyncZones", "SyncRelicHud", "duel_1v1", "doufa", "pvp_finished" })
             {
                 if (!ctrl.Contains(symbol))
                     throw new Exception("YifuMultiplayerGameController missing UI/gameplay wiring: " + symbol);
             }
 
-            Console.WriteLine("  [PASS] WebGL/MiniGame jslib WSS/SDK hooks, zero raw TCP, EventSystem, all 18 API routes, and full 5-Hero/Monetization/Battle UI wiring verified.");
+            Console.WriteLine("  [PASS] WebGL/MiniGame jslib WSS/SDK hooks, zero raw TCP, EventSystem, all 18 API routes, and full 5-Hero/Monetization/Battle/Relic/Zone/PvP UI wiring verified.");
         }
     }
 }

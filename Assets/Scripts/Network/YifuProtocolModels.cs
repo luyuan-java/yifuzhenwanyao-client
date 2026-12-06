@@ -362,6 +362,7 @@ namespace YifuGame.Protocol
         public int level;
         public int maxLevel;
         public float cooldownRatio;
+        public bool evolved;
     }
 
     [Serializable]
@@ -391,6 +392,33 @@ namespace YifuGame.Protocol
         public float ultimateMaxCd;
         public string ultimateTitle;
         public string ultimateIconId;
+        public int team;
+        public RelicViewDto[] relics;
+    }
+
+    [Serializable]
+    public sealed class RelicViewDto
+    {
+        public string slot;
+        public string relicId;
+        public string title;
+        public string description;
+        public string iconId;
+    }
+
+    [Serializable]
+    public sealed class ZoneViewDto
+    {
+        public long entityId;
+        public string kind;
+        public string ownerId;
+        public int team;
+        public bool hostile;
+        public float x;
+        public float y;
+        public float radius;
+        public float warnRemaining;
+        public float ttlRemaining;
     }
 
     [Serializable]
@@ -405,6 +433,9 @@ namespace YifuGame.Protocol
         public bool facingLeft;
         public int hp;
         public int maxHp;
+        public string behavior;
+        public bool windingUp;
+        public bool elite;
     }
 
     [Serializable]
@@ -418,6 +449,7 @@ namespace YifuGame.Protocol
         public float y;
         public float vx;
         public float vy;
+        public bool hostile;
     }
 
     [Serializable]
@@ -464,6 +496,14 @@ namespace YifuGame.Protocol
         public BattleProjectileViewDto[] projectiles;
         public BattlePickupViewDto[] pickups;
         public BattleShrineViewDto[] shrines;
+        public string mode;
+        public float timeLimitSec;
+        public int[] teamLevels;
+        public int[] teamXps;
+        public int[] teamNextXps;
+        public int[] teamScores;
+        public int[] teamGauges;
+        public ZoneViewDto[] zones;
     }
 
     [Serializable]
@@ -508,6 +548,8 @@ namespace YifuGame.Protocol
         public int passXpEarned;
         public int festiveCoins;
         public bool isMvp;
+        public int team;
+        public bool won;
     }
 
     [Serializable]
@@ -516,6 +558,8 @@ namespace YifuGame.Protocol
         public string matchId;
         public string roomId;
         public string result;
+        public string mode;
+        public int winnerTeam;
         public int wavesCleared;
         public int durationSec;
         public bool endlessModeReached;

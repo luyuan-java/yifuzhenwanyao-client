@@ -74,6 +74,10 @@ namespace YifuGame.Game
         private readonly Dictionary<long, SpriteRenderer> projectileViews = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, SpriteRenderer> pickupViews = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<string, SpriteRenderer> shrineViews = new Dictionary<string, SpriteRenderer>();
+        private readonly Dictionary<long, SpriteRenderer> zoneViews = new Dictionary<long, SpriteRenderer>();
+        private readonly List<Image> relicIcons = new List<Image>();
+        private string lastRelicSignature = "";
+        private int myTeam;
 
         // 战斗 HUD（左上角色血条经验 + 顶部波次信息 + 左下摇杆 + 右下道法技能栏）
         private Text battleWaveText;
@@ -325,6 +329,7 @@ namespace YifuGame.Game
             ultimateSlot = null;
             weaponSlots.Clear();
             passiveSlots.Clear();
+            relicIcons.Clear();
         }
 
         private void ClearBattleWorld()
@@ -340,6 +345,10 @@ namespace YifuGame.Game
             projectileViews.Clear();
             pickupViews.Clear();
             shrineViews.Clear();
+            zoneViews.Clear();
+            zoneSpriteIds.Clear();
+            lastRelicSignature = "";
+            myTeam = 0;
             if (battleWorld != null) Destroy(battleWorld);
             battleWorld = null;
             repeatedGround = null;
@@ -394,6 +403,10 @@ namespace YifuGame.Game
             MakeButton(HasAffix("affix_boss_rush") ? "词缀：万妖来朝 ✓" : "词缀：万妖来朝",
                 pageRoot, new Vector2(0.5f, 0f), new Vector2(350, 322), new Vector2(316, 56), () => ToggleAffix("affix_boss_rush"), !HasAffix("affix_boss_rush"));
 
+            // 对抗玩法入口：1v1 好友演武 / 2v2~5v5 镇妖斗法（PvPvE），无排位、无战力榜、0 付费数值
+            MakeButton("1v1 好友演武", pageRoot, new Vector2(0.5f, 0f), new Vector2(-710, 322), new Vector2(250, 56), () => StartQuickMatch("duel_1v1"), true);
+            MakeButton("镇妖斗法 5v5", pageRoot, new Vector2(0.5f, 0f), new Vector2(710, 322), new Vector2(250, 56), () => StartQuickMatch("doufa"), true);
+
             // 核心多人与商业化入口按钮
             MakeButton("单人秒开镇妖", pageRoot, new Vector2(0.5f, 0f), new Vector2(-580, 232), new Vector2(276, 68), () => StartQuickMatch("solo"), false);
             MakeButton("创建开黑房间", pageRoot, new Vector2(0.5f, 0f), new Vector2(-290, 232), new Vector2(276, 68), () => StartQuickMatch("coop"), false);
@@ -426,7 +439,7 @@ namespace YifuGame.Game
                 string themeDesc = string.IsNullOrEmpty(activeRoom.sharedByPlayerId)
                     ? ("队员：" + membersDesc + dlcTag)
                     : ("由 " + sharer + " 请全队赏灯【招财灯会】" + dlcTag + " · 队员：" + membersDesc);
-                MakeLabel("房间码：" + activeRoom.roomCode + "  |  人数：" + (activeRoom.members != null ? activeRoom.members.Length : 1) + "/" + activeRoom.maxPlayers + "\n" + themeDesc,
+                MakeLabel("房间码：" + activeRoom.roomCode + "  |  " + ModeLabel(activeRoom.mode) + "  |  人数：" + (activeRoom.members != null ? activeRoom.members.Length : 1) + "/" + activeRoom.maxPlayers + "\n" + themeDesc,
                     roomBar.transform, new Vector2(0.5f, 0.5f), new Vector2(-280, 0), new Vector2(700, 82), 18);
                 if (!string.IsNullOrEmpty(activeRoom.sharedByPlayerId))
                 {
@@ -561,7 +574,7 @@ namespace YifuGame.Game
             {
                 playerId = loginState.profile.playerId,
                 mode = mode,
-                maxPlayers = mode == "solo" ? 1 : 5,
+                maxPlayers = mode == "solo" ? 1 : (mode == "duel_1v1" ? 2 : (mode == "doufa" ? 10 : 5)),
                 heroId = selectedHeroId,
                 affixes = selectedAffixes.ToArray()
             }, (resp, err) =>
@@ -579,7 +592,7 @@ namespace YifuGame.Game
                 }
                 else
                 {
-                    SetBanner("开黑房创建成功！房码：" + activeRoom.roomCode);
+                    SetBanner(ModeLabel(mode) + " 房间创建成功！房码：" + activeRoom.roomCode + (IsPvpMode(mode) ? "（至少 2 人可开战，入房顺序交替分队）" : ""));
                     ShowLobbyPage();
                 }
             }));
@@ -1106,6 +1119,18 @@ namespace YifuGame.Game
             battleXpFill = MakeProgressFill(xpTrack, new Color(0.24f, 0.68f, 0.48f, 0.98f));
             battleXpFill.fillAmount = 0f;
 
+            // A2. 状态卡下方：局内法宝 4 槽（头冠/道袍/佩玉/法器，宝箱开出，仅本局生效）
+            string[] relicSlotNames = { "头冠", "道袍", "佩玉", "法器" };
+            for (int i = 0; i < 4; i++)
+            {
+                var tile = MakeImage("preserved-ui__item_slot_tile", pageRoot, new Vector2(0f, 1f), new Vector2(52 + i * 66, -222), new Vector2(58, 58), true);
+                var icon = MakeImage("preserved-ui__badge_taiji", tile.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(42, 42), false);
+                icon.enabled = false;
+                relicIcons.Add(icon);
+                var slotLbl = MakeLabel(relicSlotNames[i], tile.transform, new Vector2(0.5f, 0f), new Vector2(0, -12), new Vector2(66, 22), 13);
+                slotLbl.color = new Color(0.16f, 0.24f, 0.18f);
+            }
+
             // B. 顶部居中：波次 / 时间 / 击破 / 灵币横幅 + 奇遇/队友副提示
             var wavePill = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -52), new Vector2(560, 74), true);
             battleWaveText = MakeLabel("第 1 波 · 00:00 · 击破 0 · 灵币 0", wavePill.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 46), 22);
@@ -1403,15 +1428,29 @@ namespace YifuGame.Game
                 }
             }
 
-            // 顶部居中：波次 / 时长 / 击破 / 招财灵币
+            // 顶部居中：波次 / 时长 / 击破 / 招财灵币（演武/斗法显示比分与倒计时）
+            myTeam = myPlayer != null ? myPlayer.team : 0;
+            bool pvp = IsPvpMode(snap.mode);
             if (battleWaveText != null)
             {
                 int sec = Mathf.Max(0, Mathf.FloorToInt(snap.elapsedSec));
-                string mmss = (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00");
+                string mmss = MmSs(sec);
+                int left = Mathf.Max(0, Mathf.CeilToInt(snap.timeLimitSec - snap.elapsedSec));
                 int coins = myPlayer != null ? myPlayer.coinsCollected : 0;
-                battleWaveText.text = "第 " + snap.wave + " 波" + (snap.endlessMode ? " [无尽]" : "") +
-                    "  ·  " + mmss + "  ·  击破 " + snap.totalKills + "  ·  灵币 " + coins;
+                if (snap.phase == "waiting_opponent")
+                    battleWaveText.text = ModeLabel(snap.mode) + " · 等待对手入场…";
+                else if (snap.mode == "duel_1v1")
+                    battleWaveText.text = "1v1 演武 · 剩余 " + MmSs(left) + " · 击倒对手即胜";
+                else if (snap.mode == "doufa")
+                    battleWaveText.text = "镇妖斗法 · 我方 " + TeamVal(snap.teamScores, myTeam, 0) + " : " + TeamVal(snap.teamScores, 1 - myTeam, 0) +
+                        " 对方 · 灵气 " + TeamVal(snap.teamGauges, myTeam, 0) + "% · 剩余 " + MmSs(left);
+                else
+                    battleWaveText.text = "第 " + snap.wave + " 波" + (snap.endlessMode ? " [无尽]" : "") +
+                        "  ·  " + mmss + "  ·  击破 " + snap.totalKills + "  ·  灵币 " + coins;
             }
+            int teamLevel = TeamVal(snap.teamLevels, myTeam, snap.teamLevel);
+            int teamXp = TeamVal(snap.teamXps, myTeam, snap.teamXp);
+            int teamNextXp = TeamVal(snap.teamNextXps, myTeam, snap.nextLevelXp);
 
             // 左上：当前角色气血条 / 团队修为经验条 / 右下：实时道法技能栏
             if (myPlayer != null)
@@ -1423,7 +1462,7 @@ namespace YifuGame.Game
                 }
                 if (battleHeroNameText != null)
                 {
-                    battleHeroNameText.text = hRow.name + " · Lv." + snap.teamLevel;
+                    battleHeroNameText.text = hRow.name + " · Lv." + teamLevel;
                 }
                 float hpRatio = myPlayer.maxHp > 0 ? Mathf.Clamp01((float)myPlayer.hp / myPlayer.maxHp) : 0f;
                 if (battleHpFill != null)
@@ -1439,11 +1478,12 @@ namespace YifuGame.Game
                         ? ("气血 0 / " + myPlayer.maxHp + "（待互救）")
                         : ("气血 " + myPlayer.hp + " / " + myPlayer.maxHp);
                 }
-                float xpRatio = snap.nextLevelXp > 0 ? Mathf.Clamp01((float)snap.teamXp / snap.nextLevelXp) : 0f;
+                float xpRatio = teamNextXp > 0 ? Mathf.Clamp01((float)teamXp / teamNextXp) : 0f;
                 if (battleXpFill != null) battleXpFill.fillAmount = xpRatio;
-                if (battleXpText != null) battleXpText.text = "修为 " + snap.teamXp + " / " + snap.nextLevelXp;
+                if (battleXpText != null) battleXpText.text = "修为 " + teamXp + " / " + teamNextXp;
 
                 UpdateSkillBarFromPlayer(myPlayer);
+                SyncRelicHud(myPlayer);
             }
 
             // 共享春节主题视觉氛围（0 数值加成）：任一队友拥有时在两侧点亮道家红灯笼与流苏
@@ -1485,7 +1525,8 @@ namespace YifuGame.Game
                     if (sr != null)
                     {
                         sr.flipX = p.facingLeft;
-                        sr.color = p.downed ? new Color(1f, 0.55f, 0.55f, 0.72f) : Color.white;
+                        Color teamTint = pvp && p.team != myTeam ? new Color(1f, 0.70f, 0.70f, 1f) : Color.white;
+                        sr.color = p.downed ? new Color(1f, 0.55f, 0.55f, 0.72f) : teamTint;
                     }
 
                     if (p.downed)
@@ -1560,20 +1601,28 @@ namespace YifuGame.Game
                     if (!monsterActors.TryGetValue(m.entityId, out var actor))
                     {
                         actor = SpawnArtActor(m.actorId, new Vector2(m.x, m.y));
+                        if (m.elite) actor.transform.localScale *= 1.25f;
                         AttachGroundShadow(actor.transform, m.isBoss ? 0.95f : 0.45f);
                         monsterActors[m.entityId] = actor;
                     }
                     actor.transform.position = new Vector3(m.x, m.y, 0);
                     actor.walking = true;
                     var sr = actor.GetComponent<SpriteRenderer>();
-                    if (sr != null) sr.flipX = m.facingLeft;
+                    if (sr != null)
+                    {
+                        sr.flipX = m.facingLeft;
+                        // 蓄力冲锋闪红预警；斗法空投精英鹏金色
+                        bool flash = m.windingUp && Mathf.Repeat(Time.unscaledTime * 8f, 2f) > 1f;
+                        sr.color = flash ? new Color(1f, 0.35f, 0.30f, 1f) : (m.elite ? new Color(1f, 0.86f, 0.42f, 1f) : Color.white);
+                    }
                     SyncMonsterHpBar(m, actor.transform);
                 }
             }
             RemoveMissingActors(monsterActors, seenMonsters);
             RemoveMissingTransforms(monsterHpBars, seenMonsters);
 
-            // 4. 同步符法弹体（带方向旋转）与掉落物
+            // 4. 同步地面法阵/Boss 红圈、符法弹体（带方向旋转）与掉落物
+            SyncZones(snap.zones);
             SyncSimpleSprites(snap.projectiles, projectileViews);
             SyncPickupSprites(snap.pickups, pickupViews);
 
@@ -1606,7 +1655,7 @@ namespace YifuGame.Game
                     if (i < weapons.Count)
                     {
                         var w = weapons[i];
-                        ApplySkillSlot(weaponSlots[i], w.iconId, "Lv." + w.level, w.title, w.cooldownRatio, true);
+                        ApplySkillSlot(weaponSlots[i], w.iconId, w.evolved ? "超武" : "Lv." + w.level, w.title, w.cooldownRatio, true);
                     }
                     else
                     {
@@ -1637,6 +1686,112 @@ namespace YifuGame.Game
                 string title = !string.IsNullOrEmpty(p.ultimateTitle) ? p.ultimateTitle : "本命符法";
                 string iconId = !string.IsNullOrEmpty(p.ultimateIconId) ? p.ultimateIconId : "abilities__icon_sword";
                 ApplySkillSlot(ultimateSlot, iconId, badge, title, ratio, true);
+            }
+        }
+
+        private static readonly string[] RelicSlotOrder = { "crown", "robe", "jade", "artifact" };
+        private readonly Dictionary<long, string> zoneSpriteIds = new Dictionary<long, string>();
+
+        private static bool IsPvpMode(string mode) => mode == "duel_1v1" || mode == "doufa";
+
+        private static string ModeLabel(string mode)
+        {
+            switch (mode)
+            {
+                case "duel_1v1": return "1v1 好友演武";
+                case "doufa": return "镇妖斗法";
+                case "solo": return "单人镇妖";
+                default: return "开黑镇妖";
+            }
+        }
+
+        private static int TeamVal(int[] arr, int team, int fallback) => arr != null && team >= 0 && team < arr.Length ? arr[team] : fallback;
+
+        private static string MmSs(int sec) => (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00");
+
+        private void SyncRelicHud(BattlePlayerViewDto p)
+        {
+            if (relicIcons.Count == 0 || p == null) return;
+            for (int i = 0; i < relicIcons.Count; i++) relicIcons[i].enabled = false;
+            string sig = "";
+            if (p.relics != null)
+            {
+                foreach (var rl in p.relics)
+                {
+                    if (rl == null || string.IsNullOrEmpty(rl.relicId)) continue;
+                    int idx = Array.IndexOf(RelicSlotOrder, rl.slot);
+                    if (idx < 0 || idx >= relicIcons.Count) continue;
+                    try { relicIcons[idx].sprite = ArtCatalog.Sprite(rl.iconId); relicIcons[idx].enabled = true; } catch { }
+                    sig += rl.relicId + ";";
+                    if (!lastRelicSignature.Contains(rl.relicId) && battleThemeBannerText != null)
+                        battleThemeBannerText.text = "获得法宝【" + rl.title + "】：" + rl.description + "（仅本局生效）";
+                }
+            }
+            lastRelicSignature = sig;
+        }
+
+        // 地面法阵：火场/灵露圈/八卦阵/落雷 + Boss 红圈预警（预警期闪烁，提示走位）
+        private void SyncZones(ZoneViewDto[] zones)
+        {
+            var seen = new HashSet<long>();
+            if (zones != null)
+            {
+                foreach (var z in zones)
+                {
+                    if (z == null) continue;
+                    seen.Add(z.entityId);
+                    bool warning = z.warnRemaining > 0.001f;
+                    string spriteId;
+                    Color tint;
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 14f);
+                    switch (z.kind)
+                    {
+                        case "fire":
+                            spriteId = "combat__fx_firefield_0" + (Mathf.FloorToInt(Time.unscaledTime * 10f) % 6);
+                            tint = new Color(1f, 1f, 1f, 0.92f);
+                            break;
+                        case "thunder":
+                            spriteId = warning ? "fx_gravity_well" : "combat__fx_explosion_02";
+                            tint = warning ? new Color(0.62f, 0.82f, 1f, 0.50f) : Color.white;
+                            break;
+                        case "heal":
+                            spriteId = "fx_gravity_well";
+                            tint = new Color(0.45f, 1f, 0.62f, 0.50f);
+                            break;
+                        case "bagua":
+                            spriteId = "preserved-ui__badge_taiji";
+                            tint = new Color(1f, 0.86f, 0.38f, 0.55f);
+                            break;
+                        default: // boss_slam
+                            spriteId = "fx_gravity_well";
+                            tint = warning ? new Color(1f, 0.18f, 0.12f, 0.25f + 0.35f * pulse) : new Color(1f, 0.32f, 0.20f, 0.90f);
+                            break;
+                    }
+                    if (!zoneViews.TryGetValue(z.entityId, out var sr) || sr == null)
+                    {
+                        sr = SpawnWorldSprite("Zone_" + z.entityId, spriteId, new Vector3(z.x, z.y, 0.3f), 1f, z.hostile ? -250 : -300, tint);
+                        zoneViews[z.entityId] = sr;
+                        zoneSpriteIds[z.entityId] = spriteId;
+                    }
+                    else if (!zoneSpriteIds.TryGetValue(z.entityId, out var cur) || cur != spriteId)
+                    {
+                        ArtCatalog.ApplySprite(sr, spriteId);
+                        zoneSpriteIds[z.entityId] = spriteId;
+                    }
+                    sr.color = tint;
+                    sr.transform.position = new Vector3(z.x, z.y, 0.3f);
+                    if (sr.sprite != null && sr.sprite.bounds.size.x > 0.001f)
+                        sr.transform.localScale = Vector3.one * (z.radius * 2f / sr.sprite.bounds.size.x);
+                    if (z.kind == "bagua") sr.transform.Rotate(0f, 0f, 90f * Time.deltaTime);
+                }
+            }
+            var stale = new List<long>();
+            foreach (var kv in zoneViews) if (!seen.Contains(kv.Key)) stale.Add(kv.Key);
+            foreach (var id in stale)
+            {
+                if (zoneViews[id] != null) Destroy(zoneViews[id].gameObject);
+                zoneViews.Remove(id);
+                zoneSpriteIds.Remove(id);
             }
         }
 
@@ -1718,11 +1873,20 @@ namespace YifuGame.Game
                     {
                         float scale = customHorizontalVfx ? 0.56f : (it.vfxSkinId == "vfx_thunder_auspicious_dragon" ? 0.60f : 0.52f);
                         Color tint = it.vfxSkinId == "vfx_thunder_auspicious_dragon" ? new Color(1f, 0.92f, 0.45f, 1f) : Color.white;
+                        if (it.hostile)
+                        {
+                            scale = 0.42f; // 妖弹：紫红色、慢速可躲
+                            tint = new Color(0.95f, 0.40f, 0.62f, 1f);
+                        }
                         sr = SpawnWorldSprite("Proj_" + it.entityId, it.spriteId, new Vector3(it.x, it.y, 0), scale, 1500, tint);
                         pool[it.entityId] = sr;
                     }
                     sr.transform.position = new Vector3(it.x, it.y, 0);
-                    if (Mathf.Abs(it.vx) > 0.01f || Mathf.Abs(it.vy) > 0.01f)
+                    if (it.hostile)
+                    {
+                        sr.transform.Rotate(0f, 0f, 360f * Time.deltaTime);
+                    }
+                    else if (Mathf.Abs(it.vx) > 0.01f || Mathf.Abs(it.vy) > 0.01f)
                     {
                         float deg = Mathf.Atan2(it.vy, it.vx) * Mathf.Rad2Deg + (customHorizontalVfx ? 0f : -45f);
                         sr.transform.rotation = Quaternion.Euler(0f, 0f, deg);
@@ -1869,6 +2033,15 @@ namespace YifuGame.Game
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320, 760), true);
 
             string titleLabel = summary.result == "victory" ? "镇妖告捷" : (summary.result == "extracted" ? "平安撤离" : "暂退休整");
+            if (summary.result == "pvp_finished")
+            {
+                bool won = false;
+                string me = loginState != null && loginState.profile != null ? loginState.profile.playerId : "";
+                if (summary.players != null)
+                    foreach (var row in summary.players)
+                        if (row != null && row.playerId == me) won = row.won;
+                titleLabel = summary.winnerTeam < 0 ? "平分秋色" : (won ? (summary.mode == "duel_1v1" ? "演武告捷" : "斗法告捷") : "惜败再战");
+            }
             var titlePlate = MakeImage("preserved-ui__title_plate", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(420, 82), true);
             var plateTxt = MakeLabel(titleLabel, titlePlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260, 48), 28);
             plateTxt.color = new Color(0.99f, 0.96f, 0.85f);
