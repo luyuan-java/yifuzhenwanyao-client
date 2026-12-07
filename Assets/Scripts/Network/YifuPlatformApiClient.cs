@@ -120,6 +120,31 @@ namespace YifuGame.Network
             return GetJson("/api/v1/analytics/summary", onDone);
         }
 
+        public IEnumerator GetCurrentRotation(Action<RotationInfoResponseDto, string> onDone)
+        {
+            return GetJson("/api/v1/rotation/current", onDone);
+        }
+
+        public IEnumerator EnhanceForge(ForgeEnhanceRequestDto req, Action<ForgeEnhanceResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/forge/enhance", req, onDone);
+        }
+
+        public IEnumerator EnqueueMatchmaking(MatchmakingEnqueueRequestDto req, Action<MatchmakingStatusResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/matchmaking/enqueue", req, onDone);
+        }
+
+        public IEnumerator CancelMatchmaking(MatchmakingCancelRequestDto req, Action<MatchmakingStatusResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/matchmaking/cancel", req, onDone);
+        }
+
+        public IEnumerator GetMatchmakingStatus(string playerId, Action<MatchmakingStatusResponseDto, string> onDone)
+        {
+            return GetJson("/api/v1/matchmaking/status?playerId=" + UnityWebRequest.EscapeURL(playerId ?? ""), onDone);
+        }
+
         private IEnumerator GetJson<TResp>(string path, Action<TResp, string> onDone) where TResp : class
         {
             using (var req = UnityWebRequest.Get(BaseUrl + path))

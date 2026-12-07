@@ -53,6 +53,9 @@ namespace YifuGame.Protocol
         public int totalKills;
         public int totalRevives;
         public int bestWave;
+        public int[] forgeTiers;
+        public int forgePity;
+        public int forgeEssence;
     }
 
     [Serializable]
@@ -276,6 +279,9 @@ namespace YifuGame.Protocol
         public string status;
         public string matchId;
         public string[] affixes;
+        public string formationId;
+        public string weeklyAffixId;
+        public string cloneWeaponId;
         public string sharedRoomThemeId;
         public string sharedByPlayerId;
         public string sharedByNickname;
@@ -294,6 +300,8 @@ namespace YifuGame.Protocol
         public int maxPlayers;
         public string heroId;
         public string[] affixes;
+        public string formationId;
+        public string cloneWeaponId;
     }
 
     [Serializable]
@@ -394,6 +402,8 @@ namespace YifuGame.Protocol
         public string ultimateIconId;
         public int team;
         public RelicViewDto[] relics;
+        public int daoxinStacks;
+        public int pveForgeLevel;
     }
 
     [Serializable]
@@ -404,6 +414,9 @@ namespace YifuGame.Protocol
         public string title;
         public string description;
         public string iconId;
+        public int tier;
+        public string tierName;
+        public int upgradeCost;
     }
 
     [Serializable]
@@ -504,6 +517,16 @@ namespace YifuGame.Protocol
         public int[] teamScores;
         public int[] teamGauges;
         public ZoneViewDto[] zones;
+        public string formationId;
+        public string formationTitle;
+        public string weeklyAffixId;
+        public string weeklyAffixTitle;
+        public string cloneWeaponId;
+        public int furnaceHp;
+        public int furnaceMaxHp;
+        public string polarity;
+        public float polarityLeftSec;
+        public bool useFreePreset;
     }
 
     [Serializable]
@@ -659,5 +682,77 @@ namespace YifuGame.Protocol
         public int adFreeCardOwners;
         public int travelPassOwners;
         public AnalyticsCountRowDto[] events;
+    }
+
+    [Serializable]
+    public sealed class ForgeEnhanceRequestDto
+    {
+        public string playerId;
+        public int slotIndex;
+    }
+
+    [Serializable]
+    public sealed class ForgeEnhanceResponseDto
+    {
+        public bool ok;
+        public int slotIndex;
+        public bool succeeded;
+        public bool pityTriggered;
+        public int newTier;
+        public string newTierName;
+        public int forgePity;
+        public int essenceSpent;
+        public int essenceLeft;
+        public string pveOnlyNotice;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class RotationInfoResponseDto
+    {
+        public bool ok;
+        public int weekIndex;
+        public string weeklyAffixId;
+        public string weeklyAffixTitle;
+        public string weeklyAffixDesc;
+        public string featuredMode;
+        public string featuredModeTitle;
+        public string featuredModeDesc;
+        public string cloneWeaponId;
+        public string cloneWeaponTitle;
+    }
+
+    [Serializable]
+    public sealed class MatchmakingEnqueueRequestDto
+    {
+        public string playerId;
+        public string mode;
+        public string heroId;
+        public string formationId;
+        public string roomId;
+    }
+
+    [Serializable]
+    public sealed class MatchmakingCancelRequestDto
+    {
+        public string playerId;
+    }
+
+    [Serializable]
+    public sealed class MatchmakingStatusResponseDto
+    {
+        public bool ok;
+        public string status;
+        public string mode;
+        public int waitedSec;
+        public int queuedPlayers;
+        public int targetPlayers;
+        public string roomId;
+        public string matchId;
+        public string battleTicket;
+        public string battleWsUrl;
+        public string message;
+        public string errorMessage;
     }
 }

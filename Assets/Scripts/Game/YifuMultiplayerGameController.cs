@@ -43,10 +43,19 @@ namespace YifuGame.Game
         private LoginResponseDto loginState;
         private ShopCatalogResponseDto shopState;
         private TravelPassStatusResponseDto passState;
+        private RotationInfoResponseDto rotationState;
         private RoomViewDto activeRoom;
         private RoomViewDto[] publicRooms = new RoomViewDto[0];
         private string selectedHeroId = "hero_daotong";
         private readonly List<string> selectedAffixes = new List<string> { "affix_festive_bounty" };
+        private static readonly string[] FormationIds = { "formation_tianfu", "formation_dizai", "formation_fengyang", "formation_yunchui", "formation_huyi" };
+        private static readonly string[] FormationNames = { "天覆阵(伤+12%)", "地载阵(血+20%)", "风扬阵(速+12%)", "云垂阵(回血互救)", "虎翼阵(冷却-10%)" };
+        private int selectedFormationIdx;
+        private bool matchmakingQueued;
+        private string matchmakingMode = "coop";
+        private string matchmakingStatusText = "";
+        private float nextMatchPollTime;
+        private bool matchPollInFlight;
         private string statusBanner = "连接平台服中…";
         private string joinRoomCodeInput = "";
         private string giftTargetPlayerId = "";
@@ -76,6 +85,11 @@ namespace YifuGame.Game
         private readonly Dictionary<string, SpriteRenderer> shrineViews = new Dictionary<string, SpriteRenderer>();
         private readonly Dictionary<long, SpriteRenderer> zoneViews = new Dictionary<long, SpriteRenderer>();
         private readonly List<Image> relicIcons = new List<Image>();
+        private readonly List<Text> relicSlotLabels = new List<Text>();
+        private SpriteRenderer furnaceView;
+        private bool autoIdleBattle;
+        private Text autoIdleBtnText;
+        private float autoUpgradeAtTime;
         private string lastRelicSignature = "";
         private float bannerOverrideUntil;
         private bool doufaLandmarksBuilt;
@@ -233,9 +247,23 @@ namespace YifuGame.Game
                     else
                         selectedHeroId = IsValidHeroId(resp.profile.selectedHeroId) ? resp.profile.selectedHeroId : "hero_daotong";
                     SetBanner("欢迎道友 " + resp.profile.nickname + " · " + platform.DisplayName + "（无体力/0数值/随时停）");
+                    FetchCurrentRotation();
                     ShowLobbyPage();
                 }));
             });
+        }
+
+        private void FetchCurrentRotation()
+        {
+            if (api == null) return;
+            StartCoroutine(api.GetCurrentRotation((rot, _) =>
+            {
+                if (rot != null && rot.ok)
+                {
+                    rotationState = rot;
+                    if (onLobbyPage) ShowLobbyPage();
+                }
+            }));
         }
 
         private void RefreshProfileAndShowLobby()
@@ -260,6 +288,18 @@ namespace YifuGame.Game
             if (inBattle)
             {
                 Vector2 move = dragInput != null ? dragInput.ReadMoveVector() : Vector2.zero;
+                if (autoIdleBattle && move.sqrMagnitude < 0.01f && latestSnapshot != null && !IsPvpMode(latestSnapshot.mode))
+                {
+                    move = ComputeAutoIdleMove(latestSnapshot);
+                }
+                if (autoIdleBattle && pendingUpgrade != null && modalLayer != null && activeModalKind == "upgrade" && autoUpgradeAtTime > 0f && Time.unscaledTime >= autoUpgradeAtTime)
+                {
+                    autoUpgradeAtTime = 0f;
+                    string pickId = pendingUpgrade.choices[0].upgradeId;
+                    pendingUpgrade = null;
+                    wsClient.SendText(JsonUtility.ToJson(new BattleClientMessageDto { type = "choose_upgrade", seq = ++inputSeq, upgradeId = pickId }));
+                    ClearModal();
+                }
                 if (joystickThumb != null)
                 {
                     joystickThumb.anchoredPosition = move * 36f;
@@ -283,6 +323,33 @@ namespace YifuGame.Game
                         TriggerUltimateSkill();
                     }
                 }
+            }
+            else if (matchmakingQueued && loginState != null && !matchPollInFlight && !joiningBattleInFlight && Time.unscaledTime >= nextMatchPollTime)
+            {
+                nextMatchPollTime = Time.unscaledTime + 1.0f;
+                matchPollInFlight = true;
+                StartCoroutine(api.GetMatchmakingStatus(loginState.profile.playerId, (st, _) =>
+                {
+                    matchPollInFlight = false;
+                    if (!matchmakingQueued || inBattle || st == null || !st.ok) return;
+                    if (st.status == "matched" && !string.IsNullOrEmpty(st.battleWsUrl))
+                    {
+                        matchmakingQueued = false;
+                        matchmakingStatusText = "";
+                        EnterBattleScene(st.battleWsUrl);
+                    }
+                    else if (st.status == "queued")
+                    {
+                        matchmakingStatusText = "匹配中 " + st.waitedSec + "s (" + st.queuedPlayers + "/" + st.targetPlayers + ") · 取消";
+                        if (onLobbyPage) ShowLobbyPage();
+                    }
+                    else
+                    {
+                        matchmakingQueued = false;
+                        matchmakingStatusText = "";
+                        if (onLobbyPage) ShowLobbyPage();
+                    }
+                }));
             }
 
             else if (activeRoom != null && loginState != null && !roomPollInFlight && !joiningBattleInFlight && Time.unscaledTime >= nextRoomPollTime)
@@ -332,11 +399,16 @@ namespace YifuGame.Game
             weaponSlots.Clear();
             passiveSlots.Clear();
             relicIcons.Clear();
+            relicSlotLabels.Clear();
+            autoIdleBtnText = null;
         }
 
         private void ClearBattleWorld()
         {
             inBattle = false;
+            autoIdleBattle = false;
+            autoUpgradeAtTime = 0f;
+            furnaceView = null;
             latestSnapshot = null;
             pendingUpgrade = null;
             latestSettlement = null;
@@ -369,49 +441,72 @@ namespace YifuGame.Game
             MakeImage("branding__yifu-zhen-wanyao-logo-primary", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -135), new Vector2(520, 290), false);
 
             var topBar = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -280), new Vector2(portrait ? 980 : 1520, 96), true);
+            string rotTag = rotationState != null ? ("  |  本周五行：" + rotationState.weeklyAffixTitle) : "";
             string coinsText = loginState != null
-                ? ("招财灵币：" + loginState.profile.festiveCoins + "  |  战令经验：" + loginState.profile.travelPassXp + "  |  历史最高波次：" + loginState.profile.bestWave)
+                ? ("招财灵币：" + loginState.profile.festiveCoins + "  |  炼器灵粹：" + loginState.profile.forgeEssence + "  |  战令经验：" + loginState.profile.travelPassXp + "  |  最高波次：" + loginState.profile.bestWave + rotTag)
                 : "本地预览";
-            MakeLabel(statusBanner + "\n" + coinsText + "  |  无体力限制 · 0 数值商城 · 随时开黑随时停",
-                topBar.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(portrait ? 920 : 1440, 84), 21);
+            MakeLabel(statusBanner + "\n" + coinsText + "  |  无体力 · 0付费数值 · 随时停",
+                topBar.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(portrait ? 920 : 1460, 84), 20);
 
             // 五名道家 Q 版正式可玩角色选择（5 人开黑不撞角，0 付费属性差异）
             string[] heroes = { "hero_daotong", "hero_lingyi", "hero_leixiu", "hero_huofu", "hero_jianxia" };
             float cardStep = portrait ? 196f : 292f;
             float cardW = portrait ? 184f : 268f;
-            float cardH = portrait ? 246f : 292f;
-            float artSize = portrait ? 132f : 196f;
+            float cardH = portrait ? 246f : 282f;
+            float artSize = portrait ? 132f : 188f;
             for (int i = 0; i < heroes.Length; i++)
             {
                 string hid = heroes[i];
                 var row = ArtCatalog.Actor(hid);
                 var card = MakeImage(selectedHeroId == hid ? "preserved-ui__card_selected" : "preserved-ui__card_normal",
-                    pageRoot, new Vector2(0.5f, 0.5f), new Vector2((i - 2f) * cardStep, 18), new Vector2(cardW, cardH), true);
+                    pageRoot, new Vector2(0.5f, 0.5f), new Vector2((i - 2f) * cardStep, 48), new Vector2(cardW, cardH), true);
                 card.raycastTarget = true;
                 var btn = card.gameObject.AddComponent<Button>();
                 btn.targetGraphic = card;
                 btn.onClick.AddListener(() => { selectedHeroId = hid; ShowLobbyPage(); });
-                MakeImage(row.staticArt, card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(artSize, artSize), false);
-                var heroLbl = MakeLabel(row.name + (selectedHeroId == hid ? " · 出战" : ""), card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -112), new Vector2(cardW - 22f, 44), portrait ? 18 : 22);
+                MakeImage(row.staticArt, card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(artSize, artSize), false);
+                var heroLbl = MakeLabel(row.name + (selectedHeroId == hid ? " · 出战" : ""), card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -108), new Vector2(cardW - 22f, 44), portrait ? 18 : 22);
                 heroLbl.resizeTextForBestFit = true;
                 heroLbl.resizeTextMinSize = 14;
                 heroLbl.resizeTextMaxSize = portrait ? 18 : 22;
                 if (selectedHeroId == hid) heroLbl.color = new Color(0.99f, 0.96f, 0.85f);
             }
 
-            // 房间词缀选择（克制扩展，增加复玩策略）
-            MakeButton(HasAffix("affix_festive_bounty") ? "词缀：招财灯会 ✓" : "词缀：招财灯会",
-                pageRoot, new Vector2(0.5f, 0f), new Vector2(-350, 322), new Vector2(316, 56), () => ToggleAffix("affix_festive_bounty"), !HasAffix("affix_festive_bounty"));
-            MakeButton(HasAffix("affix_swift_wind") ? "词缀：乘风御剑 ✓" : "词缀：乘风御剑",
-                pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 322), new Vector2(316, 56), () => ToggleAffix("affix_swift_wind"), !HasAffix("affix_swift_wind"));
-            MakeButton(HasAffix("affix_boss_rush") ? "词缀：万妖来朝 ✓" : "词缀：万妖来朝",
-                pageRoot, new Vector2(0.5f, 0f), new Vector2(350, 322), new Vector2(316, 56), () => ToggleAffix("affix_boss_rush"), !HasAffix("affix_boss_rush"));
+            // 免费道家阵法 / 免费 PvE 炼器台 / 本周零加肝轮换 / 一键快速匹配（横竖屏自适应零重叠）
+            string formLabel = "阵法：" + FormationNames[selectedFormationIdx % FormationNames.Length];
+            int essenceVal = loginState != null && loginState.profile != null ? loginState.profile.forgeEssence : 0;
+            string forgeLabel = "免费炼器台(灵粹" + essenceVal + ")";
+            string rotModeLabel = rotationState != null ? ("本周轮换：" + ModeLabel(rotationState.featuredMode)) : "本周轮换：万法同源";
+            string mmLabel = matchmakingQueued ? (!string.IsNullOrEmpty(matchmakingStatusText) ? matchmakingStatusText : "匹配中…点击取消") : "一键快速匹配";
+            if (portrait)
+            {
+                MakeButton(formLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-250, 514), new Vector2(460, 52), CycleFormation, true);
+                MakeButton(forgeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(250, 514), new Vector2(460, 52), ShowForgeModal, true);
+                MakeButton(rotModeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-250, 452), new Vector2(460, 52), StartFeaturedRotation, false);
+                MakeButton(mmLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(250, 452), new Vector2(460, 52), () => ToggleQuickMatchQueue("coop"), !matchmakingQueued);
+            }
+            else
+            {
+                MakeButton(formLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-545, 386), new Vector2(300, 52), CycleFormation, true);
+                MakeButton(forgeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-190, 386), new Vector2(340, 52), ShowForgeModal, true);
+                MakeButton(rotModeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(185, 386), new Vector2(350, 52), StartFeaturedRotation, false);
+                MakeButton(mmLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(550, 386), new Vector2(320, 52), () => ToggleQuickMatchQueue("coop"), !matchmakingQueued);
+            }
 
-            // 对抗玩法入口：1v1 好友演武 / 2v2~5v5 镇妖斗法（横竖屏自适应，竖屏独立成行避免掉出 1080 宽度）
-            Vector2 duelPos = portrait ? new Vector2(-235, 392) : new Vector2(-710, 322);
-            Vector2 doufaPos = portrait ? new Vector2(235, 392) : new Vector2(710, 322);
-            MakeButton("1v1 好友演武", pageRoot, new Vector2(0.5f, 0f), duelPos, new Vector2(250, 56), () => StartQuickMatch("duel_1v1"), true);
-            MakeButton("镇妖斗法 5v5", pageRoot, new Vector2(0.5f, 0f), doufaPos, new Vector2(250, 56), () => StartQuickMatch("doufa"), true);
+            // 房间词缀 + 1v1 好友演武 + 镇妖斗法 5v5（紧凑排布于 ±720px 内，横屏/方屏均不裁边；竖屏独立成行）
+            float affixStep = portrait ? 340f : 276f;
+            float affixW = portrait ? 316f : 262f;
+            MakeButton(HasAffix("affix_festive_bounty") ? "词缀：招财灯会 ✓" : "词缀：招财灯会",
+                pageRoot, new Vector2(0.5f, 0f), new Vector2(-affixStep, 322), new Vector2(affixW, 54), () => ToggleAffix("affix_festive_bounty"), !HasAffix("affix_festive_bounty"));
+            MakeButton(HasAffix("affix_swift_wind") ? "词缀：乘风御剑 ✓" : "词缀：乘风御剑",
+                pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 322), new Vector2(affixW, 54), () => ToggleAffix("affix_swift_wind"), !HasAffix("affix_swift_wind"));
+            MakeButton(HasAffix("affix_boss_rush") ? "词缀：万妖来朝 ✓" : "词缀：万妖来朝",
+                pageRoot, new Vector2(0.5f, 0f), new Vector2(affixStep, 322), new Vector2(affixW, 54), () => ToggleAffix("affix_boss_rush"), !HasAffix("affix_boss_rush"));
+
+            Vector2 duelPos = portrait ? new Vector2(-235, 390) : new Vector2(-560, 322);
+            Vector2 doufaPos = portrait ? new Vector2(235, 390) : new Vector2(560, 322);
+            MakeButton("1v1 好友演武", pageRoot, new Vector2(0.5f, 0f), duelPos, new Vector2(244, 54), () => StartQuickMatch("duel_1v1"), true);
+            MakeButton("镇妖斗法 5v5", pageRoot, new Vector2(0.5f, 0f), doufaPos, new Vector2(244, 54), () => StartQuickMatch("doufa"), true);
 
             // 核心多人与商业化入口按钮
             MakeButton("单人秒开镇妖", pageRoot, new Vector2(0.5f, 0f), new Vector2(-580, 232), new Vector2(276, 68), () => StartQuickMatch("solo"), false);
@@ -580,9 +675,11 @@ namespace YifuGame.Game
             {
                 playerId = loginState.profile.playerId,
                 mode = mode,
-                maxPlayers = mode == "solo" ? 1 : (mode == "duel_1v1" ? 2 : (mode == "doufa" ? 10 : 5)),
+                maxPlayers = mode == "solo" ? 1 : (mode == "duel_1v1" ? 2 : ((mode == "doufa" || mode == "polarity_doufa") ? 10 : 5)),
                 heroId = selectedHeroId,
-                affixes = selectedAffixes.ToArray()
+                affixes = selectedAffixes.ToArray(),
+                formationId = FormationIds[selectedFormationIdx % FormationIds.Length],
+                cloneWeaponId = (mode == "skill_clone" && rotationState != null) ? rotationState.cloneWeaponId : ""
             }, (resp, err) =>
             {
                 if (resp == null || !resp.ok)
@@ -592,7 +689,7 @@ namespace YifuGame.Game
                     return;
                 }
                 activeRoom = resp.room;
-                if (mode == "solo")
+                if (mode == "solo" || mode == "skill_clone" || mode == "guard_furnace")
                 {
                     LaunchRoomIntoBattle();
                 }
@@ -600,6 +697,143 @@ namespace YifuGame.Game
                 {
                     SetBanner(ModeLabel(mode) + " 房间创建成功！房码：" + activeRoom.roomCode + (IsPvpMode(mode) ? "（至少 2 人可开战，入房顺序交替分队）" : ""));
                     ShowLobbyPage();
+                }
+            }));
+        }
+
+        private void CycleFormation()
+        {
+            selectedFormationIdx = (selectedFormationIdx + 1) % FormationIds.Length;
+            SetBanner("已免费切换全队阵法：【" + FormationNames[selectedFormationIdx] + "】（0 门槛全队生效）");
+            ShowLobbyPage();
+        }
+
+        private void StartFeaturedRotation()
+        {
+            string mode = rotationState != null && !string.IsNullOrEmpty(rotationState.featuredMode) ? rotationState.featuredMode : "skill_clone";
+            if (mode == "polarity_doufa")
+            {
+                ToggleQuickMatchQueue(mode);
+            }
+            else
+            {
+                StartQuickMatch(mode);
+            }
+        }
+
+        private void ToggleQuickMatchQueue(string mode)
+        {
+            if (loginState == null)
+            {
+                SetBanner("尚未连接平台服");
+                ShowLobbyPage();
+                return;
+            }
+            if (matchmakingQueued)
+            {
+                matchmakingQueued = false;
+                matchmakingStatusText = "";
+                StartCoroutine(api.CancelMatchmaking(new MatchmakingCancelRequestDto { playerId = loginState.profile.playerId }, (_, __) =>
+                {
+                    SetBanner("已取消快速匹配");
+                    ShowLobbyPage();
+                }));
+                return;
+            }
+            matchmakingMode = string.IsNullOrEmpty(mode) ? "coop" : mode;
+            StartCoroutine(api.EnqueueMatchmaking(new MatchmakingEnqueueRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                mode = matchmakingMode,
+                heroId = selectedHeroId,
+                formationId = FormationIds[selectedFormationIdx % FormationIds.Length],
+                roomId = activeRoom != null && activeRoom.status == "waiting" ? activeRoom.roomId : ""
+            }, (resp, err) =>
+            {
+                if (resp == null || !resp.ok)
+                {
+                    SetBanner("快速匹配失败：" + err);
+                    ShowLobbyPage();
+                    return;
+                }
+                if (resp.status == "matched" && !string.IsNullOrEmpty(resp.battleWsUrl))
+                {
+                    matchmakingQueued = false;
+                    matchmakingStatusText = "";
+                    EnterBattleScene(resp.battleWsUrl);
+                    return;
+                }
+                matchmakingQueued = true;
+                matchmakingStatusText = "匹配中 (" + resp.queuedPlayers + "/" + resp.targetPlayers + ") · 取消";
+                nextMatchPollTime = Time.unscaledTime + 1.0f;
+                SetBanner("已加入【" + ModeLabel(matchmakingMode) + "】一键快速匹配队列（8秒自动扩窗、15秒兜底不卡死）");
+                ShowLobbyPage();
+            }));
+        }
+
+        private void ShowForgeModal()
+        {
+            if (loginState == null || loginState.profile == null) return;
+            ClearModal();
+            activeModalKind = "forge";
+            modalLayer = MakeRect("ForgeModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180, 620));
+            var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180, 620), true);
+            var titlePlate = MakeImage("preserved-ui__title_plate", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(440, 80), true);
+            var titleTxt = MakeLabel("免费 PvE 炼器台", titlePlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 44), 26);
+            titleTxt.color = new Color(0.99f, 0.96f, 0.85f);
+
+            var prof = loginState.profile;
+            MakeLabel("免费炼器灵粹：" + prof.forgeEssence + "（仅对局免费产出，商城绝不售卖）  |  保底进度：" + prof.forgePity + "/3（满 3 败必成 · 永不掉级）\n公平红线：仅 PvE 镇妖生效，1v1 演武 / 斗法 / 克隆赛自动拉平（0 付费数值）",
+                bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -94), new Vector2(1060, 66), 18);
+
+            string[] slotTitles = { "头冠 · 增伤", "道袍 · 气血", "佩玉 · 身法", "法器 · 护身" };
+            string[] slotIcons = { "preserved-ui__badge_lotus", "preserved-ui__icon_pavilion", "preserved-ui__reward_coin_tile", "preserved-ui__badge_taiji" };
+            string[] tierNames = { "未炼", "凡品", "灵品", "宝品", "仙品", "鸿蒙" };
+            for (int i = 0; i < 4; i++)
+            {
+                int tier = (prof.forgeTiers != null && i < prof.forgeTiers.Length) ? Mathf.Clamp(prof.forgeTiers[i], 0, 5) : 0;
+                int cost = 30 + tier * 20;
+                var card = MakeImage("preserved-ui__card_paper", bg.transform, new Vector2(0.5f, 0.5f), new Vector2((i - 1.5f) * 265f, -12f), new Vector2(246, 326), true);
+                MakeImage(slotIcons[i], card.transform, new Vector2(0.5f, 1f), new Vector2(0, -64), new Vector2(82, 82), false);
+                MakeLabel(slotTitles[i], card.transform, new Vector2(0.5f, 1f), new Vector2(0, -134), new Vector2(220, 36), 20);
+                MakeLabel("当前：" + tierNames[tier] + " (" + tier + "/5)", card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -16), new Vector2(220, 36), 18);
+                if (tier >= 5)
+                {
+                    MakeLabel("已达鸿蒙满阶", card.transform, new Vector2(0.5f, 0f), new Vector2(0, 52), new Vector2(200, 44), 18);
+                }
+                else
+                {
+                    int capturedSlot = i;
+                    var btn = MakeButton("强化 · " + cost + "粹", card.transform, new Vector2(0.5f, 0f), new Vector2(0, 52), new Vector2(224, 54), () => DoForgeEnhance(capturedSlot), prof.forgeEssence < cost);
+                    btn.interactable = prof.forgeEssence >= cost;
+                }
+            }
+            MakeButton("关闭炼器台", bg.transform, new Vector2(0.5f, 0f), new Vector2(0, 48), new Vector2(240, 56), ClearModal, true);
+            UnifiedInputController.FocusFirstSelectable(modalLayer);
+        }
+
+        private void DoForgeEnhance(int slotIndex)
+        {
+            if (loginState == null) return;
+            StartCoroutine(api.EnhanceForge(new ForgeEnhanceRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                slotIndex = slotIndex
+            }, (resp, err) =>
+            {
+                if (resp != null && resp.ok && resp.profile != null)
+                {
+                    loginState.profile = resp.profile;
+                    SetBanner(resp.succeeded
+                        ? ("炼器成功！" + (resp.pityTriggered ? "【保底触发】" : "") + "升至 " + resp.newTierName + " 阶（剩余灵粹 " + resp.essenceLeft + "）")
+                        : ("灵粹温养未突破（永不掉级，保底 " + resp.forgePity + "/3，剩余灵粹 " + resp.essenceLeft + "）"));
+                    ShowLobbyPage();
+                    ShowForgeModal();
+                }
+                else
+                {
+                    SetBanner("炼器提示：" + err);
+                    ShowForgeModal();
                 }
             }));
         }
@@ -1143,24 +1377,36 @@ namespace YifuGame.Game
             battleXpFill = MakeProgressFill(xpTrack, new Color(0.24f, 0.68f, 0.48f, 0.98f));
             battleXpFill.fillAmount = 0f;
 
-            // A2. 左侧边栏竖排局内法宝 4 槽（贴左距仅 73px，任意分辨率下均不被中央升级/结算弹窗遮挡）
+            // A2. 左侧边栏竖排局内法宝 4 槽（贴左距仅 73px；支持点击用本局临时灵币升品 凡→灵→宝→仙→鸿蒙，永不掉级）
             string[] relicSlotNames = { "头冠", "道袍", "佩玉", "法器" };
             for (int i = 0; i < 4; i++)
             {
-                var tile = MakeImage("preserved-ui__item_slot_tile", pageRoot, new Vector2(0f, 1f), new Vector2(46, -220 - i * 74), new Vector2(54, 54), true);
+                int slotIdx = i;
+                var tile = MakeImage("preserved-ui__item_slot_tile", pageRoot, new Vector2(0f, 1f), new Vector2(48, -220 - i * 76), new Vector2(56, 56), true);
+                tile.raycastTarget = true;
+                var slotBtn = tile.gameObject.AddComponent<Button>();
+                slotBtn.targetGraphic = tile;
+                slotBtn.onClick.AddListener(() => RequestInRunRelicForge(slotIdx));
                 var icon = MakeImage("preserved-ui__badge_taiji", tile.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38, 38), false);
                 icon.enabled = false;
                 relicIcons.Add(icon);
-                var slotLbl = MakeLabel(relicSlotNames[i], tile.transform, new Vector2(0.5f, 0f), new Vector2(0, -11), new Vector2(60, 20), 12);
+                var slotLbl = MakeLabel(relicSlotNames[i], tile.transform, new Vector2(0.5f, 0f), new Vector2(0, -12), new Vector2(78, 22), 12);
                 slotLbl.color = new Color(0.16f, 0.24f, 0.18f);
+                relicSlotLabels.Add(slotLbl);
             }
 
             // B. 顶部居中：波次 / 时间 / 击破 / 灵币横幅 + 奇遇/队友副提示
             var wavePill = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -52), new Vector2(560, 74), true);
             battleWaveText = MakeLabel("第 1 波 · 00:00 · 击破 0 · 灵币 0", wavePill.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 46), 22);
 
-            battleSquadStatusText = MakeLabel("", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -108), new Vector2(780, 32), 18);
-            battleThemeBannerText = MakeLabel("", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -138), new Vector2(780, 30), 17);
+            battleSquadStatusText = MakeLabel("", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -108), new Vector2(560, 30), 17);
+            battleSquadStatusText.resizeTextForBestFit = true;
+            battleSquadStatusText.resizeTextMinSize = 13;
+            battleSquadStatusText.resizeTextMaxSize = 17;
+            battleThemeBannerText = MakeLabel("", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -138), new Vector2(560, 28), 16);
+            battleThemeBannerText.resizeTextForBestFit = true;
+            battleThemeBannerText.resizeTextMinSize = 12;
+            battleThemeBannerText.resizeTextMaxSize = 16;
 
             // C. 右上：断线重连 & 随时撤离结算（充足宽幅，文字不与两侧灯笼/中国结重叠）
             MakeButton("断线重连", pageRoot, new Vector2(1f, 1f), new Vector2(-380, -54), new Vector2(188, 62), ReconnectBattle, true);
@@ -1180,11 +1426,13 @@ namespace YifuGame.Game
             // E. 右下：道法技能栏（1 个可点击/空格施放的本命符法大招 + 4 个自动施放道法槽 + 6 个被动心法徽章）
             var skillDock = MakeRect("BattleSkillDock", pageRoot, new Vector2(1f, 0f), new Vector2(-318, 114), new Vector2(604, 210));
 
-            // 联机快捷表情放在技能栏右上角外侧，避免遮挡技能位
+            // 联机快捷表情 + 一键「放置挂机」护道开关（仅 PvE 生效，随时手动接管）
             MakeButton("发元宝表情", skillDock, new Vector2(1f, 1f), new Vector2(-92, 18), new Vector2(184, 52), () =>
             {
                 wsClient.SendText(JsonUtility.ToJson(new BattleClientMessageDto { type = "emote", seq = ++inputSeq, emoteId = "emote_spring_lantern" }));
             }, true);
+            var idleBtn = MakeButton("放置挂机：关", skillDock, new Vector2(1f, 1f), new Vector2(-286, 18), new Vector2(184, 52), ToggleAutoIdleBattle, true);
+            autoIdleBtnText = idleBtn.GetComponentInChildren<Text>();
 
             // 被动心法小图标行（位于武器技能槽上方）
             for (int i = 0; i < 6; i++)
@@ -1453,14 +1701,18 @@ namespace YifuGame.Game
                 }
             }
 
-            // 顶部居中：波次 / 时长 / 击破 / 招财灵币（演武/斗法显示比分与倒计时）
+            // 顶部居中：波次 / 时长 / 击破 / 招财灵币（演武/斗法/护卫招财炉/阴阳易势/万法同源各有专属显示）
             myTeam = myPlayer != null ? myPlayer.team : 0;
             bool pvp = IsPvpMode(snap.mode);
-            if (snap.mode == "doufa" && !doufaLandmarksBuilt)
+            if ((snap.mode == "doufa" || snap.mode == "polarity_doufa") && !doufaLandmarksBuilt)
             {
                 doufaLandmarksBuilt = true;
                 SpawnArenaLandmarks(-70f, "DoufaLeft");
                 SpawnArenaLandmarks(70f, "DoufaRight");
+            }
+            if (snap.mode == "guard_furnace" && furnaceView == null && battleWorld != null)
+            {
+                furnaceView = SpawnWorldSprite("GuardFurnace", "original-base__chest_open", new Vector3(0f, 0f, 0f), 1.35f, 990, new Color(1f, 0.92f, 0.55f, 1f));
             }
             if (battleWaveText != null)
             {
@@ -1472,9 +1724,18 @@ namespace YifuGame.Game
                     battleWaveText.text = ModeLabel(snap.mode) + " · 等待对手入场…";
                 else if (snap.mode == "duel_1v1")
                     battleWaveText.text = "1v1 演武 · 剩余 " + MmSs(left) + " · 击倒对手即胜";
-                else if (snap.mode == "doufa")
-                    battleWaveText.text = "镇妖斗法 · 我方 " + TeamVal(snap.teamScores, myTeam, 0) + " : " + TeamVal(snap.teamScores, 1 - myTeam, 0) +
-                        " 对方 · 灵气 " + TeamVal(snap.teamGauges, myTeam, 0) + "% · 剩余 " + MmSs(left);
+                else if (snap.mode == "doufa" || snap.mode == "polarity_doufa")
+                {
+                    string polTag = snap.mode == "polarity_doufa"
+                        ? (snap.polarity == "yin" ? "[阴极·法+40% " : "[阳极·剑+40% ") + Mathf.CeilToInt(snap.polarityLeftSec) + "s] "
+                        : "";
+                    battleWaveText.text = polTag + "我方 " + TeamVal(snap.teamScores, myTeam, 0) + " : " + TeamVal(snap.teamScores, 1 - myTeam, 0) +
+                        " 对方 · 灵气 " + TeamVal(snap.teamGauges, myTeam, 0) + "% · " + MmSs(left);
+                }
+                else if (snap.mode == "guard_furnace")
+                    battleWaveText.text = "护卫招财炉 · 炉血 " + snap.furnaceHp + "/" + snap.furnaceMaxHp + " · 剩余 " + MmSs(left) + " · 灵币 " + coins;
+                else if (snap.mode == "skill_clone")
+                    battleWaveText.text = "万法同源 · 第 " + snap.wave + " 波 · " + mmss + " · 击破 " + snap.totalKills + " · 灵币 " + coins;
                 else
                     battleWaveText.text = "第 " + snap.wave + " 波" + (snap.endlessMode ? " [无尽]" : "") +
                         "  ·  " + mmss + "  ·  击破 " + snap.totalKills + "  ·  灵币 " + coins;
@@ -1532,9 +1793,16 @@ namespace YifuGame.Game
                 MakeImage("preserved-ui__tassel", rt, new Vector2(0f, 1f), new Vector2(54, -300), new Vector2(40, 78), false);
                 MakeImage("preserved-ui__tassel", rt, new Vector2(1f, 1f), new Vector2(-54, -300), new Vector2(40, 78), false);
             }
-            if (battleThemeBannerText != null && !string.IsNullOrEmpty(snap.sharedByPlayerId) && Time.unscaledTime >= bannerOverrideUntil)
+            if (battleThemeBannerText != null && Time.unscaledTime >= bannerOverrideUntil)
             {
-                battleThemeBannerText.text = "全队共享节日氛围：" + snap.roomThemeId + "（0 数值加成 · 由 " + snap.sharedByPlayerId + " 共享）";
+                string formInfo = !string.IsNullOrEmpty(snap.formationTitle) ? ("阵法：" + snap.formationTitle) : "";
+                string weekInfo = !string.IsNullOrEmpty(snap.weeklyAffixTitle) && !pvp ? (" · " + snap.weeklyAffixTitle) : "";
+                string fairInfo = snap.useFreePreset ? " · 公平预设(0养成差)" : "";
+                string daoxinInfo = myPlayer != null && myPlayer.daoxinStacks > 0 ? (" · 道心×" + myPlayer.daoxinStacks) : "";
+                if (!string.IsNullOrEmpty(snap.sharedByPlayerId))
+                    battleThemeBannerText.text = formInfo + weekInfo + fairInfo + daoxinInfo + " · 共享节日氛围(0数值)";
+                else if (!string.IsNullOrEmpty(formInfo))
+                    battleThemeBannerText.text = formInfo + weekInfo + fairInfo + daoxinInfo + " · 点左侧法宝槽可灵币升品";
             }
 
             // 1. 同步 1~4 名玩家真实 44 帧 ArtActor + 脚底柔影 + 倒地互救圈
@@ -1578,7 +1846,7 @@ namespace YifuGame.Game
                             if (ring != null) Destroy(ring.gameObject);
                             reviveRings.Remove(p.playerId);
                         }
-                        if (snap.players.Length > 1 && (snap.mode != "doufa" || isAlly))
+                        if (snap.players.Length > 1 && ((snap.mode != "doufa" && snap.mode != "polarity_doufa") || isAlly))
                         {
                             string tag = pvp ? (isAlly ? "[我方]" : "[敌方]") : "";
                             squadSummary += tag + p.nickname + " HP:" + p.hp + "/" + p.maxHp + "  ";
@@ -1727,7 +1995,7 @@ namespace YifuGame.Game
         private static readonly string[] RelicSlotOrder = { "crown", "robe", "jade", "artifact" };
         private readonly Dictionary<long, string> zoneSpriteIds = new Dictionary<long, string>();
 
-        private static bool IsPvpMode(string mode) => mode == "duel_1v1" || mode == "doufa";
+        private static bool IsPvpMode(string mode) => mode == "duel_1v1" || mode == "doufa" || mode == "polarity_doufa";
 
         private static string ModeLabel(string mode)
         {
@@ -1735,9 +2003,107 @@ namespace YifuGame.Game
             {
                 case "duel_1v1": return "1v1 好友演武";
                 case "doufa": return "镇妖斗法";
+                case "polarity_doufa": return "阴阳易势斗法";
+                case "skill_clone": return "万法同源克隆赛";
+                case "guard_furnace": return "护卫招财炉";
                 case "solo": return "单人镇妖";
                 default: return "开黑镇妖";
             }
+        }
+
+        private void RequestInRunRelicForge(int slotIdx)
+        {
+            if (!inBattle || wsClient == null || !wsClient.IsConnected || slotIdx < 0 || slotIdx >= RelicSlotOrder.Length) return;
+            wsClient.SendText(JsonUtility.ToJson(new BattleClientMessageDto
+            {
+                type = "upgrade_relic",
+                seq = ++inputSeq,
+                upgradeId = RelicSlotOrder[slotIdx]
+            }));
+        }
+
+        private void ToggleAutoIdleBattle()
+        {
+            if (latestSnapshot != null && IsPvpMode(latestSnapshot.mode))
+            {
+                if (battleThemeBannerText != null)
+                {
+                    battleThemeBannerText.text = "公平竞技模式（演武/斗法）禁托管，请亲自操作走位";
+                    bannerOverrideUntil = Time.unscaledTime + 2.5f;
+                }
+                return;
+            }
+            autoIdleBattle = !autoIdleBattle;
+            if (autoIdleBtnText != null) autoIdleBtnText.text = autoIdleBattle ? "放置挂机：开" : "放置挂机：关";
+            if (battleThemeBannerText != null)
+            {
+                battleThemeBannerText.text = autoIdleBattle ? "已开启【放置挂机护道】：自动拾取、躲红圈与选卡（随时滑动接管）" : "已切回手动操作";
+                bannerOverrideUntil = Time.unscaledTime + 3.0f;
+            }
+        }
+
+        private Vector2 ComputeAutoIdleMove(BattleSnapshotDto snap)
+        {
+            if (snap == null || snap.players == null || snap.players.Length == 0) return Vector2.zero;
+            BattlePlayerViewDto me = snap.players[0];
+            string myId = loginState != null && loginState.profile != null ? loginState.profile.playerId : "";
+            for (int i = 0; i < snap.players.Length; i++)
+                if (snap.players[i] != null && snap.players[i].playerId == myId) { me = snap.players[i]; break; }
+            if (me == null || me.downed) return Vector2.zero;
+
+            Vector2 steer = Vector2.zero;
+            // 1. 优先躲避 Boss 预警红圈
+            if (snap.zones != null)
+            {
+                for (int i = 0; i < snap.zones.Length; i++)
+                {
+                    var z = snap.zones[i];
+                    if (z == null || !z.hostile) continue;
+                    Vector2 away = new Vector2(me.x - z.x, me.y - z.y);
+                    float dist = away.magnitude;
+                    if (dist < z.radius + 1.4f)
+                        steer += (dist > 0.05f ? away / dist : Vector2.right) * 3.0f;
+                }
+            }
+            // 2. 与贴身妖魔拉开安全风筝距离
+            if (snap.monsters != null)
+            {
+                for (int i = 0; i < snap.monsters.Length; i++)
+                {
+                    var m = snap.monsters[i];
+                    if (m == null) continue;
+                    Vector2 away = new Vector2(me.x - m.x, me.y - m.y);
+                    float dist = away.magnitude;
+                    if (dist < 3.4f && dist > 0.01f)
+                        steer += (away / dist) * (3.4f - dist);
+                }
+            }
+            // 3. 安全时自动拾取最近宝箱/元宝/经验珠，护炉模式向中央靠拢
+            if (steer.sqrMagnitude < 0.25f && snap.pickups != null && snap.pickups.Length > 0)
+            {
+                float bestD = 14f;
+                Vector2 bestDir = Vector2.zero;
+                for (int i = 0; i < snap.pickups.Length; i++)
+                {
+                    var pk = snap.pickups[i];
+                    if (pk == null) continue;
+                    Vector2 to = new Vector2(pk.x - me.x, pk.y - me.y);
+                    float d = to.magnitude;
+                    float weight = pk.kind == "chest" ? 0.35f : 1.0f;
+                    if (d * weight < bestD && d > 0.1f)
+                    {
+                        bestD = d * weight;
+                        bestDir = to / d;
+                    }
+                }
+                steer += bestDir;
+            }
+            if (steer.sqrMagnitude < 0.04f && snap.mode == "guard_furnace")
+            {
+                Vector2 toCenter = new Vector2(-me.x, -me.y);
+                if (toCenter.magnitude > 4f) steer = toCenter.normalized;
+            }
+            return steer.sqrMagnitude > 1f ? steer.normalized : steer;
         }
 
         private static int TeamVal(int[] arr, int team, int fallback) => arr != null && team >= 0 && team < arr.Length ? arr[team] : fallback;
@@ -1754,7 +2120,12 @@ namespace YifuGame.Game
         private void SyncRelicHud(BattlePlayerViewDto p)
         {
             if (relicIcons.Count == 0 || p == null) return;
-            for (int i = 0; i < relicIcons.Count; i++) relicIcons[i].enabled = false;
+            string[] baseSlotNames = { "头冠", "道袍", "佩玉", "法器" };
+            for (int i = 0; i < relicIcons.Count; i++)
+            {
+                relicIcons[i].enabled = false;
+                if (i < relicSlotLabels.Count) relicSlotLabels[i].text = baseSlotNames[i] + "(30币)";
+            }
             string sig = "";
             if (p.relics != null)
             {
@@ -1764,10 +2135,18 @@ namespace YifuGame.Game
                     int idx = Array.IndexOf(RelicSlotOrder, rl.slot);
                     if (idx < 0 || idx >= relicIcons.Count) continue;
                     try { relicIcons[idx].sprite = ArtCatalog.Sprite(rl.iconId); relicIcons[idx].enabled = true; } catch { }
-                    sig += rl.relicId + ";";
-                    if (!lastRelicSignature.Contains(rl.relicId) && battleThemeBannerText != null)
+                    string tierTag = !string.IsNullOrEmpty(rl.tierName) ? rl.tierName : "凡";
+                    if (idx < relicSlotLabels.Count)
                     {
-                        battleThemeBannerText.text = "获得法宝【" + rl.title + "】：" + rl.description + "（仅本局生效）";
+                        relicSlotLabels[idx].text = rl.upgradeCost > 0
+                            ? (tierTag + "·" + rl.upgradeCost + "币")
+                            : (tierTag + "·满");
+                    }
+                    string entryKey = rl.relicId + ":" + rl.tier;
+                    sig += entryKey + ";";
+                    if (!lastRelicSignature.Contains(entryKey) && battleThemeBannerText != null)
+                    {
+                        battleThemeBannerText.text = (rl.tier > 1 ? "法宝升品" : "获得法宝") + "【" + tierTag + "·" + rl.title + "】：" + rl.description;
                         bannerOverrideUntil = Time.unscaledTime + 3.5f;
                     }
                 }
@@ -1999,6 +2378,7 @@ namespace YifuGame.Game
             if (!HasValidUpgradeOffer(offer)) return;
             ClearModal();
             activeModalKind = "upgrade";
+            autoUpgradeAtTime = autoIdleBattle ? (Time.unscaledTime + 1.5f) : 0f;
             modalLayer = MakeRect("UpgradeModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320, 680));
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320, 680), true);
             var titlePlate = MakeImage("preserved-ui__title_plate", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(420, 82), true);
@@ -2059,7 +2439,7 @@ namespace YifuGame.Game
             activeModalKind = "boss";
             modalLayer = MakeRect("BossChoiceModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 420));
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 420), true);
-            MakeLabel("玄坛石尊已镇伏！是否继续挑战无尽镇妖模式？", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(860, 90), 28);
+            MakeLabel("终极首领已镇伏！是否继续挑战无尽镇妖模式（5 大首领轮番登场）？", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(860, 90), 26);
             MakeButton("圆满收官结算", bg.transform, new Vector2(0.5f, 0f), new Vector2(-210, 95), new Vector2(320, 72), () =>
             {
                 wsClient.SendText(JsonUtility.ToJson(new BattleClientMessageDto { type = "choose_endless", seq = ++inputSeq, enterEndless = false }));
@@ -2096,9 +2476,9 @@ namespace YifuGame.Game
 
             string subSummary = summary.mode == "duel_1v1"
                 ? ("1v1 好友演武  ·  用时 " + summary.durationSec + " 秒")
-                : (summary.mode == "doufa"
-                    ? ("镇妖斗法  ·  击破妖魔 " + summary.totalKills + "  ·  用时 " + summary.durationSec + " 秒")
-                    : ("波次 " + summary.wavesCleared + "  ·  击破妖魔 " + summary.totalKills + "  ·  用时 " + summary.durationSec + " 秒"));
+                : ((summary.mode == "doufa" || summary.mode == "polarity_doufa")
+                    ? (ModeLabel(summary.mode) + "  ·  击破妖魔 " + summary.totalKills + "  ·  用时 " + summary.durationSec + " 秒")
+                    : (ModeLabel(summary.mode) + "  ·  波次 " + summary.wavesCleared + "  ·  击破妖魔 " + summary.totalKills + "  ·  用时 " + summary.durationSec + " 秒"));
             MakeLabel(subSummary, bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -78), new Vector2(1060, 46), 24);
 
             var hRow = ArtCatalog.Actor(selectedHeroId);
@@ -2115,7 +2495,7 @@ namespace YifuGame.Game
                     if (summary.players[i] != null && summary.players[i].playerId == myId)
                         myEarnedXp = summary.players[i].passXpEarned;
                 }
-                bool twoCol = summary.mode == "doufa" || summary.players.Length > 5;
+                bool twoCol = summary.mode == "doufa" || summary.mode == "polarity_doufa" || summary.players.Length > 5;
                 if (twoCol)
                 {
                     var team0 = new List<PlayerSettlementRowDto>();

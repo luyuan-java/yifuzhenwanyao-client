@@ -5704,6 +5704,75 @@
       "runtimeOverride": false,
       "sourceFile": "runtime/sprites/vfx_proj_peach_sword.png",
       "sourceLayer": "openai-gpt-image-2.6-sunburst-max"
+    },
+    {
+      "id": "boss_gold_toad",
+      "resource": "DaoArt/boss_gold_toad",
+      "kind": "boss-character",
+      "sourceSha256": "a4fb1630d84ed1dda6907da969843047969ee50eb0559b28f5a15abdaab8fa3c",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "a4fb1630d84ed1dda6907da969843047969ee50eb0559b28f5a15abdaab8fa3c",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/boss_gold_toad.png",
+      "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
+    },
+    {
+      "id": "boss_lantern_spirit",
+      "resource": "DaoArt/boss_lantern_spirit",
+      "kind": "boss-character",
+      "sourceSha256": "d349dbf64ba0e5c1b97fbec743b68aa0e91504dcc770c10447268e8ae99feca3",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d349dbf64ba0e5c1b97fbec743b68aa0e91504dcc770c10447268e8ae99feca3",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/boss_lantern_spirit.png",
+      "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
+    },
+    {
+      "id": "boss_thunder_drake",
+      "resource": "DaoArt/boss_thunder_drake",
+      "kind": "boss-character",
+      "sourceSha256": "033d637377b6b493eebe9fd4ccf6a5af24aa5b6e0fd5da42ea6758830b028024",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "033d637377b6b493eebe9fd4ccf6a5af24aa5b6e0fd5da42ea6758830b028024",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/boss_thunder_drake.png",
+      "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
     }
   ],
   "actors": [
@@ -5966,6 +6035,66 @@
       "displayHeight": 1.35,
       "staticVisibleHeightPx": 991,
       "floating": false
+    },
+    {
+      "id": "boss_gold_toad",
+      "name": "金甲招财蟾王",
+      "staticArt": "boss_gold_toad",
+      "frames": [
+        "boss_gold_toad",
+        "boss_gold_toad",
+        "boss_gold_toad",
+        "boss_gold_toad"
+      ],
+      "seconds": [
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "displayHeight": 2.05,
+      "staticVisibleHeightPx": 1014,
+      "floating": false
+    },
+    {
+      "id": "boss_lantern_spirit",
+      "name": "红莲灯魅娘",
+      "staticArt": "boss_lantern_spirit",
+      "frames": [
+        "boss_lantern_spirit",
+        "boss_lantern_spirit",
+        "boss_lantern_spirit",
+        "boss_lantern_spirit"
+      ],
+      "seconds": [
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "displayHeight": 2.0,
+      "staticVisibleHeightPx": 1003,
+      "floating": true
+    },
+    {
+      "id": "boss_thunder_drake",
+      "name": "九霄玄雷蛟",
+      "staticArt": "boss_thunder_drake",
+      "frames": [
+        "boss_thunder_drake",
+        "boss_thunder_drake",
+        "boss_thunder_drake",
+        "boss_thunder_drake"
+      ],
+      "seconds": [
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "displayHeight": 2.25,
+      "staticVisibleHeightPx": 1005,
+      "floating": true
     }
   ],
   "runtimeOverrideLayers": [

@@ -109,12 +109,12 @@ namespace ClientContractCheck
                 knownIds.Add(id);
                 count++;
             }
-            if (count < 248)
-                throw new Exception("Expected at least 248 runtime art catalog entries, found " + count);
-            foreach (string requiredMapId in new[] { "env_battle_ground_01", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "vfx_proj_golden_ingot", "vfx_proj_peach_sword" })
+            if (count < 251)
+                throw new Exception("Expected at least 251 runtime art catalog entries, found " + count);
+            foreach (string requiredMapId in new[] { "env_battle_ground_01", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "vfx_proj_golden_ingot", "vfx_proj_peach_sword", "boss_gold_toad", "boss_lantern_spirit", "boss_thunder_drake" })
             {
                 if (!knownIds.Contains(requiredMapId))
-                    throw new Exception("Missing required Spring Daoist map/hero/VFX asset in catalog: " + requiredMapId);
+                    throw new Exception("Missing required Spring Daoist map/hero/boss/VFX asset in catalog: " + requiredMapId);
             }
 
             int actorCount = 0;
@@ -130,8 +130,8 @@ namespace ClientContractCheck
                     totalFrames++;
                 }
             }
-            if (actorCount != 13 || totalFrames != 52)
-                throw new Exception($"Expected 13 actors / 52 frames, got {actorCount}/{totalFrames}");
+            if (actorCount != 16 || totalFrames != 64)
+                throw new Exception($"Expected 16 actors / 64 frames, got {actorCount}/{totalFrames}");
 
             Console.WriteLine($"  [PASS] All {count} runtime art IDs and {actorCount} actors ({totalFrames} animation frames) resolve cleanly on disk.");
         }
@@ -158,20 +158,20 @@ namespace ClientContractCheck
                 throw new Exception("MainGame scene builder must explicitly mount EventSystem + StandaloneInputModule");
 
             string apiClient = File.ReadAllText(Path.Combine(clientRoot, "Assets", "Scripts", "Network", "YifuPlatformApiClient.cs"));
-            foreach (string route in new[] { "/api/v1/auth/login", "/api/v1/profile", "/api/v1/shop/catalog", "/api/v1/shop/purchase", "/api/v1/shop/equip", "/api/v1/shop/gift", "/api/v1/payments/verify", "/api/v1/orders", "/api/v1/analytics/event", "/api/v1/analytics/summary", "/api/v1/pass/status", "/api/v1/pass/claim", "/api/v1/ads/rewarded/claim", "/api/v1/rooms/create", "/api/v1/rooms/join", "/api/v1/rooms/list", "/api/v1/rooms/start", "/api/v1/rooms/reconnect-ticket" })
+            foreach (string route in new[] { "/api/v1/auth/login", "/api/v1/profile", "/api/v1/shop/catalog", "/api/v1/shop/purchase", "/api/v1/shop/equip", "/api/v1/shop/gift", "/api/v1/payments/verify", "/api/v1/orders", "/api/v1/analytics/event", "/api/v1/analytics/summary", "/api/v1/pass/status", "/api/v1/pass/claim", "/api/v1/ads/rewarded/claim", "/api/v1/rooms/create", "/api/v1/rooms/join", "/api/v1/rooms/list", "/api/v1/rooms/start", "/api/v1/rooms/reconnect-ticket", "/api/v1/rotation/current", "/api/v1/forge/enhance", "/api/v1/matchmaking/enqueue", "/api/v1/matchmaking/cancel", "/api/v1/matchmaking/status" })
             {
                 if (!apiClient.Contains(route))
                     throw new Exception("YifuPlatformApiClient missing route wiring: " + route);
             }
 
             string ctrl = File.ReadAllText(Path.Combine(clientRoot, "Assets", "Scripts", "Game", "YifuMultiplayerGameController.cs"));
-            foreach (string symbol in new[] { "snap.shrines", "reviveProgress", "JoinRoomByCode", "OpenRoomListPage", "EquipCatalogItem", "ShowGiftModal", "ReconnectBattle", "SharedSpringThemeDecor", "BattleSkillDock", "UpdateSkillBarFromPlayer", "HasValidUpgradeOffer", "TriggerUltimateSkill", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "QuickGiftTeammateFromSettlement", "OpenShopWithCategory", "vfx_proj_golden_ingot", "SyncZones", "SyncRelicHud", "duel_1v1", "doufa", "pvp_finished" })
+            foreach (string symbol in new[] { "snap.shrines", "reviveProgress", "JoinRoomByCode", "OpenRoomListPage", "EquipCatalogItem", "ShowGiftModal", "ReconnectBattle", "SharedSpringThemeDecor", "BattleSkillDock", "UpdateSkillBarFromPlayer", "HasValidUpgradeOffer", "TriggerUltimateSkill", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "QuickGiftTeammateFromSettlement", "OpenShopWithCategory", "vfx_proj_golden_ingot", "SyncZones", "SyncRelicHud", "duel_1v1", "doufa", "pvp_finished", "ShowForgeModal", "ToggleQuickMatchQueue", "CycleFormation", "skill_clone", "guard_furnace", "polarity_doufa", "autoIdleBattle" })
             {
                 if (!ctrl.Contains(symbol))
                     throw new Exception("YifuMultiplayerGameController missing UI/gameplay wiring: " + symbol);
             }
 
-            Console.WriteLine("  [PASS] WebGL/MiniGame jslib WSS/SDK hooks, zero raw TCP, EventSystem, all 18 API routes, and full 5-Hero/Monetization/Battle/Relic/Zone/PvP UI wiring verified.");
+            Console.WriteLine("  [PASS] WebGL/MiniGame jslib WSS/SDK hooks, zero raw TCP, EventSystem, all 23 API routes, and full 5-Hero/5-Boss/Forge/Formation/Matchmaking/Rotation/AutoIdle UI wiring verified.");
         }
     }
 }
