@@ -364,7 +364,9 @@ namespace YifuGame.Game
                     if (resp == null || !resp.ok || resp.room == null) return;
                     int prevCount = activeRoom.members != null ? activeRoom.members.Length : 0;
                     int nextCount = resp.room.members != null ? resp.room.members.Length : 0;
-                    bool changed = prevCount != nextCount || activeRoom.status != resp.room.status || activeRoom.sharedRoomThemeId != resp.room.sharedRoomThemeId;
+                    int prevCel = activeRoom.celebrations != null ? activeRoom.celebrations.Length : 0;
+                    int nextCel = resp.room.celebrations != null ? resp.room.celebrations.Length : 0;
+                    bool changed = prevCount != nextCount || prevCel != nextCel || activeRoom.status != resp.room.status || activeRoom.sharedRoomThemeId != resp.room.sharedRoomThemeId;
                     activeRoom = resp.room;
                     if (activeRoom.status == "in_battle")
                     {
@@ -520,9 +522,25 @@ namespace YifuGame.Game
             codeField.onValueChanged.AddListener(v => joinRoomCodeInput = (v ?? "").Trim().ToUpperInvariant());
             MakeButton("房码加入开黑", pageRoot, new Vector2(0.5f, 0f), new Vector2(180, 152), new Vector2(280, 60), () => JoinRoomByCode(joinRoomCodeInput), false);
 
-            // 若当前已创建/加入房间，展示房码、队员名单、全队共享主题横幅与一键发车
+            // 若当前已创建/加入房间，展示房码、队员名单、全队共享主题横幅、全队同乐礼炮与一键发车
             if (activeRoom != null)
             {
+                Vector2 firePos = portrait ? new Vector2(-250, 574) : new Vector2(-515, 152);
+                Vector2 claimPos = portrait ? new Vector2(250, 574) : new Vector2(515, 152);
+                Vector2 celSize = portrait ? new Vector2(460, 50) : new Vector2(316, 56);
+                MakeButton("放招财礼炮(请全队)", pageRoot, new Vector2(0.5f, 0f), firePos, celSize, () => CastCelebrationInActiveRoom("celebration_firework"), true);
+
+                var claimableCel = FindClaimableCelebration(activeRoom);
+                if (claimableCel != null)
+                {
+                    string celId = claimableCel.celebrationId;
+                    MakeButton("沾喜气 +" + claimableCel.rewardCoins + "灵币(" + claimableCel.casterNickname + ")", pageRoot, new Vector2(0.5f, 0f), claimPos, celSize, () => ClaimRoomCelebrationFromBar(celId), false);
+                }
+                else
+                {
+                    MakeButton("摆仙茶席(全队+70币)", pageRoot, new Vector2(0.5f, 0f), claimPos, celSize, () => CastCelebrationInActiveRoom("celebration_tea_feast"), true);
+                }
+
                 var roomBar = MakeImage("preserved-ui__section_plate", pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 64), new Vector2(1380, 92), true);
                 string membersDesc = "";
                 if (activeRoom.members != null)
@@ -537,9 +555,10 @@ namespace YifuGame.Game
                 string dlcTag = !string.IsNullOrEmpty(activeRoom.sharedDlcId)
                     ? (" · " + (!string.IsNullOrEmpty(activeRoom.sharedDlcByNickname) ? activeRoom.sharedDlcByNickname : "房主") + "共享DLC")
                     : "";
+                string themeName = activeRoom.sharedRoomThemeId == "theme_immortal_tea_pavilion" ? "聚宝仙茶庭院" : "招财灯会";
                 string themeDesc = string.IsNullOrEmpty(activeRoom.sharedByPlayerId)
                     ? ("队员：" + membersDesc + dlcTag)
-                    : ("由 " + sharer + " 请全队赏灯【招财灯会】" + dlcTag + " · 队员：" + membersDesc);
+                    : ("由 " + sharer + " 请全队赏景【" + themeName + "】" + dlcTag + " · 队员：" + membersDesc);
                 MakeLabel("房间码：" + activeRoom.roomCode + "  |  " + ModeLabel(activeRoom.mode) + "  |  人数：" + (activeRoom.members != null ? activeRoom.members.Length : 1) + "/" + activeRoom.maxPlayers + "\n" + themeDesc,
                     roomBar.transform, new Vector2(0.5f, 0.5f), new Vector2(-280, 0), new Vector2(700, 82), 18);
                 if (!string.IsNullOrEmpty(activeRoom.sharedByPlayerId))
@@ -938,7 +957,7 @@ namespace YifuGame.Game
             if (filter == "pass_card") return item.category == "travel_pass" || item.category == "perm_ad_free_card";
             if (filter == "vfx_skin") return item.category == "vfx_skin";
             if (filter == "hero_skin") return item.category == "hero_skin";
-            if (filter == "social") return item.category == "room_theme" || item.category == "bundle" || item.category == "dlc_pack" || item.category == "emote_pack" || item.category == "banner" || item.category == "mvp_pose" || item.category == "avatar_frame";
+            if (filter == "social") return item.category == "room_theme" || item.category == "bundle" || item.category == "dlc_pack" || item.category == "emote_pack" || item.category == "banner" || item.category == "mvp_pose" || item.category == "avatar_frame" || item.category == "formation_skin" || item.category == "card_frame" || item.category == "celebration";
             return true;
         }
 
@@ -948,6 +967,153 @@ namespace YifuGame.Game
             for (int i = 0; i < shopState.ownedItemIds.Length; i++)
                 if (shopState.ownedItemIds[i] == itemId) return true;
             return false;
+        }
+
+        private bool IsTrialUsed(string itemId)
+        {
+            if (loginState == null || loginState.profile == null || loginState.profile.trialUsedItemIds == null) return false;
+            for (int i = 0; i < loginState.profile.trialUsedItemIds.Length; i++)
+                if (loginState.profile.trialUsedItemIds[i] == itemId) return true;
+            return false;
+        }
+
+        private bool IsTrialActive(string itemId, out int minsLeft)
+        {
+            minsLeft = 0;
+            if (loginState == null || loginState.profile == null || loginState.profile.activeTrials == null) return false;
+            long nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            for (int i = 0; i < loginState.profile.activeTrials.Length; i++)
+            {
+                var tr = loginState.profile.activeTrials[i];
+                if (tr != null && tr.itemId == itemId && tr.expiresAtUnix > nowUnix)
+                {
+                    minsLeft = Mathf.Max(1, (int)((tr.expiresAtUnix - nowUnix + 59) / 60));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private RoomCelebrationDto FindClaimableCelebration(RoomViewDto room)
+        {
+            if (room == null || room.celebrations == null || loginState == null || loginState.profile == null) return null;
+            string myId = loginState.profile.playerId;
+            long nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            for (int i = 0; i < room.celebrations.Length; i++)
+            {
+                var c = room.celebrations[i];
+                if (c == null || c.expiresAtUnix <= nowUnix) continue;
+                bool claimed = false;
+                if (c.claimedPlayerIds != null)
+                {
+                    for (int j = 0; j < c.claimedPlayerIds.Length; j++)
+                        if (c.claimedPlayerIds[j] == myId) { claimed = true; break; }
+                }
+                if (!claimed) return c;
+            }
+            return null;
+        }
+
+        private void CastCelebrationInActiveRoom(string itemId)
+        {
+            if (loginState == null || activeRoom == null)
+            {
+                SetBanner("请先创建或加入开黑房间，再请全队燃放同乐礼炮/仙茶席");
+                ShowLobbyPage();
+                return;
+            }
+            int coinCost = itemId == "celebration_tea_feast" ? 180 : 90;
+            int centsCost = itemId == "celebration_tea_feast" ? 600 : 300;
+            bool payCoins = loginState.profile.festiveCoins >= coinCost;
+            if (payCoins)
+            {
+                StartCoroutine(api.CastRoomCelebration(new RoomCelebrateRequestDto
+                {
+                    playerId = loginState.profile.playerId,
+                    roomId = activeRoom.roomId,
+                    itemId = itemId,
+                    payWithCoins = true,
+                    platformReceipt = ""
+                }, (resp, err) =>
+                {
+                    if (resp != null && resp.ok)
+                    {
+                        if (resp.profile != null) loginState.profile = resp.profile;
+                        if (resp.room != null) activeRoom = resp.room;
+                        SetBanner(resp.message);
+                    }
+                    else SetBanner("庆典提示：" + err);
+                    ShowLobbyPage();
+                }));
+                return;
+            }
+            platform.PurchaseProduct(itemId, centsCost, res =>
+            {
+                if (!res.success) return;
+                string receipt = (res.receipt ?? "cel_rcpt") + "_" + DateTime.UtcNow.Ticks;
+                StartCoroutine(api.CastRoomCelebration(new RoomCelebrateRequestDto
+                {
+                    playerId = loginState.profile.playerId,
+                    roomId = activeRoom.roomId,
+                    itemId = itemId,
+                    payWithCoins = false,
+                    platformReceipt = receipt
+                }, (resp, err) =>
+                {
+                    if (resp != null && resp.ok)
+                    {
+                        if (resp.profile != null) loginState.profile = resp.profile;
+                        if (resp.room != null) activeRoom = resp.room;
+                        SetBanner(resp.message);
+                    }
+                    else SetBanner("庆典提示：" + err);
+                    ShowLobbyPage();
+                }));
+            });
+        }
+
+        private void ClaimRoomCelebrationFromBar(string celebrationId)
+        {
+            if (loginState == null || activeRoom == null || string.IsNullOrEmpty(celebrationId)) return;
+            StartCoroutine(api.ClaimRoomCelebration(new ClaimCelebrationRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                roomId = activeRoom.roomId,
+                celebrationId = celebrationId
+            }, (resp, err) =>
+            {
+                if (resp != null && resp.ok)
+                {
+                    if (resp.profile != null) loginState.profile = resp.profile;
+                    SetBanner(resp.message);
+                    RefreshActiveRoom();
+                }
+                else
+                {
+                    SetBanner("沾喜气提示：" + err);
+                    ShowLobbyPage();
+                }
+            }));
+        }
+
+        private void StartItemTrial(CatalogItemDto item)
+        {
+            if (loginState == null || item == null) return;
+            StartCoroutine(api.StartCosmeticTrial(new StartTrialRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                itemId = item.itemId
+            }, (resp, err) =>
+            {
+                if (resp != null && resp.ok && resp.profile != null)
+                {
+                    loginState.profile = resp.profile;
+                    SendFunnelEvent("cosmetic_free_trial_click", item.itemId);
+                    SetBanner(resp.message);
+                }
+                else SetBanner("试穿提示：" + err);
+                OpenShopPage();
+            }));
         }
 
         private void RenderShopPage()
@@ -1006,33 +1172,62 @@ namespace YifuGame.Game
                 titleLbl.resizeTextForBestFit = true;
                 titleLbl.resizeTextMinSize = 13;
                 titleLbl.resizeTextMaxSize = 18;
-                var descLbl = MakeLabel(item.description + "\n[战斗数值加成：0]", card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -24), new Vector2(318, 96), 14);
+                var captured = item;
+                bool isBundle = item.bundleItemIds != null && item.bundleItemIds.Length > 0;
+                bool bundleDone = isBundle && (item.missingItemIds == null || item.missingItemIds.Length == 0) && item.ownedInBundleCount > 0;
+                bool owned = !item.consumable && (IsOwned(item.itemId) || bundleDone);
+                bool trialActive = !owned && IsTrialActive(item.itemId, out int trialMins);
+                bool canTrial = !owned && item.supportsTrial && !IsTrialUsed(item.itemId);
+                string extraTag = "";
+                if (isBundle && !bundleDone && item.ownedInBundleCount > 0)
+                    extraTag = "\n[已抵扣" + item.ownedInBundleCount + "件·按缺口补齐]";
+                else if (trialActive)
+                    extraTag = "\n[实战试穿中·剩" + trialMins + "分]";
+                var descLbl = MakeLabel(item.description + extraTag + "\n[战斗数值加成：0]", card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -24), new Vector2(318, 96), 14);
                 descLbl.resizeTextForBestFit = true;
                 descLbl.resizeTextMinSize = 11;
                 descLbl.resizeTextMaxSize = 14;
 
-                var captured = item;
-                bool owned = IsOwned(item.itemId);
-                bool equippable = owned && (item.category == "hero_skin" || item.category == "vfx_skin" || item.category == "room_theme");
-                if (equippable)
+                bool equippable = owned && (item.category == "hero_skin" || item.category == "vfx_skin" || item.category == "room_theme" || item.category == "formation_skin" || item.category == "card_frame");
+                if (item.consumable)
                 {
-                    MakeButton("已拥有 · 装备", card.transform, new Vector2(0.5f, 0f), new Vector2(-68, 38), new Vector2(174, 48), () => EquipCatalogItem(captured));
+                    string celLabel = activeRoom != null ? "房内燃放" : "建房可放";
+                    MakeButton(celLabel + " · ¥" + (item.priceCentsCny / 100f).ToString("0"), card.transform, new Vector2(0.5f, 0f), new Vector2(0, 38), new Vector2(260, 48), () => CastCelebrationInActiveRoom(captured.itemId));
+                }
+                else if (equippable)
+                {
+                    MakeButton("已拥有 · 装备", card.transform, new Vector2(0.5f, 0f), new Vector2(item.supportsGifting ? -68 : 0, 38), new Vector2(item.supportsGifting ? 174 : 254, 48), () => EquipCatalogItem(captured));
                 }
                 else if (owned)
                 {
-                    MakeLabel("已永久拥有", card.transform, new Vector2(0.5f, 0f), new Vector2(-68, 38), new Vector2(174, 44), 18);
+                    MakeLabel(bundleDone ? "套装已集齐" : "已永久拥有", card.transform, new Vector2(0.5f, 0f), new Vector2(item.supportsGifting ? -68 : 0, 38), new Vector2(174, 44), 18);
                 }
                 else
                 {
-                    string priceText = item.priceCoins > 0 ? (item.priceCoins + " 灵币 / ¥" + (item.priceCentsCny / 100f).ToString("0")) : ("¥" + (item.priceCentsCny / 100f).ToString("0") + " 直购");
-                    bool payCoins = item.priceCoins > 0 && shopState.festiveCoins >= item.priceCoins;
-                    MakeButton(priceText, card.transform, new Vector2(0.5f, 0f), new Vector2(item.supportsGifting ? -68 : 0, 38),
-                        new Vector2(item.supportsGifting ? 174 : 254, 48), () => BuyCatalogItem(captured, payCoins));
+                    int effCoins = item.effectivePriceCoins > 0 ? item.effectivePriceCoins : item.priceCoins;
+                    int effCents = item.effectivePriceCentsCny > 0 ? item.effectivePriceCentsCny : item.priceCentsCny;
+                    string prefix = (isBundle && item.ownedInBundleCount > 0) ? "补齐 " : "";
+                    string priceText = effCoins > 0 ? (prefix + effCoins + "币/¥" + (effCents / 100f).ToString("0.##")) : (prefix + "¥" + (effCents / 100f).ToString("0.##") + " 直购");
+                    bool payCoins = effCoins > 0 && shopState.festiveCoins >= effCoins;
+                    bool splitRight = canTrial || item.supportsGifting;
+                    MakeButton(priceText, card.transform, new Vector2(0.5f, 0f), new Vector2(splitRight ? -72 : 0, 38),
+                        new Vector2(splitRight ? 176 : 254, 48), () => BuyCatalogItem(captured, payCoins));
+                    if (canTrial)
+                    {
+                        MakeButton("免费试穿", card.transform, new Vector2(0.5f, 0f), new Vector2(96, 38), new Vector2(128, 48), () => StartItemTrial(captured), true);
+                    }
                 }
 
                 if (item.supportsGifting)
                 {
-                    MakeButton("赠好友", card.transform, new Vector2(0.5f, 0f), new Vector2(98, 38), new Vector2(122, 48), () => ShowGiftModal(captured));
+                    if (canTrial)
+                    {
+                        MakeButton("赠好友", card.transform, new Vector2(1f, 1f), new Vector2(-58, -32), new Vector2(94, 36), () => ShowGiftModal(captured), true);
+                    }
+                    else
+                    {
+                        MakeButton("赠好友", card.transform, new Vector2(0.5f, 0f), new Vector2(98, 38), new Vector2(122, 48), () => ShowGiftModal(captured));
+                    }
                 }
             }
 
@@ -1096,6 +1291,8 @@ namespace YifuGame.Game
         private void BuyCatalogItem(CatalogItemDto item, bool payWithCoins)
         {
             if (loginState == null) return;
+            int effCoins = item.effectivePriceCoins > 0 ? item.effectivePriceCoins : item.priceCoins;
+            int effCents = item.effectivePriceCentsCny > 0 ? item.effectivePriceCentsCny : item.priceCentsCny;
             if (payWithCoins)
             {
                 StartCoroutine(api.Purchase(new PurchaseRequestDto
@@ -1103,7 +1300,8 @@ namespace YifuGame.Game
                     playerId = loginState.profile.playerId,
                     itemId = item.itemId,
                     payWithCoins = true,
-                    platformReceipt = ""
+                    platformReceipt = "",
+                    expectedPriceCoins = effCoins
                 }, (resp, err) =>
                 {
                     if (resp == null || !resp.ok)
@@ -1119,7 +1317,7 @@ namespace YifuGame.Game
                 return;
             }
 
-            platform.PurchaseProduct(item.itemId, item.priceCentsCny, res =>
+            platform.PurchaseProduct(item.itemId, effCents, res =>
             {
                 if (!res.success) return;
                 string uniqueReceipt = (res.receipt ?? "rcpt") + "_" + DateTime.UtcNow.Ticks;
@@ -1129,7 +1327,7 @@ namespace YifuGame.Game
                     platformId = platform.PlatformId,
                     itemId = item.itemId,
                     receiptId = uniqueReceipt,
-                    amountCentsCny = item.priceCentsCny
+                    amountCentsCny = effCents
                 }, (resp, err) =>
                 {
                     if (resp == null || !resp.ok)
@@ -1147,6 +1345,11 @@ namespace YifuGame.Game
 
         private void OpenTravelPassPage()
         {
+            OpenTravelPassBook("");
+        }
+
+        private void OpenTravelPassBook(string passId)
+        {
             if (loginState == null) return;
             StartCoroutine(api.GetTravelPass(loginState.profile.playerId, (resp, err) =>
             {
@@ -1158,6 +1361,32 @@ namespace YifuGame.Game
                 }
                 passState = resp;
                 RenderTravelPassPage();
+            }, passId));
+        }
+
+        private void SelectTravelPassBook(string passId)
+        {
+            if (loginState == null || string.IsNullOrEmpty(passId)) return;
+            StartCoroutine(api.SelectTravelPass(new SelectPassRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                passId = passId
+            }, (resp, err) =>
+            {
+                if (resp != null && resp.ok)
+                {
+                    passState = resp;
+                    loginState.profile.activePassId = resp.activePassId;
+                    loginState.profile.travelPassXp = resp.currentXp;
+                    loginState.profile.travelPassUnlocked = resp.unlocked;
+                    SetBanner("已切换当前在研手记：【" + resp.title + "】（永不过期，满级自动顺延）");
+                    RenderTravelPassPage();
+                }
+                else
+                {
+                    SetBanner("切换手记失败：" + err);
+                    OpenTravelPassPage();
+                }
             }));
         }
 
@@ -1165,34 +1394,59 @@ namespace YifuGame.Game
         {
             ResetPage(false);
             var panel = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1520, 880), true);
-            var passTitleLbl = MakeLabel(passState.title + " · 永不过期 · 经验：" + passState.currentXp,
-                panel.transform, new Vector2(0.5f, 1f), new Vector2(-36, -56), new Vector2(780, 56), 23);
+            string activeTag = passState.passId == passState.activePassId ? " · 在研中" : "";
+            var passTitleLbl = MakeLabel(passState.title + activeTag + " · 经验：" + passState.currentXp + "/" + (passState.maxXp > 0 ? passState.maxXp : 920),
+                panel.transform, new Vector2(0.5f, 1f), new Vector2(-36, -50), new Vector2(780, 50), 22);
             passTitleLbl.resizeTextForBestFit = true;
-            passTitleLbl.resizeTextMinSize = 16;
-            passTitleLbl.resizeTextMaxSize = 23;
-            MakeButton("返回大厅", panel.transform, new Vector2(0f, 1f), new Vector2(130, -56), new Vector2(180, 58), ShowLobbyPage);
+            passTitleLbl.resizeTextMinSize = 15;
+            passTitleLbl.resizeTextMaxSize = 22;
+            MakeButton("返回大厅", panel.transform, new Vector2(0f, 1f), new Vector2(130, -50), new Vector2(180, 54), ShowLobbyPage);
 
             if (!passState.unlocked)
             {
-                MakeButton("解锁典藏（¥18 永不过期）", panel.transform, new Vector2(1f, 1f), new Vector2(-180, -56), new Vector2(290, 58), () =>
+                string unlockPassId = string.IsNullOrEmpty(passState.passId) ? "travel_pass_spring_v1" : passState.passId;
+                int unlockCents = passState.priceCentsCny > 0 ? passState.priceCentsCny : 1800;
+                MakeButton("解锁本卷（¥" + (unlockCents / 100f).ToString("0") + " 永不过期）", panel.transform, new Vector2(1f, 1f), new Vector2(-180, -50), new Vector2(300, 54), () =>
                 {
-                    platform.PurchaseProduct("travel_pass_spring_v1", 1800, res =>
+                    platform.PurchaseProduct(unlockPassId, unlockCents, res =>
                     {
                         if (!res.success) return;
+                        string uniquePassRcpt = (res.receipt ?? "pass_rcpt") + "_" + unlockPassId + "_" + DateTime.UtcNow.Ticks;
                         StartCoroutine(api.Purchase(new PurchaseRequestDto
                         {
                             playerId = loginState.profile.playerId,
-                            itemId = "travel_pass_spring_v1",
+                            itemId = unlockPassId,
                             payWithCoins = false,
-                            platformReceipt = res.receipt
+                            platformReceipt = uniquePassRcpt
                         }, (resp, err) =>
                         {
                             if (resp != null && resp.ok) loginState.profile = resp.profile;
-                            SetBanner(string.IsNullOrEmpty(err) ? "已永久解锁新春游历通行证（永不过期）" : ("解锁失败：" + err));
-                            OpenTravelPassPage();
+                            SetBanner(string.IsNullOrEmpty(err) ? ("已永久解锁【" + passState.title + "】（永不过期）") : ("解锁失败：" + err));
+                            OpenTravelPassBook(unlockPassId);
                         }));
                     });
                 });
+            }
+
+            // 永不绝版书架切换条（多卷接力、自由切换在研卷、0 焦虑）
+            if (passState.books != null && passState.books.Length > 0)
+            {
+                int bCount = Mathf.Min(passState.books.Length, 3);
+                for (int b = 0; b < bCount; b++)
+                {
+                    var book = passState.books[b];
+                    string capturedPassId = book.passId;
+                    bool viewing = book.passId == passState.passId;
+                    string shortName = "第" + (b + 1) + "卷";
+                    if (b == 0) shortName = "第1卷·新春招财";
+                    else if (b == 1) shortName = "第2卷·五岳仙锋";
+                    else if (b == 2) shortName = "第3卷·群英赏灯";
+                    string badge = book.active ? " [在研]" : "";
+                    if (book.claimableCount > 0) badge += " 可领" + book.claimableCount;
+                    MakeButton(shortName + badge, panel.transform, new Vector2(0.5f, 1f),
+                        new Vector2((b - (bCount - 1) * 0.5f) * 390f, -108), new Vector2(368, 46),
+                        () => SelectTravelPassBook(capturedPassId), !viewing);
+                }
             }
 
             if (passState.tiers != null)
@@ -1201,18 +1455,18 @@ namespace YifuGame.Game
                 {
                     var tier = passState.tiers[i];
                     var row = MakeImage("preserved-ui__list_row", panel.transform, new Vector2(0.5f, 1f),
-                        new Vector2(0, -160 - i * 126), new Vector2(1360, 108), true);
+                        new Vector2(0, -194 - i * 122), new Vector2(1360, 104), true);
                     MakeLabel("Lv." + tier.level + " (需 " + tier.requiredXp + " 经验)\n免费：" + tier.freeRewardTitle + "  |  典藏：" + tier.paidRewardTitle,
-                        row.transform, new Vector2(0f, 0.5f), new Vector2(460, 0), new Vector2(860, 92), 20);
+                        row.transform, new Vector2(0f, 0.5f), new Vector2(460, 0), new Vector2(860, 88), 20);
                     int lvl = tier.level;
                     bool reached = passState.currentXp >= tier.requiredXp;
                     bool freeDone = ContainsInt(passState.claimedFreeLevels, lvl);
                     bool paidDone = ContainsInt(passState.claimedPaidLevels, lvl);
                     string freeLabel = freeDone ? "已领取" : (reached ? "领免费" : "未达标");
                     string paidLabel = paidDone ? "已领取" : (!passState.unlocked ? "需解锁" : (reached ? "领典藏" : "未达标"));
-                    var freeBtn = MakeButton(freeLabel, row.transform, new Vector2(1f, 0.5f), new Vector2(-280, 0), new Vector2(160, 60), () => ClaimPassLevel(lvl, false), freeDone || !reached);
+                    var freeBtn = MakeButton(freeLabel, row.transform, new Vector2(1f, 0.5f), new Vector2(-280, 0), new Vector2(160, 58), () => ClaimPassLevel(lvl, false), freeDone || !reached);
                     freeBtn.interactable = reached && !freeDone;
-                    var paidBtn = MakeButton(paidLabel, row.transform, new Vector2(1f, 0.5f), new Vector2(-100, 0), new Vector2(160, 60), () => ClaimPassLevel(lvl, true), paidDone || !passState.unlocked || !reached);
+                    var paidBtn = MakeButton(paidLabel, row.transform, new Vector2(1f, 0.5f), new Vector2(-100, 0), new Vector2(160, 58), () => ClaimPassLevel(lvl, true), paidDone || !passState.unlocked || !reached);
                     paidBtn.interactable = reached && passState.unlocked && !paidDone;
                 }
             }
@@ -1222,15 +1476,17 @@ namespace YifuGame.Game
         private void ClaimPassLevel(int level, bool paidTrack)
         {
             if (loginState == null) return;
+            string pid = passState != null ? passState.passId : "";
             StartCoroutine(api.ClaimTravelPass(new ClaimPassRequestDto
             {
                 playerId = loginState.profile.playerId,
+                passId = pid,
                 level = level,
                 paidTrack = paidTrack
             }, (_, err) =>
             {
-                SetBanner(string.IsNullOrEmpty(err) ? ("已领取游历通行证 Lv." + level + " 奖励") : ("领取提示：" + err));
-                OpenTravelPassPage();
+                SetBanner(string.IsNullOrEmpty(err) ? ("已领取游历手记 Lv." + level + " 奖励") : ("领取提示：" + err));
+                OpenTravelPassBook(pid);
             }));
         }
 
@@ -1778,8 +2034,8 @@ namespace YifuGame.Game
                 SyncRelicHud(myPlayer);
             }
 
-            // 共享春节主题视觉氛围（0 数值加成）：任一队友拥有时在两侧点亮道家红灯笼与流苏
-            if (snap.roomThemeId == "theme_spring_golden_courtyard" && springLanternDecorRoot == null)
+            // 共享春节/仙茶庭院主题视觉氛围（0 数值加成）：任一队友拥有或试穿时在两侧点亮道家灯笼与流苏
+            if ((snap.roomThemeId == "theme_spring_golden_courtyard" || snap.roomThemeId == "theme_immortal_tea_pavilion") && springLanternDecorRoot == null)
             {
                 springLanternDecorRoot = new GameObject("SharedSpringThemeDecor", typeof(RectTransform));
                 var rt = springLanternDecorRoot.GetComponent<RectTransform>();

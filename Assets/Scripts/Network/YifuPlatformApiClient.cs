@@ -54,10 +54,24 @@ namespace YifuGame.Network
             return PostJson("/api/v1/shop/gift", req, onDone);
         }
 
-        public IEnumerator GetTravelPass(string playerId, Action<TravelPassStatusResponseDto, string> onDone)
+        public IEnumerator StartCosmeticTrial(StartTrialRequestDto req, Action<StartTrialResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/shop/trial", req, onDone);
+        }
+
+        public IEnumerator GetTravelPass(string playerId, Action<TravelPassStatusResponseDto, string> onDone, string passId = "")
         {
             string path = "/api/v1/pass/status?playerId=" + UnityWebRequest.EscapeURL(playerId ?? "");
+            if (!string.IsNullOrEmpty(passId))
+            {
+                path += "&passId=" + UnityWebRequest.EscapeURL(passId);
+            }
             return GetJson(path, onDone);
+        }
+
+        public IEnumerator SelectTravelPass(SelectPassRequestDto req, Action<TravelPassStatusResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/pass/select", req, onDone);
         }
 
         public IEnumerator ClaimTravelPass(ClaimPassRequestDto req, Action<string, string> onDone)
@@ -98,6 +112,16 @@ namespace YifuGame.Network
         public IEnumerator GetReconnectTicket(ReconnectTicketRequestDto req, Action<ReconnectTicketResponseDto, string> onDone)
         {
             return PostJson("/api/v1/rooms/reconnect-ticket", req, onDone);
+        }
+
+        public IEnumerator CastRoomCelebration(RoomCelebrateRequestDto req, Action<RoomCelebrateResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/rooms/celebrate", req, onDone);
+        }
+
+        public IEnumerator ClaimRoomCelebration(ClaimCelebrationRequestDto req, Action<ClaimCelebrationResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/rooms/celebrate/claim", req, onDone);
         }
 
         public IEnumerator VerifyPayment(VerifyPaymentRequestDto req, Action<VerifyPaymentResponseDto, string> onDone)

@@ -33,6 +33,24 @@ namespace YifuGame.Protocol
     }
 
     [Serializable]
+    public sealed class TravelPassProgressDto
+    {
+        public string passId;
+        public bool unlocked;
+        public int xp;
+        public int[] claimedFreeLevels;
+        public int[] claimedPaidLevels;
+    }
+
+    [Serializable]
+    public sealed class ActiveTrialDto
+    {
+        public string itemId;
+        public string category;
+        public long expiresAtUnix;
+    }
+
+    [Serializable]
     public sealed class PlayerProfileDto
     {
         public string playerId;
@@ -42,13 +60,19 @@ namespace YifuGame.Protocol
         public string equippedSkinId;
         public string equippedVfxId;
         public string equippedRoomThemeId;
+        public string equippedFormationSkinId;
+        public string equippedCardFrameId;
         public int festiveCoins;
         public bool hasPermanentAdFree;
         public bool travelPassUnlocked;
         public int travelPassXp;
         public int[] claimedFreeLevels;
         public int[] claimedPaidLevels;
+        public string activePassId;
+        public TravelPassProgressDto[] passProgresses;
         public string[] ownedItemIds;
+        public string[] trialUsedItemIds;
+        public ActiveTrialDto[] activeTrials;
         public int matchesPlayed;
         public int totalKills;
         public int totalRevives;
@@ -56,6 +80,8 @@ namespace YifuGame.Protocol
         public int[] forgeTiers;
         public int forgePity;
         public int forgeEssence;
+        public int weeklyCelebrationWeek;
+        public int weeklyCelebrationCoins;
     }
 
     [Serializable]
@@ -90,8 +116,15 @@ namespace YifuGame.Protocol
         public int priceCoins;
         public int priceCentsCny;
         public string[] bundleItemIds;
+        public int bundleDiscountBps;
+        public int ownedInBundleCount;
+        public int effectivePriceCoins;
+        public int effectivePriceCentsCny;
+        public string[] missingItemIds;
         public bool supportsGifting;
         public bool sharesWithSquad;
+        public bool supportsTrial;
+        public bool consumable;
         public int combatBonus;
         public int attackBonus;
         public int hpBonus;
@@ -120,6 +153,8 @@ namespace YifuGame.Protocol
         public string itemId;
         public bool payWithCoins;
         public string platformReceipt;
+        public int expectedPriceCoins;
+        public int expectedPriceCentsCny;
     }
 
     [Serializable]
@@ -128,6 +163,8 @@ namespace YifuGame.Protocol
         public bool ok;
         public string purchasedItemId;
         public string[] grantedItemIds;
+        public int paidAmountCoins;
+        public int paidAmountCentsCny;
         public int combatBonusGranted;
         public PlayerProfileDto profile;
         public string errorMessage;
@@ -211,11 +248,29 @@ namespace YifuGame.Protocol
     }
 
     [Serializable]
+    public sealed class TravelPassBookViewDto
+    {
+        public string passId;
+        public string title;
+        public string subtitle;
+        public int priceCentsCny;
+        public int maxXp;
+        public int currentXp;
+        public bool unlocked;
+        public bool active;
+        public bool neverExpires;
+        public int claimableCount;
+    }
+
+    [Serializable]
     public sealed class TravelPassStatusResponseDto
     {
         public bool ok;
         public string passId;
+        public string activePassId;
         public string title;
+        public int priceCentsCny;
+        public int maxXp;
         public bool neverExpires;
         public long expiresAtUnix;
         public bool unlocked;
@@ -223,15 +278,45 @@ namespace YifuGame.Protocol
         public int[] claimedFreeLevels;
         public int[] claimedPaidLevels;
         public PassTierDto[] tiers;
+        public TravelPassBookViewDto[] books;
         public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class SelectPassRequestDto
+    {
+        public string playerId;
+        public string passId;
     }
 
     [Serializable]
     public sealed class ClaimPassRequestDto
     {
         public string playerId;
+        public string passId;
         public int level;
         public bool paidTrack;
+    }
+
+    [Serializable]
+    public sealed class StartTrialRequestDto
+    {
+        public string playerId;
+        public string itemId;
+    }
+
+    [Serializable]
+    public sealed class StartTrialResponseDto
+    {
+        public bool ok;
+        public string itemId;
+        public string category;
+        public int durationSec;
+        public long expiresAtUnix;
+        public int combatBonusGranted;
+        public string message;
+        public PlayerProfileDto profile;
+        public string errorMessage;
     }
 
     [Serializable]
@@ -269,6 +354,65 @@ namespace YifuGame.Protocol
     }
 
     [Serializable]
+    public sealed class RoomCelebrationDto
+    {
+        public string celebrationId;
+        public string itemId;
+        public string title;
+        public string casterPlayerId;
+        public string casterNickname;
+        public int rewardCoins;
+        public int combatBonus;
+        public long createdAtUnix;
+        public long expiresAtUnix;
+        public string[] claimedPlayerIds;
+    }
+
+    [Serializable]
+    public sealed class RoomCelebrateRequestDto
+    {
+        public string playerId;
+        public string roomId;
+        public string itemId;
+        public bool payWithCoins;
+        public string platformReceipt;
+    }
+
+    [Serializable]
+    public sealed class RoomCelebrateResponseDto
+    {
+        public bool ok;
+        public RoomCelebrationDto celebration;
+        public RoomViewDto room;
+        public int combatBonusGranted;
+        public string message;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class ClaimCelebrationRequestDto
+    {
+        public string playerId;
+        public string roomId;
+        public string celebrationId;
+    }
+
+    [Serializable]
+    public sealed class ClaimCelebrationResponseDto
+    {
+        public bool ok;
+        public string celebrationId;
+        public int coinsGranted;
+        public int weeklyCoinsUsed;
+        public int weeklyCoinsCap;
+        public int combatBonusGranted;
+        public string message;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
     public sealed class RoomViewDto
     {
         public string roomId;
@@ -290,6 +434,7 @@ namespace YifuGame.Protocol
         public string sharedDlcByNickname;
         public int sharedThemeCombatBonus;
         public RoomMemberDto[] members;
+        public RoomCelebrationDto[] celebrations;
     }
 
     [Serializable]
