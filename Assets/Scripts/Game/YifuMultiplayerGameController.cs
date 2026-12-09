@@ -1922,8 +1922,11 @@ namespace YifuGame.Game
                 case "emote_broadcast":
                     if (HasValidEmote(env.emoteEvent) && battleThemeBannerText != null)
                     {
-                        battleThemeBannerText.text = env.emoteEvent.nickname + " 发送联机表情：" + env.emoteEvent.emoteId;
-                        bannerOverrideUntil = Time.unscaledTime + 3.5f;
+                        bool isBossCallout = !string.IsNullOrEmpty(env.emoteEvent.playerId) && env.emoteEvent.playerId.StartsWith("boss:");
+                        battleThemeBannerText.text = isBossCallout
+                            ? env.emoteEvent.nickname + "：" + env.emoteEvent.emoteId
+                            : env.emoteEvent.nickname + " 发送联机表情：" + env.emoteEvent.emoteId;
+                        bannerOverrideUntil = Time.unscaledTime + (isBossCallout ? 2.6f : 3.5f);
                     }
                     break;
                 case "settlement":
