@@ -1,0 +1,5 @@
+<linker>
+  <!-- Preserve runtime DTOs, MonoPInvokeCallback jslib bridges, and JsonUtility under IL2CPP / WebGL managed stripping -->
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+  <assembly fullname="UnityEngine.JSONSerializeModule" preserve="all" />
+</linker>

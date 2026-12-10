@@ -38,11 +38,10 @@ namespace YifuArt.Editor
                     }
                     else ArtCatalog.Sprite(art.id);
                 }
-                foreach (string name in new[] { "NotoSansCJKsc-Regular.otf", "MaShanZheng-Regular.ttf" })
+                foreach (string fontPath in new[] { "Assets/Resources/DaoFonts/NotoSansCJKsc-Regular.otf", "Assets/DaoFonts/MaShanZheng-Regular.ttf" })
                 {
-                    string fontPath = "Assets/Resources/DaoFonts/" + name;
                     AssetDatabase.ImportAsset(fontPath, ImportAssetOptions.ForceUpdate);
-                    if (AssetDatabase.LoadAssetAtPath<Font>(fontPath) == null) throw new Exception("Missing font " + name);
+                    if (AssetDatabase.LoadAssetAtPath<Font>(fontPath) == null) throw new Exception("Missing font " + fontPath);
                 }
                 Directory.CreateDirectory(Output + "/Animations");
                 Directory.CreateDirectory("Assets/Resources/DaoActors");

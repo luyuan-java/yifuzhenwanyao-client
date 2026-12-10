@@ -188,5 +188,19 @@ mergeInto(LibraryManager.library, {
       }
     } catch (e) {}
     return 0;
+  },
+
+  YifuGetMiniGameTopInsetRatio: function () {
+    try {
+      var mini = (typeof wx !== "undefined" && wx.getMenuButtonBoundingClientRect) ? wx
+        : ((typeof tt !== "undefined" && tt.getMenuButtonBoundingClientRect) ? tt
+        : ((typeof ks !== "undefined" && ks.getMenuButtonBoundingClientRect) ? ks : null));
+      if (!mini || typeof mini.getSystemInfoSync !== "function") return 0.0;
+      var sys = mini.getSystemInfoSync();
+      var rect = mini.getMenuButtonBoundingClientRect();
+      if (!sys || !rect || !sys.windowHeight || sys.windowHeight <= 0) return 0.0;
+      return Math.max(0.0, Math.min(0.14, (rect.bottom + 6) / sys.windowHeight));
+    } catch (e) {}
+    return 0.0;
   }
 });

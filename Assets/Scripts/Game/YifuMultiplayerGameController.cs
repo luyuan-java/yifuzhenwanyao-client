@@ -34,10 +34,17 @@ namespace YifuGame.Game
         private CanvasScaler scaler;
         private RectTransform safeRoot;
         private RectTransform pageRoot;
+        private CanvasGroup pageRootCanvasGroup;
+        private RectTransform modalHost;
+        private GameObject fullBleedBackdrop;
+        private GameObject modalBackdrop;
         private GameObject battleWorld;
+        private Mesh groundQuadMesh;
         private Material groundMat;
         private Transform repeatedGround;
+        private Transform poolRoot;
         private Font uiFont;
+        private YifuAudioManager audioManager;
 
         // 玩家与平台状态
         private LoginResponseDto loginState;
@@ -79,11 +86,35 @@ namespace YifuGame.Game
         private readonly Dictionary<string, ArtActor> playerActors = new Dictionary<string, ArtActor>();
         private readonly Dictionary<string, SpriteRenderer> reviveRings = new Dictionary<string, SpriteRenderer>();
         private readonly Dictionary<long, ArtActor> monsterActors = new Dictionary<long, ArtActor>();
+        private readonly Dictionary<long, string> monsterActorIds = new Dictionary<long, string>();
+        private readonly Dictionary<long, int> monsterPrevHp = new Dictionary<long, int>();
+        private readonly Dictionary<long, Vector2> monsterLastPos = new Dictionary<long, Vector2>();
         private readonly Dictionary<long, Transform> monsterHpBars = new Dictionary<long, Transform>();
         private readonly Dictionary<long, SpriteRenderer> projectileViews = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, SpriteRenderer> pickupViews = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<string, SpriteRenderer> shrineViews = new Dictionary<string, SpriteRenderer>();
         private readonly Dictionary<long, SpriteRenderer> zoneViews = new Dictionary<long, SpriteRenderer>();
+        private readonly Stack<SpriteRenderer> spritePool = new Stack<SpriteRenderer>();
+        private readonly Dictionary<string, Stack<ArtActor>> monsterActorPools = new Dictionary<string, Stack<ArtActor>>();
+        private readonly Stack<Transform> hpBarPool = new Stack<Transform>();
+        private readonly HashSet<long> reusableSeenLong = new HashSet<long>();
+        private readonly HashSet<string> reusableSeenString = new HashSet<string>();
+        private readonly List<long> reusableStaleLong = new List<long>();
+        private readonly List<string> reusableStaleString = new List<string>();
+        private readonly List<PlayerAbilityViewDto> reusableWeapons = new List<PlayerAbilityViewDto>();
+        private readonly List<PlayerAbilityViewDto> reusablePassives = new List<PlayerAbilityViewDto>();
+        private struct FxBurst
+        {
+            public SpriteRenderer sr;
+            public Vector2 vel;
+            public float elapsed;
+            public float duration;
+            public float startScale;
+            public Color color;
+        }
+        private readonly List<FxBurst> activeFxBursts = new List<FxBurst>();
+        private int lastTrackedTotalKills = -1;
+        private int lastTrackedTeamLevel = -1;
         private readonly List<Image> relicIcons = new List<Image>();
         private readonly List<Text> relicSlotLabels = new List<Text>();
         private SpriteRenderer furnaceView;
@@ -94,6 +125,13 @@ namespace YifuGame.Game
         private float bannerOverrideUntil;
         private bool doufaLandmarksBuilt;
         private int myTeam;
+        // 相机平滑跟踪与独立 trauma^2 震动偏移（camera-systems / game-feel 规范：绝不把震动写回跟踪基座）
+        private Vector3 cameraFollowPos = new Vector3(0f, 0f, -10f);
+        private Vector3 cameraTargetPos = new Vector3(0f, 0f, -10f);
+        private bool cameraTargetReady;
+        private float cameraTrauma;
+        private float cameraShakeClock;
+        private int lastTrackedMyHp = -1;
 
         // 战斗 HUD（左上角色血条经验 + 顶部波次信息 + 左下摇杆 + 右下道法技能栏）
         private Text battleWaveText;
@@ -196,6 +234,9 @@ namespace YifuGame.Game
             mainCam.clearFlags = CameraClearFlags.SolidColor;
             mainCam.backgroundColor = new Color(0.93f, 0.89f, 0.78f);
             mainCam.transform.position = new Vector3(0, 0, -10);
+            if (mainCam.GetComponent<AudioListener>() == null) mainCam.gameObject.AddComponent<AudioListener>();
+            audioManager = GetComponent<YifuAudioManager>();
+            if (audioManager == null) audioManager = gameObject.AddComponent<YifuAudioManager>();
 
             uiFont = Resources.Load<Font>("DaoFonts/NotoSansCJKsc-Regular");
             if (uiFont == null) uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -383,16 +424,64 @@ namespace YifuGame.Game
             }
         }
 
+        private void LateUpdate()
+        {
+            if (!inBattle || mainCam == null) return;
+            float dt = Time.deltaTime;
+            StepActiveFxBursts(dt);
+            if (cameraTargetReady)
+            {
+                // 瞬移/开局距离过大直接切镜防甩尾，常规移动用帧率无关指数平滑 1 - exp(-rate * dt)
+                if ((cameraTargetPos - cameraFollowPos).sqrMagnitude > 144f)
+                {
+                    cameraFollowPos = cameraTargetPos;
+                }
+                else
+                {
+                    float t = 1f - Mathf.Exp(-14f * dt);
+                    cameraFollowPos = Vector3.Lerp(cameraFollowPos, cameraTargetPos, t);
+                }
+            }
+            Vector3 shakeOffset = Vector3.zero;
+            if (cameraTrauma > 0f)
+            {
+                float realDt = Time.unscaledDeltaTime;
+                cameraTrauma = Mathf.Max(0f, cameraTrauma - 1.8f * realDt);
+                float shake = cameraTrauma * cameraTrauma;
+                cameraShakeClock += realDt * 34f;
+                shakeOffset = new Vector3(
+                    0.35f * shake * Mathf.Sin(cameraShakeClock * 1.7f),
+                    0.26f * shake * Mathf.Sin(cameraShakeClock * 2.3f),
+                    0f);
+            }
+            mainCam.transform.position = cameraFollowPos + shakeOffset;
+        }
+
+        private void AddCameraTrauma(float amount)
+        {
+            cameraTrauma = Mathf.Clamp01(cameraTrauma + amount);
+        }
+
         private void ResetPage(bool keepBattleWorld)
         {
             onLobbyPage = false;
+            ClearModal();
+            if (fullBleedBackdrop != null) Destroy(fullBleedBackdrop);
+            fullBleedBackdrop = null;
             if (pageRoot != null) Destroy(pageRoot.gameObject);
+            if (modalHost != null) Destroy(modalHost.gameObject);
             if (!keepBattleWorld) ClearBattleWorld();
             pageRoot = MakeRect("PageRoot", safeRoot, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             pageRoot.anchorMin = Vector2.zero;
             pageRoot.anchorMax = Vector2.one;
             pageRoot.offsetMin = Vector2.zero;
             pageRoot.offsetMax = Vector2.zero;
+            pageRootCanvasGroup = pageRoot.gameObject.AddComponent<CanvasGroup>();
+            modalHost = MakeRect("ModalHost", safeRoot, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            modalHost.anchorMin = Vector2.zero;
+            modalHost.anchorMax = Vector2.one;
+            modalHost.offsetMin = Vector2.zero;
+            modalHost.offsetMax = Vector2.zero;
             modalLayer = null;
             activeModalKind = "";
             springLanternDecorRoot = null;
@@ -417,20 +506,38 @@ namespace YifuGame.Game
             playerActors.Clear();
             reviveRings.Clear();
             monsterActors.Clear();
+            monsterActorIds.Clear();
+            monsterPrevHp.Clear();
+            monsterLastPos.Clear();
             monsterHpBars.Clear();
             projectileViews.Clear();
             pickupViews.Clear();
             shrineViews.Clear();
             zoneViews.Clear();
             zoneSpriteIds.Clear();
+            spritePool.Clear();
+            monsterActorPools.Clear();
+            hpBarPool.Clear();
+            activeFxBursts.Clear();
+            lastTrackedTotalKills = -1;
+            lastTrackedTeamLevel = -1;
             lastRelicSignature = "";
             bannerOverrideUntil = 0f;
             doufaLandmarksBuilt = false;
             myTeam = 0;
             if (battleWorld != null) Destroy(battleWorld);
             battleWorld = null;
+            poolRoot = null;
             repeatedGround = null;
-            if (mainCam != null) mainCam.transform.position = new Vector3(0, 0, -10);
+            if (mainCam != null)
+            {
+                cameraFollowPos = new Vector3(0, 0, -10);
+                cameraTargetPos = cameraFollowPos;
+                cameraTargetReady = false;
+                cameraTrauma = 0f;
+                lastTrackedMyHp = -1;
+                mainCam.transform.position = cameraFollowPos;
+            }
         }
 
         private void ShowLobbyPage()
@@ -438,9 +545,16 @@ namespace YifuGame.Game
             ResetPage(false);
             onLobbyPage = true;
             bool portrait = Screen.height > Screen.width;
-            MakeImage(portrait ? "original-base__bg_courtyard_portrait" : "original-base__bg_courtyard_landscape",
-                pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, scaler.referenceResolution, false);
+            var bgImg = MakeImage(portrait ? "original-base__bg_courtyard_portrait" : "original-base__bg_courtyard_landscape",
+                canvas.transform, new Vector2(0.5f, 0.5f), Vector2.zero, scaler.referenceResolution, false);
+            bgImg.preserveAspect = false;
+            bgImg.rectTransform.anchorMin = Vector2.zero;
+            bgImg.rectTransform.anchorMax = Vector2.one;
+            bgImg.rectTransform.sizeDelta = Vector2.zero;
+            bgImg.rectTransform.SetSiblingIndex(0);
+            fullBleedBackdrop = bgImg.gameObject;
             MakeImage("branding__yifu-zhen-wanyao-logo-primary", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -135), new Vector2(520, 290), false);
+            MakeButton("音效", pageRoot, new Vector2(1f, 1f), new Vector2(-106, -54), new Vector2(148, 52), ShowAudioSettingsModal, true);
 
             var topBar = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -280), new Vector2(portrait ? 980 : 1520, 96), true);
             string rotTag = rotationState != null ? ("  |  本周五行：" + rotationState.weeklyAffixTitle) : "";
@@ -793,9 +907,7 @@ namespace YifuGame.Game
         private void ShowForgeModal()
         {
             if (loginState == null || loginState.profile == null) return;
-            ClearModal();
-            activeModalKind = "forge";
-            modalLayer = MakeRect("ForgeModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180, 620));
+            BeginModal("ForgeModal", "forge", new Vector2(1180, 620));
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180, 620), true);
             var titlePlate = MakeImage("preserved-ui__title_plate", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(440, 80), true);
             var titleTxt = MakeLabel("免费 PvE 炼器台", titlePlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 44), 26);
@@ -1176,7 +1288,8 @@ namespace YifuGame.Game
                 bool isBundle = item.bundleItemIds != null && item.bundleItemIds.Length > 0;
                 bool bundleDone = isBundle && (item.missingItemIds == null || item.missingItemIds.Length == 0) && item.ownedInBundleCount > 0;
                 bool owned = !item.consumable && (IsOwned(item.itemId) || bundleDone);
-                bool trialActive = !owned && IsTrialActive(item.itemId, out int trialMins);
+                int trialMins = 0;
+                bool trialActive = !owned && IsTrialActive(item.itemId, out trialMins);
                 bool canTrial = !owned && item.supportsTrial && !IsTrialUsed(item.itemId);
                 string extraTag = "";
                 if (isBundle && !bundleDone && item.ownedInBundleCount > 0)
@@ -1262,8 +1375,7 @@ namespace YifuGame.Game
 
         private void ShowGiftModal(CatalogItemDto item)
         {
-            ClearModal();
-            modalLayer = MakeRect("GiftModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 360));
+            BeginModal("GiftModal", "gift", new Vector2(780, 360));
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 360), true);
             MakeLabel("好友外观赠礼 · " + item.title + "（0 数值）", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -56), new Vector2(700, 52), 24);
             var targetInput = MakeInputField("输入好友玩家 ID…", giftTargetPlayerId, bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 12), new Vector2(540, 58));
@@ -1549,17 +1661,24 @@ namespace YifuGame.Game
         private void BuildBattleArenaWorld()
         {
             battleWorld = new GameObject("YifuBattleWorld");
+            var poolGo = new GameObject("EntityPools");
+            poolGo.transform.SetParent(battleWorld.transform, false);
+            poolGo.SetActive(false);
+            poolRoot = poolGo.transform;
 
-            // 1. 手建 4 顶点 Quad Mesh 承载石板地面，避免 WebGL 裁剪物理模块时 CreatePrimitive(Quad) 报 MeshCollider 缺失
+            // 1. 复用唯一 4 顶点 Quad Mesh 承载石板地面，防止长稳换场原生 Mesh 泄漏并兼容物理裁剪
             var quad = new GameObject("BattleGround", typeof(MeshFilter), typeof(MeshRenderer));
             quad.transform.SetParent(battleWorld.transform, false);
             quad.transform.position = new Vector3(0, 0, 5);
             quad.transform.localScale = new Vector3(220, 220, 1);
-            var mesh = new Mesh { name = "YifuGroundQuad" };
-            mesh.vertices = new[] { new Vector3(-0.5f, -0.5f, 0), new Vector3(0.5f, -0.5f, 0), new Vector3(-0.5f, 0.5f, 0), new Vector3(0.5f, 0.5f, 0) };
-            mesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
-            mesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
-            quad.GetComponent<MeshFilter>().sharedMesh = mesh;
+            if (groundQuadMesh == null)
+            {
+                groundQuadMesh = new Mesh { name = "YifuGroundQuad" };
+                groundQuadMesh.vertices = new[] { new Vector3(-0.5f, -0.5f, 0), new Vector3(0.5f, -0.5f, 0), new Vector3(-0.5f, 0.5f, 0), new Vector3(0.5f, 0.5f, 0) };
+                groundQuadMesh.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
+                groundQuadMesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            }
+            quad.GetComponent<MeshFilter>().sharedMesh = groundQuadMesh;
             repeatedGround = quad.transform;
             if (groundMat == null)
             {
@@ -1575,7 +1694,7 @@ namespace YifuGame.Game
         private void SpawnArenaLandmarks(float centerX, string tag)
         {
             if (battleWorld == null) return;
-            SpawnWorldSprite("ArenaCenterPlaza_" + tag, "env_battle_arena_center_plaza", new Vector3(centerX, 0f, 4.5f), 1.05f, -500, Color.white);
+            SpawnWorldSprite("ArenaCenterPlaza_" + tag, "env_battle_arena_center_plaza", new Vector3(centerX, 0f, 4.5f), 1.05f, -12000, Color.white);
             Vector2[] pillarCoords =
             {
                 new Vector2(-6.2f, 4.4f), new Vector2(6.2f, 4.4f),
@@ -1589,23 +1708,48 @@ namespace YifuGame.Game
             {
                 var pos = pillarCoords[i];
                 float px = centerX + pos.x;
-                SpawnWorldSprite("PillarShadow_" + tag + "_" + i, "soft_shadow", new Vector3(px, pos.y - 0.1f, 0.2f), 0.72f, -400, new Color(0.28f, 0.22f, 0.14f, 0.36f));
-                int order = 1000 - Mathf.RoundToInt(pos.y * 100f);
+                SpawnWorldSprite("PillarShadow_" + tag + "_" + i, "soft_shadow", new Vector3(px, pos.y - 0.1f, 0.2f), 0.72f, -11000, new Color(0.28f, 0.22f, 0.14f, 0.36f));
+                int order = -Mathf.RoundToInt(pos.y * 100f);
                 SpawnWorldSprite("LanternPillar_" + tag + "_" + i, "env_battle_prop_lantern_pillar", new Vector3(px, pos.y, 0f), 0.30f, order, Color.white);
             }
         }
 
-        private SpriteRenderer SpawnWorldSprite(string name, string spriteId, Vector3 pos, float scale, int sortingOrder, Color tint)
+        private SpriteRenderer AcquireWorldSprite(string name, string spriteId, Vector3 pos, float scale, int sortingOrder, Color tint)
         {
-            var go = new GameObject(name, typeof(SpriteRenderer));
-            go.transform.SetParent(battleWorld.transform, false);
-            go.transform.position = pos;
-            go.transform.localScale = Vector3.one * scale;
-            var sr = go.GetComponent<SpriteRenderer>();
+            SpriteRenderer sr = null;
+            while (spritePool.Count > 0 && sr == null) sr = spritePool.Pop();
+            if (sr == null)
+            {
+                var go = new GameObject(name, typeof(SpriteRenderer));
+                sr = go.GetComponent<SpriteRenderer>();
+            }
+            else
+            {
+                sr.name = name;
+            }
+            if (battleWorld != null && sr.transform.parent != battleWorld.transform)
+                sr.transform.SetParent(battleWorld.transform, false);
+            sr.transform.position = pos;
+            sr.transform.localRotation = Quaternion.identity;
+            sr.transform.localScale = Vector3.one * scale;
             ArtCatalog.ApplySprite(sr, spriteId);
             sr.color = tint;
             sr.sortingOrder = sortingOrder;
+            sr.gameObject.SetActive(true);
             return sr;
+        }
+
+        private void ReleaseWorldSprite(SpriteRenderer sr)
+        {
+            if (sr == null) return;
+            sr.gameObject.SetActive(false);
+            if (poolRoot != null) sr.transform.SetParent(poolRoot, false);
+            spritePool.Push(sr);
+        }
+
+        private SpriteRenderer SpawnWorldSprite(string name, string spriteId, Vector3 pos, float scale, int sortingOrder, Color tint)
+        {
+            return AcquireWorldSprite(name, spriteId, pos, scale, sortingOrder, tint);
         }
 
         private void BuildBattleHud()
@@ -1839,6 +1983,7 @@ namespace YifuGame.Game
         {
             if (!inBattle || wsClient == null || !wsClient.IsConnected) return;
             wsClient.SendText(JsonUtility.ToJson(new BattleClientMessageDto { type = "cast_ultimate", seq = ++inputSeq }));
+            AddCameraTrauma(0.50f);
         }
 
         private static bool HasValidSnapshot(BattleSnapshotDto s)
@@ -1971,7 +2116,7 @@ namespace YifuGame.Game
             }
             if (snap.mode == "guard_furnace" && furnaceView == null && battleWorld != null)
             {
-                furnaceView = SpawnWorldSprite("GuardFurnace", "original-base__chest_open", new Vector3(0f, 0f, 0f), 1.35f, 990, new Color(1f, 0.92f, 0.55f, 1f));
+                furnaceView = SpawnWorldSprite("GuardFurnace", "original-base__chest_open", new Vector3(0f, 0f, 0f), 1.35f, 0, new Color(1f, 0.92f, 0.55f, 1f));
             }
             if (battleWaveText != null)
             {
@@ -2000,6 +2145,8 @@ namespace YifuGame.Game
                         "  ·  " + mmss + "  ·  击破 " + snap.totalKills + "  ·  灵币 " + coins;
             }
             int teamLevel = TeamVal(snap.teamLevels, myTeam, snap.teamLevel);
+            if (lastTrackedTeamLevel >= 0 && teamLevel > lastTrackedTeamLevel) audioManager?.PlayLevelUp();
+            lastTrackedTeamLevel = teamLevel;
             int teamXp = TeamVal(snap.teamXps, myTeam, snap.teamXp);
             int teamNextXp = TeamVal(snap.teamNextXps, myTeam, snap.nextLevelXp);
 
@@ -2073,8 +2220,8 @@ namespace YifuGame.Game
                     var p = snap.players[i];
                     if (!playerActors.TryGetValue(p.playerId, out var actor))
                     {
-                        actor = SpawnArtActor(p.heroId, new Vector2(p.x, p.y));
-                        AttachGroundShadow(actor.transform, 0.55f);
+                        actor = AcquireArtActor(p.heroId, new Vector2(p.x, p.y), 1f);
+                        AttachGroundShadow(actor, 0.55f);
                         playerActors[p.playerId] = actor;
                     }
                     actor.transform.position = new Vector3(p.x, p.y, 0);
@@ -2083,16 +2230,16 @@ namespace YifuGame.Game
                     if (sr != null)
                     {
                         sr.flipX = p.facingLeft;
-                        Color teamTint = pvp && p.team != myTeam ? new Color(1f, 0.70f, 0.70f, 1f) : Color.white;
-                        sr.color = p.downed ? new Color(1f, 0.55f, 0.55f, 0.72f) : teamTint;
                     }
+                    Color teamTint = pvp && p.team != myTeam ? new Color(1f, 0.70f, 0.70f, 1f) : Color.white;
+                    actor.SetTint(p.downed ? new Color(1f, 0.55f, 0.55f, 0.72f) : teamTint);
 
                     bool isAlly = !pvp || p.team == myTeam;
                     if (p.downed && isAlly)
                     {
                         if (!reviveRings.TryGetValue(p.playerId, out var ring))
                         {
-                            ring = SpawnWorldSprite("ReviveRing_" + p.playerId, "fx_gravity_well", new Vector3(p.x, p.y, 0), 1.4f, 800, new Color(0.35f, 0.95f, 0.55f, 0.65f));
+                            ring = SpawnWorldSprite("ReviveRing_" + p.playerId, "fx_gravity_well", new Vector3(p.x, p.y, 0), 1.4f, -9000, new Color(0.35f, 0.95f, 0.55f, 0.65f));
                             reviveRings[p.playerId] = ring;
                         }
                         ring.transform.position = new Vector3(p.x, p.y, 0);
@@ -2102,7 +2249,7 @@ namespace YifuGame.Game
                     {
                         if (reviveRings.TryGetValue(p.playerId, out var ring))
                         {
-                            if (ring != null) Destroy(ring.gameObject);
+                            ReleaseWorldSprite(ring);
                             reviveRings.Remove(p.playerId);
                         }
                         if (snap.players.Length > 1 && ((snap.mode != "doufa" && snap.mode != "polarity_doufa") || isAlly))
@@ -2114,7 +2261,21 @@ namespace YifuGame.Game
 
                     if (myPlayer != null && p.playerId == myPlayer.playerId)
                     {
-                        mainCam.transform.position = new Vector3(p.x, p.y, -10);
+                        if (lastTrackedMyHp > 0 && p.hp < lastTrackedMyHp)
+                        {
+                            AddCameraTrauma(p.hp <= 0 ? 0.65f : 0.30f);
+                            actor.TriggerHitFlash(new Color(1f, 0.32f, 0.28f, 1f), 0.11f, 0.16f);
+                            audioManager?.PlayHurt();
+                        }
+                        lastTrackedMyHp = p.hp;
+                        Vector3 nextTarget = new Vector3(p.x, p.y, -10f);
+                        if (!cameraTargetReady)
+                        {
+                            cameraFollowPos = nextTarget;
+                            mainCam.transform.position = nextTarget;
+                            cameraTargetReady = true;
+                        }
+                        cameraTargetPos = nextTarget;
                         if (repeatedGround != null)
                             repeatedGround.position = new Vector3(Mathf.Floor(p.x / 5f) * 5f, Mathf.Floor(p.y / 5f) * 5f, 5);
                     }
@@ -2122,16 +2283,16 @@ namespace YifuGame.Game
             }
 
             // 2. 同步联机奇遇祭坛（Co-op Shrines）
-            var seenShrines = new HashSet<string>();
+            reusableSeenString.Clear();
             if (snap.shrines != null)
             {
                 for (int i = 0; i < snap.shrines.Length; i++)
                 {
                     var sh = snap.shrines[i];
-                    seenShrines.Add(sh.shrineId);
+                    reusableSeenString.Add(sh.shrineId);
                     if (!shrineViews.TryGetValue(sh.shrineId, out var sr))
                     {
-                        sr = SpawnWorldSprite("Shrine_" + sh.shrineId, "fx_gravity_well", new Vector3(sh.x, sh.y, 0), 1.25f, 820, new Color(0.95f, 0.72f, 0.25f, 0.85f));
+                        sr = SpawnWorldSprite("Shrine_" + sh.shrineId, "fx_gravity_well", new Vector3(sh.x, sh.y, 0), 1.25f, -8900, new Color(0.95f, 0.72f, 0.25f, 0.85f));
                         shrineViews[sh.shrineId] = sr;
                     }
                     ArtCatalog.ApplySprite(sr, sh.completed ? "original-base__chest_open" : "fx_gravity_well");
@@ -2143,45 +2304,64 @@ namespace YifuGame.Game
                     }
                 }
             }
-            var staleShrines = new List<string>();
-            foreach (var kv in shrineViews) if (!seenShrines.Contains(kv.Key)) staleShrines.Add(kv.Key);
-            for (int i = 0; i < staleShrines.Count; i++)
+            reusableStaleString.Clear();
+            foreach (var kv in shrineViews) if (!reusableSeenString.Contains(kv.Key)) reusableStaleString.Add(kv.Key);
+            for (int i = 0; i < reusableStaleString.Count; i++)
             {
-                if (shrineViews[staleShrines[i]] != null) Destroy(shrineViews[staleShrines[i]].gameObject);
-                shrineViews.Remove(staleShrines[i]);
+                ReleaseWorldSprite(shrineViews[reusableStaleString[i]]);
+                shrineViews.Remove(reusableStaleString[i]);
             }
             if (battleSquadStatusText != null) battleSquadStatusText.text = squadSummary;
 
-            // 3. 同步妖魔与首领实体（含脚底柔影与受伤血条）
-            var seenMonsters = new HashSet<long>();
+            // 3. 同步妖魔与首领实体（对象池复用 + 脚底柔影 + 受击闪白弹跳/火花粒子 + 血条）
+            bool killsIncreased = lastTrackedTotalKills >= 0 && snap.totalKills > lastTrackedTotalKills;
+            if (killsIncreased) audioManager?.PlayKill();
+            lastTrackedTotalKills = snap.totalKills;
+
+            bool anyBossHit = false;
+            bool anyMonsterHit = false;
+            reusableSeenLong.Clear();
             if (snap.monsters != null)
             {
                 for (int i = 0; i < snap.monsters.Length; i++)
                 {
                     var m = snap.monsters[i];
-                    seenMonsters.Add(m.entityId);
-                    if (!monsterActors.TryGetValue(m.entityId, out var actor))
+                    reusableSeenLong.Add(m.entityId);
+                    float scaleMult = m.elite ? 1.25f : 1f;
+                    if (!monsterActors.TryGetValue(m.entityId, out var actor) || actor == null)
                     {
-                        actor = SpawnArtActor(m.actorId, new Vector2(m.x, m.y));
-                        if (m.elite) actor.transform.localScale *= 1.25f;
-                        AttachGroundShadow(actor.transform, m.isBoss ? 0.95f : 0.45f);
+                        actor = AcquireArtActor(m.actorId, new Vector2(m.x, m.y), scaleMult);
+                        AttachGroundShadow(actor, m.isBoss ? 0.95f : 0.45f);
                         monsterActors[m.entityId] = actor;
+                        monsterActorIds[m.entityId] = m.actorId;
+                    }
+                    else
+                    {
+                        actor.SetScaleMultiplier(scaleMult);
                     }
                     actor.transform.position = new Vector3(m.x, m.y, 0);
                     actor.walking = true;
-                    var sr = actor.GetComponent<SpriteRenderer>();
-                    if (sr != null)
+                    monsterLastPos[m.entityId] = new Vector2(m.x, m.y);
+                    if (monsterPrevHp.TryGetValue(m.entityId, out int prevHp) && m.hp < prevHp)
                     {
-                        sr.flipX = m.facingLeft;
-                        // 蓄力冲锋闪红预警；斗法空投精英鹏金色
-                        bool flash = m.windingUp && Mathf.Repeat(Time.unscaledTime * 8f, 2f) > 1f;
-                        sr.color = flash ? new Color(1f, 0.35f, 0.30f, 1f) : (m.elite ? new Color(1f, 0.86f, 0.42f, 1f) : Color.white);
+                        anyMonsterHit = true;
+                        if (m.isBoss) anyBossHit = true;
+                        actor.TriggerHitFlash(new Color(1f, 0.95f, 0.72f, 1f), 0.085f, m.isBoss ? 0.08f : 0.16f);
+                        SpawnHitSparks(new Vector2(m.x, m.y + 0.35f), m.isBoss ? new Color(1f, 0.85f, 0.30f, 1f) : new Color(1f, 0.55f, 0.25f, 1f), m.isBoss ? 3 : 2);
                     }
-                    SyncMonsterHpBar(m, actor.transform);
+                    monsterPrevHp[m.entityId] = m.hp;
+                    var sr = actor.GetComponent<SpriteRenderer>();
+                    if (sr != null) sr.flipX = m.facingLeft;
+                    // 蓄力冲锋闪红预警；斗法空投精英镀金色
+                    bool flash = m.windingUp && Mathf.Repeat(Time.unscaledTime * 8f, 2f) > 1f;
+                    actor.SetTint(flash ? new Color(1f, 0.35f, 0.30f, 1f) : (m.elite ? new Color(1f, 0.86f, 0.42f, 1f) : Color.white));
+                    SyncMonsterHpBar(m);
                 }
             }
-            RemoveMissingActors(monsterActors, seenMonsters);
-            RemoveMissingTransforms(monsterHpBars, seenMonsters);
+            if (anyMonsterHit) audioManager?.PlayHit(anyBossHit);
+            if (anyBossHit) AddCameraTrauma(0.05f);
+            ReleaseMissingMonsters(killsIncreased);
+            ReleaseMissingHpBars();
 
             // 4. 同步地面法阵/Boss 红圈、符法弹体（带方向旋转）与掉落物
             SyncZones(snap.zones);
@@ -2197,26 +2377,26 @@ namespace YifuGame.Game
         private void UpdateSkillBarFromPlayer(BattlePlayerViewDto p)
         {
             if (p == null) return;
-            var weapons = new List<PlayerAbilityViewDto>();
-            var passives = new List<PlayerAbilityViewDto>();
+            reusableWeapons.Clear();
+            reusablePassives.Clear();
             if (p.activeAbilities != null)
             {
                 for (int i = 0; i < p.activeAbilities.Length; i++)
                 {
                     var ab = p.activeAbilities[i];
                     if (ab == null || string.IsNullOrEmpty(ab.abilityId)) continue;
-                    if (ab.category == "passive") passives.Add(ab);
-                    else weapons.Add(ab);
+                    if (ab.category == "passive") reusablePassives.Add(ab);
+                    else reusableWeapons.Add(ab);
                 }
             }
 
-            if (weapons.Count > 0)
+            if (reusableWeapons.Count > 0)
             {
                 for (int i = 0; i < weaponSlots.Count; i++)
                 {
-                    if (i < weapons.Count)
+                    if (i < reusableWeapons.Count)
                     {
-                        var w = weapons[i];
+                        var w = reusableWeapons[i];
                         ApplySkillSlot(weaponSlots[i], w.iconId, w.evolved ? "超武" : "Lv." + w.level, w.title, w.cooldownRatio, true);
                     }
                     else
@@ -2228,9 +2408,9 @@ namespace YifuGame.Game
 
             for (int i = 0; i < passiveSlots.Count; i++)
             {
-                if (i < passives.Count)
+                if (i < reusablePassives.Count)
                 {
-                    var pa = passives[i];
+                    var pa = reusablePassives[i];
                     passiveSlots[i].root.SetActive(true);
                     ApplySkillSlot(passiveSlots[i], pa.iconId, "Lv." + pa.level, "", 0f, true);
                 }
@@ -2416,13 +2596,14 @@ namespace YifuGame.Game
         // 地面法阵：火场/灵露圈/八卦阵/落雷 + Boss 红圈预警（预警期闪烁，提示走位）
         private void SyncZones(ZoneViewDto[] zones)
         {
-            var seen = new HashSet<long>();
+            reusableSeenLong.Clear();
             if (zones != null)
             {
-                foreach (var z in zones)
+                for (int i = 0; i < zones.Length; i++)
                 {
+                    var z = zones[i];
                     if (z == null) continue;
-                    seen.Add(z.entityId);
+                    reusableSeenLong.Add(z.entityId);
                     bool warning = z.warnRemaining > 0.001f;
                     string spriteId;
                     Color tint;
@@ -2450,16 +2631,21 @@ namespace YifuGame.Game
                             tint = warning ? new Color(1f, 0.18f, 0.12f, 0.25f + 0.35f * pulse) : new Color(1f, 0.32f, 0.20f, 0.90f);
                             break;
                     }
+                    int sortOrder = z.hostile ? -10500 : -10600;
                     if (!zoneViews.TryGetValue(z.entityId, out var sr) || sr == null)
                     {
-                        sr = SpawnWorldSprite("Zone_" + z.entityId, spriteId, new Vector3(z.x, z.y, 0.3f), 1f, z.hostile ? -250 : -300, tint);
+                        sr = SpawnWorldSprite("Zone_" + z.entityId, spriteId, new Vector3(z.x, z.y, 0.3f), 1f, sortOrder, tint);
                         zoneViews[z.entityId] = sr;
                         zoneSpriteIds[z.entityId] = spriteId;
                     }
-                    else if (!zoneSpriteIds.TryGetValue(z.entityId, out var cur) || cur != spriteId)
+                    else
                     {
-                        ArtCatalog.ApplySprite(sr, spriteId);
-                        zoneSpriteIds[z.entityId] = spriteId;
+                        sr.sortingOrder = sortOrder;
+                        if (!zoneSpriteIds.TryGetValue(z.entityId, out var cur) || cur != spriteId)
+                        {
+                            ArtCatalog.ApplySprite(sr, spriteId);
+                            zoneSpriteIds[z.entityId] = spriteId;
+                        }
                     }
                     sr.color = tint;
                     sr.transform.position = new Vector3(z.x, z.y, 0.3f);
@@ -2468,29 +2654,39 @@ namespace YifuGame.Game
                     if (z.kind == "bagua") sr.transform.rotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 90f);
                 }
             }
-            var stale = new List<long>();
-            foreach (var kv in zoneViews) if (!seen.Contains(kv.Key)) stale.Add(kv.Key);
-            foreach (var id in stale)
+            reusableStaleLong.Clear();
+            foreach (var kv in zoneViews) if (!reusableSeenLong.Contains(kv.Key)) reusableStaleLong.Add(kv.Key);
+            for (int i = 0; i < reusableStaleLong.Count; i++)
             {
-                if (zoneViews[id] != null) Destroy(zoneViews[id].gameObject);
+                long id = reusableStaleLong[i];
+                ReleaseWorldSprite(zoneViews[id]);
                 zoneViews.Remove(id);
                 zoneSpriteIds.Remove(id);
             }
         }
 
-        private void AttachGroundShadow(Transform actorTransform, float scale)
+        private void AttachGroundShadow(ArtActor actor, float scale)
         {
+            if (actor == null) return;
+            var existing = actor.GetShadow();
+            if (existing != null)
+            {
+                existing.transform.localScale = Vector3.one * scale;
+                existing.sortingOrder = -9500;
+                return;
+            }
             var shadow = new GameObject("GroundShadow", typeof(SpriteRenderer));
-            shadow.transform.SetParent(actorTransform, false);
+            shadow.transform.SetParent(actor.transform, false);
             shadow.transform.localPosition = new Vector3(0f, -0.02f, 0.05f);
             shadow.transform.localScale = Vector3.one * scale;
             var sr = shadow.GetComponent<SpriteRenderer>();
             ArtCatalog.ApplySprite(sr, "soft_shadow");
             sr.color = new Color(0.24f, 0.20f, 0.14f, 0.40f);
-            sr.sortingOrder = 100;
+            sr.sortingOrder = -9500;
+            actor.AttachShadow(sr);
         }
 
-        private void SyncMonsterHpBar(BattleMonsterViewDto m, Transform actorTransform)
+        private void SyncMonsterHpBar(BattleMonsterViewDto m)
         {
             if (m.maxHp <= 0 || (!m.isBoss && m.hp >= m.maxHp))
             {
@@ -2500,25 +2696,33 @@ namespace YifuGame.Game
             }
             if (!monsterHpBars.TryGetValue(m.entityId, out var barRoot) || barRoot == null)
             {
-                var go = new GameObject("HpBar_" + m.entityId);
-                go.transform.SetParent(battleWorld.transform, false);
-                var bg = new GameObject("Bg", typeof(SpriteRenderer));
-                bg.transform.SetParent(go.transform, false);
-                var bgSr = bg.GetComponent<SpriteRenderer>();
-                ArtCatalog.ApplySprite(bgSr, "flash_white");
-                bgSr.color = new Color(0.15f, 0.12f, 0.10f, 0.78f);
-                bgSr.sortingOrder = 1900;
-                bg.transform.localScale = new Vector3(m.isBoss ? 1.55f : 0.85f, m.isBoss ? 0.15f : 0.10f, 1f);
+                if (hpBarPool.Count > 0)
+                {
+                    barRoot = hpBarPool.Pop();
+                    if (battleWorld != null) barRoot.SetParent(battleWorld.transform, false);
+                }
+                else
+                {
+                    var go = new GameObject("HpBar");
+                    if (battleWorld != null) go.transform.SetParent(battleWorld.transform, false);
+                    var bg = new GameObject("Bg", typeof(SpriteRenderer));
+                    bg.transform.SetParent(go.transform, false);
+                    var bgSr = bg.GetComponent<SpriteRenderer>();
+                    ArtCatalog.ApplySprite(bgSr, "flash_white");
+                    bgSr.color = new Color(0.15f, 0.12f, 0.10f, 0.78f);
+                    bgSr.sortingOrder = 5000;
 
-                var fill = new GameObject("Fill", typeof(SpriteRenderer));
-                fill.transform.SetParent(go.transform, false);
-                var fillSr = fill.GetComponent<SpriteRenderer>();
-                ArtCatalog.ApplySprite(fillSr, "flash_white");
-                fillSr.color = m.isBoss ? new Color(0.95f, 0.62f, 0.16f, 0.96f) : new Color(0.88f, 0.25f, 0.20f, 0.95f);
-                fillSr.sortingOrder = 1901;
-                barRoot = go.transform;
+                    var fill = new GameObject("Fill", typeof(SpriteRenderer));
+                    fill.transform.SetParent(go.transform, false);
+                    var fillSr = fill.GetComponent<SpriteRenderer>();
+                    ArtCatalog.ApplySprite(fillSr, "flash_white");
+                    fillSr.sortingOrder = 5001;
+                    barRoot = go.transform;
+                }
                 monsterHpBars[m.entityId] = barRoot;
             }
+            var bgTf = barRoot.Find("Bg");
+            if (bgTf != null) bgTf.localScale = new Vector3(m.isBoss ? 1.55f : 0.85f, m.isBoss ? 0.15f : 0.10f, 1f);
             barRoot.gameObject.SetActive(true);
             barRoot.position = new Vector3(m.x, m.y + (m.isBoss ? 2.15f : 1.18f), 0f);
             float ratio = Mathf.Clamp01((float)m.hp / m.maxHp);
@@ -2526,33 +2730,58 @@ namespace YifuGame.Game
             var fillTf = barRoot.Find("Fill");
             if (fillTf != null)
             {
+                var fillSr = fillTf.GetComponent<SpriteRenderer>();
+                if (fillSr != null) fillSr.color = m.isBoss ? new Color(0.95f, 0.62f, 0.16f, 0.96f) : new Color(0.88f, 0.25f, 0.20f, 0.95f);
                 fillTf.localScale = new Vector3(fullW * ratio, m.isBoss ? 0.11f : 0.07f, 1f);
                 fillTf.localPosition = new Vector3(-(fullW * (1f - ratio)) * 0.5f, 0f, 0f);
             }
         }
 
-        private ArtActor SpawnArtActor(string actorId, Vector2 pos)
+        private ArtActor AcquireArtActor(string actorId, Vector2 pos, float scaleMult)
         {
-            var prefab = Resources.Load<GameObject>("DaoActors/" + actorId);
-            GameObject go = prefab != null ? Instantiate(prefab) : new GameObject(actorId, typeof(SpriteRenderer), typeof(ArtActor));
-            go.transform.SetParent(battleWorld.transform, false);
-            go.transform.position = pos;
-            var actor = go.GetComponent<ArtActor>();
-            actor.actorId = actorId;
+            ArtActor actor = null;
+            if (monsterActorPools.TryGetValue(actorId, out var stack))
+            {
+                while (stack.Count > 0 && actor == null) actor = stack.Pop();
+            }
+            if (actor == null)
+            {
+                var prefab = Resources.Load<GameObject>("DaoActors/" + actorId);
+                GameObject go = prefab != null ? Instantiate(prefab) : new GameObject(actorId, typeof(SpriteRenderer), typeof(ArtActor));
+                actor = go.GetComponent<ArtActor>();
+            }
+            if (battleWorld != null && actor.transform.parent != battleWorld.transform)
+                actor.transform.SetParent(battleWorld.transform, false);
+            actor.gameObject.SetActive(true);
+            actor.ResetForPool(actorId, pos, scaleMult);
             return actor;
+        }
+
+        private void ReleaseArtActor(string actorId, ArtActor actor)
+        {
+            if (actor == null) return;
+            actor.gameObject.SetActive(false);
+            if (poolRoot != null) actor.transform.SetParent(poolRoot, false);
+            if (!monsterActorPools.TryGetValue(actorId, out var stack))
+            {
+                stack = new Stack<ArtActor>();
+                monsterActorPools[actorId] = stack;
+            }
+            stack.Push(actor);
         }
 
         private void SyncSimpleSprites(BattleProjectileViewDto[] items, Dictionary<long, SpriteRenderer> pool)
         {
-            var seen = new HashSet<long>();
+            reusableSeenLong.Clear();
+            bool anyNewCast = false;
             if (items != null)
             {
                 for (int i = 0; i < items.Length; i++)
                 {
                     var it = items[i];
-                    seen.Add(it.entityId);
+                    reusableSeenLong.Add(it.entityId);
                     bool customHorizontalVfx = it.spriteId == "vfx_proj_golden_ingot" || it.spriteId == "vfx_proj_peach_sword";
-                    if (!pool.TryGetValue(it.entityId, out var sr))
+                    if (!pool.TryGetValue(it.entityId, out var sr) || sr == null)
                     {
                         float scale = customHorizontalVfx ? 0.56f : (it.vfxSkinId == "vfx_thunder_auspicious_dragon" ? 0.60f : 0.52f);
                         Color tint = it.vfxSkinId == "vfx_thunder_auspicious_dragon" ? new Color(1f, 0.92f, 0.45f, 1f) : Color.white;
@@ -2561,7 +2790,8 @@ namespace YifuGame.Game
                             scale = 0.42f; // 妖弹：紫红色、慢速可躲
                             tint = new Color(0.95f, 0.40f, 0.62f, 1f);
                         }
-                        sr = SpawnWorldSprite("Proj_" + it.entityId, it.spriteId, new Vector3(it.x, it.y, 0), scale, 1500, tint);
+                        else anyNewCast = true;
+                        sr = SpawnWorldSprite("Proj_" + it.entityId, it.spriteId, new Vector3(it.x, it.y, 0), scale, 4000, tint);
                         pool[it.entityId] = sr;
                     }
                     sr.transform.position = new Vector3(it.x, it.y, 0);
@@ -2576,69 +2806,130 @@ namespace YifuGame.Game
                     }
                 }
             }
-            RemoveMissingRenderers(pool, seen);
+            if (anyNewCast) audioManager?.PlayCast();
+            ReleaseMissingRenderers(pool);
         }
 
         private void SyncPickupSprites(BattlePickupViewDto[] items, Dictionary<long, SpriteRenderer> pool)
         {
-            var seen = new HashSet<long>();
+            reusableSeenLong.Clear();
             if (items != null)
             {
                 for (int i = 0; i < items.Length; i++)
                 {
                     var it = items[i];
-                    seen.Add(it.entityId);
-                    if (!pool.TryGetValue(it.entityId, out var sr))
+                    reusableSeenLong.Add(it.entityId);
+                    if (!pool.TryGetValue(it.entityId, out var sr) || sr == null)
                     {
-                        sr = SpawnWorldSprite("Pickup_" + it.entityId, it.spriteId, new Vector3(it.x, it.y, 0), 0.42f, 900, Color.white);
+                        sr = SpawnWorldSprite("Pickup_" + it.entityId, it.spriteId, new Vector3(it.x, it.y, 0), 0.42f, -4000, Color.white);
                         pool[it.entityId] = sr;
                     }
                     sr.transform.position = new Vector3(it.x, it.y, 0);
                 }
             }
-            RemoveMissingRenderers(pool, seen);
+            ReleaseMissingRenderers(pool);
         }
 
-        private static void RemoveMissingActors(Dictionary<long, ArtActor> pool, HashSet<long> seen)
+        private void SpawnHitSparks(Vector2 pos, Color tint, int count)
         {
-            var stale = new List<long>();
-            foreach (var kv in pool) if (!seen.Contains(kv.Key)) stale.Add(kv.Key);
-            for (int i = 0; i < stale.Count; i++)
+            if (battleWorld == null || activeFxBursts.Count >= 48) return;
+            for (int i = 0; i < count && activeFxBursts.Count < 48; i++)
             {
-                if (pool[stale[i]] != null) Destroy(pool[stale[i]].gameObject);
-                pool.Remove(stale[i]);
+                float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                float spd = UnityEngine.Random.Range(1.4f, 3.2f);
+                string fxSprite = (i % 2 == 0) ? "combat__particle_fire" : "combat__particle_star";
+                var sr = AcquireWorldSprite("FxSpark", fxSprite, new Vector3(pos.x, pos.y, 0f), 0.28f, 3800, tint);
+                activeFxBursts.Add(new FxBurst
+                {
+                    sr = sr,
+                    vel = new Vector2(Mathf.Cos(ang) * spd, Mathf.Sin(ang) * spd),
+                    elapsed = 0f,
+                    duration = 0.24f,
+                    startScale = 0.28f,
+                    color = tint
+                });
             }
         }
 
-        private static void RemoveMissingTransforms(Dictionary<long, Transform> pool, HashSet<long> seen)
+        private void StepActiveFxBursts(float dt)
         {
-            var stale = new List<long>();
-            foreach (var kv in pool) if (!seen.Contains(kv.Key)) stale.Add(kv.Key);
-            for (int i = 0; i < stale.Count; i++)
+            for (int i = activeFxBursts.Count - 1; i >= 0; i--)
             {
-                if (pool[stale[i]] != null) Destroy(pool[stale[i]].gameObject);
-                pool.Remove(stale[i]);
+                var fx = activeFxBursts[i];
+                fx.elapsed += dt;
+                if (fx.sr == null || fx.elapsed >= fx.duration)
+                {
+                    ReleaseWorldSprite(fx.sr);
+                    activeFxBursts.RemoveAt(i);
+                    continue;
+                }
+                float t = fx.elapsed / fx.duration;
+                var p = fx.sr.transform.position;
+                fx.sr.transform.position = new Vector3(p.x + fx.vel.x * dt, p.y + fx.vel.y * dt, 0f);
+                fx.sr.transform.localScale = Vector3.one * (fx.startScale * (1f - 0.65f * t));
+                var c = fx.color;
+                c.a = 1f - t;
+                fx.sr.color = c;
+                activeFxBursts[i] = fx;
             }
         }
 
-        private static void RemoveMissingRenderers(Dictionary<long, SpriteRenderer> pool, HashSet<long> seen)
+        private void ReleaseMissingMonsters(bool spawnKillSparks)
         {
-            var stale = new List<long>();
-            foreach (var kv in pool) if (!seen.Contains(kv.Key)) stale.Add(kv.Key);
-            for (int i = 0; i < stale.Count; i++)
+            reusableStaleLong.Clear();
+            foreach (var kv in monsterActors) if (!reusableSeenLong.Contains(kv.Key)) reusableStaleLong.Add(kv.Key);
+            for (int i = 0; i < reusableStaleLong.Count; i++)
             {
-                if (pool[stale[i]] != null) Destroy(pool[stale[i]].gameObject);
-                pool.Remove(stale[i]);
+                long id = reusableStaleLong[i];
+                if (spawnKillSparks && monsterLastPos.TryGetValue(id, out var pos))
+                {
+                    SpawnHitSparks(pos, new Color(1f, 0.86f, 0.38f, 1f), 3);
+                }
+                string aid = monsterActorIds.TryGetValue(id, out var s) ? s : "mob_rat";
+                ReleaseArtActor(aid, monsterActors[id]);
+                monsterActors.Remove(id);
+                monsterActorIds.Remove(id);
+                monsterPrevHp.Remove(id);
+                monsterLastPos.Remove(id);
+            }
+        }
+
+        private void ReleaseMissingHpBars()
+        {
+            reusableStaleLong.Clear();
+            foreach (var kv in monsterHpBars) if (!reusableSeenLong.Contains(kv.Key)) reusableStaleLong.Add(kv.Key);
+            for (int i = 0; i < reusableStaleLong.Count; i++)
+            {
+                long id = reusableStaleLong[i];
+                var bar = monsterHpBars[id];
+                if (bar != null)
+                {
+                    bar.gameObject.SetActive(false);
+                    if (poolRoot != null) bar.SetParent(poolRoot, false);
+                    hpBarPool.Push(bar);
+                }
+                monsterHpBars.Remove(id);
+            }
+        }
+
+        private void ReleaseMissingRenderers(Dictionary<long, SpriteRenderer> activeMap)
+        {
+            reusableStaleLong.Clear();
+            foreach (var kv in activeMap) if (!reusableSeenLong.Contains(kv.Key)) reusableStaleLong.Add(kv.Key);
+            for (int i = 0; i < reusableStaleLong.Count; i++)
+            {
+                long id = reusableStaleLong[i];
+                ReleaseWorldSprite(activeMap[id]);
+                activeMap.Remove(id);
             }
         }
 
         private void ShowUpgradeModal(UpgradeOfferViewDto offer)
         {
             if (!HasValidUpgradeOffer(offer)) return;
-            ClearModal();
-            activeModalKind = "upgrade";
+            BeginModal("UpgradeModal", "upgrade", new Vector2(1320, 680));
             autoUpgradeAtTime = autoIdleBattle ? (Time.unscaledTime + 1.5f) : 0f;
-            modalLayer = MakeRect("UpgradeModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320, 680));
+            audioManager?.PlayLevelUp();
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320, 680), true);
             var titlePlate = MakeImage("preserved-ui__title_plate", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(420, 82), true);
             var titleTxt = MakeLabel("道法精进", titlePlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260, 48), 28);
@@ -2694,9 +2985,7 @@ namespace YifuGame.Game
 
         private void ShowBossChoiceModal()
         {
-            ClearModal();
-            activeModalKind = "boss";
-            modalLayer = MakeRect("BossChoiceModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 420));
+            BeginModal("BossChoiceModal", "boss", new Vector2(960, 420));
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 420), true);
             MakeLabel("终极首领已镇伏！是否继续挑战无尽镇妖模式（5 大首领轮番登场）？", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(860, 90), 26);
             MakeButton("圆满收官结算", bg.transform, new Vector2(0.5f, 0f), new Vector2(-210, 95), new Vector2(320, 72), () =>
@@ -2714,9 +3003,8 @@ namespace YifuGame.Game
 
         private void ShowSettlementModal(SettlementSummaryDto summary)
         {
-            ClearModal();
-            activeModalKind = "settlement";
-            modalLayer = MakeRect("SettlementModal", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320, 760));
+            BeginModal("SettlementModal", "settlement", new Vector2(1320, 760));
+            audioManager?.PlayVictory();
             var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320, 760), true);
 
             string titleLabel = summary.result == "victory" ? "镇妖告捷" : (summary.result == "extracted" ? "平安撤离" : "暂退休整");
@@ -2910,11 +3198,66 @@ namespace YifuGame.Game
             }));
         }
 
+        private void BeginModal(string modalName, string kind, Vector2 panelSize)
+        {
+            ClearModal();
+            activeModalKind = kind;
+            if (pageRootCanvasGroup != null)
+            {
+                pageRootCanvasGroup.interactable = false;
+                pageRootCanvasGroup.blocksRaycasts = false;
+            }
+            Transform parentHost = modalHost != null ? (Transform)modalHost : (Transform)pageRoot;
+            var scrim = MakeRect("ModalScrim", parentHost, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            scrim.anchorMin = Vector2.zero;
+            scrim.anchorMax = Vector2.one;
+            scrim.offsetMin = Vector2.zero;
+            scrim.offsetMax = Vector2.zero;
+            var scrimImg = scrim.gameObject.AddComponent<Image>();
+            scrimImg.color = new Color(0.05f, 0.08f, 0.06f, 0.55f);
+            scrimImg.raycastTarget = true;
+            modalBackdrop = scrim.gameObject;
+            modalLayer = MakeRect(modalName, parentHost, new Vector2(0.5f, 0.5f), Vector2.zero, panelSize);
+        }
+
+        private void ShowAudioSettingsModal()
+        {
+            if (audioManager == null) return;
+            BeginModal("AudioSettingsModal", "audio", new Vector2(760, 460));
+            var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 460), true);
+            MakeLabel("道法音效设置（平方法 dB 音量控制）", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -56), new Vector2(680, 48), 24);
+            float master = audioManager.MasterLinear;
+            float sfx = audioManager.SfxLinear;
+            float ui = audioManager.UiLinear;
+            bool muted = audioManager.Muted;
+            var statusLbl = MakeLabel("", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 78), new Vector2(680, 44), 19);
+            Action refreshLabel = () =>
+            {
+                statusLbl.text = muted
+                    ? "状态：已静音 (-80.0 dB)"
+                    : ("主音量 " + Mathf.RoundToInt(master * 100f) + "% (" + YifuAudioManager.LinearToDb(master).ToString("0.0") + " dB)  |  战斗 " + Mathf.RoundToInt(sfx * 100f) + "%  |  UI " + Mathf.RoundToInt(ui * 100f) + "%");
+            };
+            refreshLabel();
+            MakeButton("主音量 -15%", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(-170, 12), new Vector2(260, 52), () => { master = Mathf.Clamp01(master - 0.15f); audioManager.SetVolumes(master, sfx, ui, muted); refreshLabel(); }, true);
+            MakeButton("主音量 +15%", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(170, 12), new Vector2(260, 52), () => { master = Mathf.Clamp01(master + 0.15f); audioManager.SetVolumes(master, sfx, ui, muted); refreshLabel(); }, false);
+            MakeButton("战斗音效 ±", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(-170, -54), new Vector2(260, 52), () => { sfx = sfx <= 0.2f ? 0.9f : Mathf.Clamp01(sfx - 0.25f); audioManager.SetVolumes(master, sfx, ui, muted); refreshLabel(); }, true);
+            MakeButton(muted ? "取消静音" : "一键静音", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(170, -54), new Vector2(260, 52), () => { muted = !muted; audioManager.SetVolumes(master, sfx, ui, muted); ShowAudioSettingsModal(); }, true);
+            MakeButton("确定关闭", bg.transform, new Vector2(0.5f, 0f), new Vector2(0, 58), new Vector2(240, 58), ClearModal, false);
+            UnifiedInputController.FocusFirstSelectable(modalLayer);
+        }
+
         private void ClearModal()
         {
             if (modalLayer != null) Destroy(modalLayer.gameObject);
+            if (modalBackdrop != null) Destroy(modalBackdrop);
             modalLayer = null;
+            modalBackdrop = null;
             activeModalKind = "";
+            if (pageRootCanvasGroup != null)
+            {
+                pageRootCanvasGroup.interactable = true;
+                pageRootCanvasGroup.blocksRaycasts = true;
+            }
         }
 
         private bool HasAffix(string id) => selectedAffixes.Contains(id);
@@ -2983,7 +3326,7 @@ namespace YifuGame.Game
             img.raycastTarget = true;
             var btn = img.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
-            btn.onClick.AddListener(onClick);
+            btn.onClick.AddListener(() => { audioManager?.PlayUiClick(); if (onClick != null) onClick.Invoke(); });
             float padX = useSecondary ? 56f : 112f;
             var txt = MakeLabel(label, img.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Mathf.Max(64f, size.x - padX), size.y - 10f), size.x < 190f ? 18 : 20);
             txt.resizeTextForBestFit = true;
@@ -2997,6 +3340,7 @@ namespace YifuGame.Game
         {
             if (wsClient != null) wsClient.Disconnect();
             if (groundMat != null) Destroy(groundMat);
+            if (groundQuadMesh != null) Destroy(groundQuadMesh);
         }
     }
 }
