@@ -59,7 +59,7 @@ namespace YifuArt.Editor
             PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Off;
             // 保留 catch 所需最小异常支持，避免 ArtCatalog.Sprite 查找 try/catch 在 WebGL 中止
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
-            UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSizeLTO;
+            UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSize;
 
             var gsObj = new SerializedObject(GraphicsSettings.GetGraphicsSettings());
             SetIntPropIfPresent(gsObj, "m_LightmapStripping", 1);
@@ -89,6 +89,8 @@ namespace YifuArt.Editor
 
                 var sp = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                 if (sp == null) continue;
+                // 仅按单图自身 rect（而非已被合图后的图集 texture 尺寸）筛选 <=512px 的高频 UI/图标/弹幕/粒子/道具打入 2048 图集；1024px 角色大帧保留直采，避免裂出数十张单图浪费页
+                if (sp.rect.width > 512f || sp.rect.height > 512f) continue;
                 if (stem.StartsWith("preserved-ui__", StringComparison.Ordinal))
                     uiSprites.Add(sp);
                 else

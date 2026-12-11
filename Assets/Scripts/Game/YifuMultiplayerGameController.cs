@@ -84,11 +84,17 @@ namespace YifuGame.Game
         private bool inBattle;
         private string activeModalKind = "";
         private readonly Dictionary<string, ArtActor> playerActors = new Dictionary<string, ArtActor>();
+        private readonly Dictionary<string, ArtActor> playerPets = new Dictionary<string, ArtActor>();
+        private readonly Dictionary<string, string> playerPetIds = new Dictionary<string, string>();
+        private readonly Dictionary<string, Vector2> playerPetTargetPos = new Dictionary<string, Vector2>();
+        private readonly Dictionary<string, bool> playerPetFacingLeft = new Dictionary<string, bool>();
         private readonly Dictionary<string, SpriteRenderer> reviveRings = new Dictionary<string, SpriteRenderer>();
         private readonly Dictionary<long, ArtActor> monsterActors = new Dictionary<long, ArtActor>();
         private readonly Dictionary<long, string> monsterActorIds = new Dictionary<long, string>();
         private readonly Dictionary<long, int> monsterPrevHp = new Dictionary<long, int>();
         private readonly Dictionary<long, Vector2> monsterLastPos = new Dictionary<long, Vector2>();
+        private readonly HashSet<long> trackedBossIds = new HashSet<long>();
+        private readonly HashSet<string> trackedEvolvedWeaponIds = new HashSet<string>();
         private readonly Dictionary<long, Transform> monsterHpBars = new Dictionary<long, Transform>();
         private readonly Dictionary<long, SpriteRenderer> projectileViews = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, SpriteRenderer> pickupViews = new Dictionary<long, SpriteRenderer>();
@@ -113,6 +119,27 @@ namespace YifuGame.Game
             public Color color;
         }
         private readonly List<FxBurst> activeFxBursts = new List<FxBurst>();
+        private struct DamagePopup
+        {
+            public Text text;
+            public RectTransform rt;
+            public Vector3 worldPos;
+            public Vector2 drift;
+            public float elapsed;
+            public float duration;
+            public float peakScale;
+            public Color baseColor;
+        }
+        private readonly List<DamagePopup> activeDamagePopups = new List<DamagePopup>();
+        private readonly Stack<Text> damagePopupPool = new Stack<Text>();
+        private RectTransform damagePopupRoot;
+        private Image hurtVignetteImage;
+        private float hurtVignetteAlpha;
+        private int hitStopId;
+        private bool reduceShake;
+        private Text hudAudioBtnText;
+        private Text hudShakeBtnText;
+        private int lastTrackedMyCoins = -1;
         private int lastTrackedTotalKills = -1;
         private int lastTrackedTeamLevel = -1;
         private readonly List<Image> relicIcons = new List<Image>();
@@ -201,6 +228,7 @@ namespace YifuGame.Game
             {
                 selectedHeroId = urlHero;
             }
+            reduceShake = PlayerPrefs.GetInt("yifu_reduce_shake", 0) == 1;
 
             platform = PlatformServiceFactory.CreateDefault();
             api = new YifuPlatformApiClient(platformHttpBaseUrl, platform.PlatformId);
@@ -428,7 +456,11 @@ namespace YifuGame.Game
         {
             if (!inBattle || mainCam == null) return;
             float dt = Time.deltaTime;
+            float realDt = Time.unscaledDeltaTime;
             StepActiveFxBursts(dt);
+            StepCompanionPets(realDt);
+            StepDamagePopups(realDt);
+            StepHurtVignette(realDt);
             if (cameraTargetReady)
             {
                 // 瞬移/开局距离过大直接切镜防甩尾，常规移动用帧率无关指数平滑 1 - exp(-rate * dt)
@@ -438,16 +470,15 @@ namespace YifuGame.Game
                 }
                 else
                 {
-                    float t = 1f - Mathf.Exp(-14f * dt);
+                    float t = 1f - Mathf.Exp(-14f * realDt);
                     cameraFollowPos = Vector3.Lerp(cameraFollowPos, cameraTargetPos, t);
                 }
             }
             Vector3 shakeOffset = Vector3.zero;
             if (cameraTrauma > 0f)
             {
-                float realDt = Time.unscaledDeltaTime;
                 cameraTrauma = Mathf.Max(0f, cameraTrauma - 1.8f * realDt);
-                float shake = cameraTrauma * cameraTrauma;
+                float shake = cameraTrauma * cameraTrauma * (reduceShake ? 0.20f : 1.0f);
                 cameraShakeClock += realDt * 34f;
                 shakeOffset = new Vector3(
                     0.35f * shake * Mathf.Sin(cameraShakeClock * 1.7f),
@@ -460,6 +491,187 @@ namespace YifuGame.Game
         private void AddCameraTrauma(float amount)
         {
             cameraTrauma = Mathf.Clamp01(cameraTrauma + amount);
+        }
+
+        private void TriggerHitStop(float durationSec)
+        {
+            if (reduceShake || durationSec <= 0f) return;
+            int id = ++hitStopId;
+            StartCoroutine(RunHitStopRoutine(id, Mathf.Clamp(durationSec, 0.025f, 0.065f)));
+        }
+
+        private IEnumerator RunHitStopRoutine(int id, float durationSec)
+        {
+            Time.timeScale = 0.08f;
+            yield return new WaitForSecondsRealtime(durationSec);
+            if (id == hitStopId)
+            {
+                Time.timeScale = 1f;
+            }
+        }
+
+        private void CancelHitStop()
+        {
+            hitStopId++;
+            Time.timeScale = 1f;
+        }
+
+        private void TriggerHurtVignette()
+        {
+            hurtVignetteAlpha = reduceShake ? 0.14f : 0.26f;
+        }
+
+        private void StepHurtVignette(float realDt)
+        {
+            if (hurtVignetteImage == null) return;
+            if (hurtVignetteAlpha > 0.001f)
+            {
+                hurtVignetteAlpha = Mathf.Max(0f, hurtVignetteAlpha - realDt * 0.72f);
+                hurtVignetteImage.color = new Color(0.86f, 0.12f, 0.10f, hurtVignetteAlpha);
+            }
+            else if (hurtVignetteImage.color.a > 0f)
+            {
+                hurtVignetteImage.color = new Color(0.86f, 0.12f, 0.10f, 0f);
+            }
+        }
+
+        private static string ResolveValidPetId(string petId)
+        {
+            if (petId == "pet_gold_toad_cub" || petId == "pet_nian_lion_cub" || petId == "pet_jade_rabbit" || petId == "pet_fox_free")
+                return petId;
+            return "pet_fox_free";
+        }
+
+        private static string PetDisplayName(string petId)
+        {
+            switch (ResolveValidPetId(petId))
+            {
+                case "pet_gold_toad_cub": return "招财金蟾崽";
+                case "pet_nian_lion_cub": return "醒狮年兽崽";
+                case "pet_jade_rabbit": return "丹炉小玉兔";
+                default: return "青云小灵狐";
+            }
+        }
+
+        private void StepCompanionPets(float realDt)
+        {
+            if (playerPets.Count == 0) return;
+            float smooth = 1f - Mathf.Exp(-8.5f * realDt);
+            foreach (var kv in playerPets)
+            {
+                var pet = kv.Value;
+                if (pet == null) continue;
+                if (!playerPetTargetPos.TryGetValue(kv.Key, out var target)) continue;
+                Vector3 cur = pet.transform.position;
+                Vector3 dst = new Vector3(target.x, target.y, 0f);
+                float sqrDist = (dst - cur).sqrMagnitude;
+                if (sqrDist > 64f)
+                {
+                    pet.transform.position = dst;
+                }
+                else
+                {
+                    pet.transform.position = Vector3.Lerp(cur, dst, smooth);
+                }
+                pet.walking = sqrDist > 0.015f;
+                var sr = pet.GetComponent<SpriteRenderer>();
+                if (sr != null && playerPetFacingLeft.TryGetValue(kv.Key, out bool faceLeft))
+                {
+                    if (Mathf.Abs(dst.x - cur.x) > 0.18f)
+                        sr.flipX = dst.x < cur.x;
+                    else
+                        sr.flipX = faceLeft;
+                }
+            }
+        }
+
+        private void SpawnDamagePopup(Vector3 worldPos, int damage, bool highlight)
+        {
+            if (damage <= 0 || damagePopupRoot == null || mainCam == null) return;
+            if (activeDamagePopups.Count >= 28)
+            {
+                var oldest = activeDamagePopups[0];
+                ReleaseDamagePopupText(oldest.text);
+                activeDamagePopups.RemoveAt(0);
+            }
+            Text txt = null;
+            while (damagePopupPool.Count > 0 && txt == null) txt = damagePopupPool.Pop();
+            if (txt == null)
+            {
+                var go = new GameObject("DmgPopup", typeof(RectTransform), typeof(Text), typeof(Outline));
+                go.transform.SetParent(damagePopupRoot, false);
+                txt = go.GetComponent<Text>();
+                txt.font = uiFont;
+                txt.alignment = TextAnchor.MiddleCenter;
+                txt.raycastTarget = false;
+                txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                txt.verticalOverflow = VerticalWrapMode.Overflow;
+                var outline = go.GetComponent<Outline>();
+                outline.effectColor = new Color(0.14f, 0.08f, 0.04f, 0.92f);
+                outline.effectDistance = new Vector2(1.4f, -1.4f);
+            }
+            else if (txt.transform.parent != damagePopupRoot)
+            {
+                txt.transform.SetParent(damagePopupRoot, false);
+            }
+            txt.gameObject.SetActive(true);
+            txt.fontSize = highlight ? 26 : 20;
+            txt.fontStyle = highlight ? FontStyle.Bold : FontStyle.Normal;
+            txt.text = highlight ? ("-" + damage + "!") : ("-" + damage);
+            Color baseColor = highlight ? new Color(1f, 0.34f, 0.20f, 1f) : new Color(1f, 0.95f, 0.72f, 1f);
+            txt.color = baseColor;
+            var rt = txt.rectTransform;
+            rt.sizeDelta = new Vector2(140f, 40f);
+            activeDamagePopups.Add(new DamagePopup
+            {
+                text = txt,
+                rt = rt,
+                worldPos = worldPos,
+                drift = new Vector2(UnityEngine.Random.Range(-0.42f, 0.42f), highlight ? 1.25f : 0.92f),
+                elapsed = 0f,
+                duration = highlight ? 0.72f : 0.56f,
+                peakScale = highlight ? 1.38f : 1.15f,
+                baseColor = baseColor
+            });
+        }
+
+        private void StepDamagePopups(float realDt)
+        {
+            if (activeDamagePopups.Count == 0 || damagePopupRoot == null || mainCam == null) return;
+            for (int i = activeDamagePopups.Count - 1; i >= 0; i--)
+            {
+                var pop = activeDamagePopups[i];
+                pop.elapsed += realDt;
+                if (pop.text == null || pop.elapsed >= pop.duration)
+                {
+                    ReleaseDamagePopupText(pop.text);
+                    activeDamagePopups.RemoveAt(i);
+                    continue;
+                }
+                float t = pop.elapsed / pop.duration;
+                float easeOut = 1f - (1f - t) * (1f - t);
+                Vector3 wp = pop.worldPos + new Vector3(pop.drift.x * t, pop.drift.y * easeOut, 0f);
+                Vector3 sp = mainCam.WorldToScreenPoint(wp);
+                if (sp.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle(damagePopupRoot, sp, null, out var localPt))
+                {
+                    pop.rt.anchoredPosition = localPt;
+                }
+                float scale = t < 0.22f
+                    ? Mathf.Lerp(0.65f, pop.peakScale, t / 0.22f)
+                    : Mathf.Lerp(pop.peakScale, 0.92f, (t - 0.22f) / 0.78f);
+                pop.rt.localScale = Vector3.one * scale;
+                Color c = pop.baseColor;
+                c.a = t < 0.65f ? 1f : Mathf.Clamp01(1f - (t - 0.65f) / 0.35f);
+                pop.text.color = c;
+                activeDamagePopups[i] = pop;
+            }
+        }
+
+        private void ReleaseDamagePopupText(Text txt)
+        {
+            if (txt == null) return;
+            txt.gameObject.SetActive(false);
+            damagePopupPool.Push(txt);
         }
 
         private void ResetPage(bool keepBattleWorld)
@@ -492,10 +704,19 @@ namespace YifuGame.Game
             relicIcons.Clear();
             relicSlotLabels.Clear();
             autoIdleBtnText = null;
+            hudAudioBtnText = null;
+            hudShakeBtnText = null;
+            damagePopupRoot = null;
+            hurtVignetteImage = null;
+            hurtVignetteAlpha = 0f;
+            activeDamagePopups.Clear();
+            damagePopupPool.Clear();
+            CancelHitStop();
         }
 
         private void ClearBattleWorld()
         {
+            CancelHitStop();
             inBattle = false;
             autoIdleBattle = false;
             autoUpgradeAtTime = 0f;
@@ -504,11 +725,17 @@ namespace YifuGame.Game
             pendingUpgrade = null;
             latestSettlement = null;
             playerActors.Clear();
+            playerPets.Clear();
+            playerPetIds.Clear();
+            playerPetTargetPos.Clear();
+            playerPetFacingLeft.Clear();
             reviveRings.Clear();
             monsterActors.Clear();
             monsterActorIds.Clear();
             monsterPrevHp.Clear();
             monsterLastPos.Clear();
+            trackedBossIds.Clear();
+            trackedEvolvedWeaponIds.Clear();
             monsterHpBars.Clear();
             projectileViews.Clear();
             pickupViews.Clear();
@@ -519,8 +746,11 @@ namespace YifuGame.Game
             monsterActorPools.Clear();
             hpBarPool.Clear();
             activeFxBursts.Clear();
+            activeDamagePopups.Clear();
+            damagePopupPool.Clear();
             lastTrackedTotalKills = -1;
             lastTrackedTeamLevel = -1;
+            lastTrackedMyCoins = -1;
             lastRelicSignature = "";
             bannerOverrideUntil = 0f;
             doufaLandmarksBuilt = false;
@@ -558,8 +788,20 @@ namespace YifuGame.Game
 
             var topBar = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -280), new Vector2(portrait ? 980 : 1520, 96), true);
             string rotTag = rotationState != null ? ("  |  本周五行：" + rotationState.weeklyAffixTitle) : "";
+            string petTag = "";
+            string cardTag = "";
+            if (loginState != null && loginState.profile != null)
+            {
+                petTag = "  |  道伴：" + PetDisplayName(loginState.profile.equippedPetId);
+                long nowU = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (loginState.profile.lightCardExpiresAtUnix > nowU)
+                {
+                    int daysLeft = Mathf.Max(1, (int)((loginState.profile.lightCardExpiresAtUnix - nowU + 86399) / 86400));
+                    cardTag = "  |  轻享卡(剩" + daysLeft + "天)";
+                }
+            }
             string coinsText = loginState != null
-                ? ("招财灵币：" + loginState.profile.festiveCoins + "  |  炼器灵粹：" + loginState.profile.forgeEssence + "  |  战令经验：" + loginState.profile.travelPassXp + "  |  最高波次：" + loginState.profile.bestWave + rotTag)
+                ? ("招财灵币：" + loginState.profile.festiveCoins + "  |  炼器灵粹：" + loginState.profile.forgeEssence + "  |  战令经验：" + loginState.profile.travelPassXp + petTag + cardTag + rotTag)
                 : "本地预览";
             MakeLabel(statusBanner + "\n" + coinsText + "  |  无体力 · 0付费数值 · 随时停",
                 topBar.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(portrait ? 920 : 1460, 84), 20);
@@ -1066,11 +1308,60 @@ namespace YifuGame.Game
         private static bool MatchesShopCategory(CatalogItemDto item, string filter)
         {
             if (string.IsNullOrEmpty(filter) || filter == "all") return true;
-            if (filter == "pass_card") return item.category == "travel_pass" || item.category == "perm_ad_free_card";
+            if (filter == "pass_card") return item.category == "travel_pass" || item.category == "perm_ad_free_card" || item.category == "light_card";
             if (filter == "vfx_skin") return item.category == "vfx_skin";
             if (filter == "hero_skin") return item.category == "hero_skin";
-            if (filter == "social") return item.category == "room_theme" || item.category == "bundle" || item.category == "dlc_pack" || item.category == "emote_pack" || item.category == "banner" || item.category == "mvp_pose" || item.category == "avatar_frame" || item.category == "formation_skin" || item.category == "card_frame" || item.category == "celebration";
+            if (filter == "social") return item.category == "pet_skin" || item.category == "taunt_banner" || item.category == "room_theme" || item.category == "bundle" || item.category == "dlc_pack" || item.category == "emote_pack" || item.category == "banner" || item.category == "mvp_pose" || item.category == "avatar_frame" || item.category == "formation_skin" || item.category == "card_frame" || item.category == "celebration";
             return true;
+        }
+
+        private bool IsItemCurrentlyEquipped(CatalogItemDto item)
+        {
+            if (item == null || loginState == null || loginState.profile == null) return false;
+            var p = loginState.profile;
+            switch (item.category)
+            {
+                case "hero_skin": return p.equippedSkinId == item.itemId;
+                case "vfx_skin": return p.equippedVfxId == item.itemId;
+                case "pet_skin": return p.equippedPetId == item.itemId;
+                case "taunt_banner": return p.equippedTauntId == item.itemId;
+                case "room_theme": return p.equippedRoomThemeId == item.itemId;
+                case "formation_skin": return p.equippedFormationSkinId == item.itemId;
+                case "card_frame": return p.equippedCardFrameId == item.itemId;
+                default: return false;
+            }
+        }
+
+        private bool HasActiveLightCard(out int daysLeft, out int weeklyTrialsLeft)
+        {
+            daysLeft = 0;
+            weeklyTrialsLeft = 0;
+            if (loginState == null || loginState.profile == null) return false;
+            long nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (loginState.profile.lightCardExpiresAtUnix <= nowUnix) return false;
+            daysLeft = Mathf.Max(1, (int)((loginState.profile.lightCardExpiresAtUnix - nowUnix + 86399) / 86400));
+            weeklyTrialsLeft = Mathf.Max(0, 3 - loginState.profile.lightCardWeeklyTrialsUsed);
+            return true;
+        }
+
+        private void EquipFreeStarterPet()
+        {
+            if (loginState == null) return;
+            StartCoroutine(api.EquipItem(new EquipRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                heroId = selectedHeroId,
+                itemId = "pet_fox_free"
+            }, (resp, err) =>
+            {
+                if (resp != null && resp.ok && resp.profile != null)
+                {
+                    loginState.profile = resp.profile;
+                    SetBanner("已切换回免费道伴【青云小灵狐】（全员免费，0 数值）");
+                }
+                else SetBanner("切换道伴失败：" + err);
+                OpenShopPage();
+            }));
         }
 
         private bool IsOwned(string itemId)
@@ -1235,10 +1526,14 @@ namespace YifuGame.Game
             MakeLabel("良心纯外观直购商城（严守 0 数值 / 0 抽卡 / 透明标价） · 招财灵币：" + shopState.festiveCoins,
                 panel.transform, new Vector2(0.5f, 1f), new Vector2(0, -46), new Vector2(1180, 48), 24);
             MakeButton("返回大厅", panel.transform, new Vector2(0f, 1f), new Vector2(130, -46), new Vector2(180, 54), ShowLobbyPage);
+            if (loginState != null && loginState.profile != null && ResolveValidPetId(loginState.profile.equippedPetId) != "pet_fox_free")
+            {
+                MakeButton("换回免费灵狐", panel.transform, new Vector2(1f, 1f), new Vector2(-142, -46), new Vector2(204, 50), EquipFreeStarterPet, true);
+            }
 
-            // 分类筛选页签（全部 / 特权与战令 / 满屏特效 / 英雄外观 / 共享与合集）
+            // 分类筛选页签（全部 / 特权与战令 / 满屏特效 / 英雄外观 / 灵宠共享与合集）
             string[] tabIds = { "all", "pass_card", "vfx_skin", "hero_skin", "social" };
-            string[] tabNames = { "全部商品", "特权与战令", "满屏特效", "五英雄外观", "共享与合集" };
+            string[] tabNames = { "全部商品", "轻享与战令", "满屏特效", "五英雄外观", "灵宠共享与合集" };
             for (int t = 0; t < tabIds.Length; t++)
             {
                 string capturedTab = tabIds[t];
@@ -1288,11 +1583,14 @@ namespace YifuGame.Game
                 bool isBundle = item.bundleItemIds != null && item.bundleItemIds.Length > 0;
                 bool bundleDone = isBundle && (item.missingItemIds == null || item.missingItemIds.Length == 0) && item.ownedInBundleCount > 0;
                 bool owned = !item.consumable && (IsOwned(item.itemId) || bundleDone);
+                bool lightCardActive = HasActiveLightCard(out int lcDays, out int lcTrialsLeft);
                 int trialMins = 0;
                 bool trialActive = !owned && IsTrialActive(item.itemId, out trialMins);
-                bool canTrial = !owned && item.supportsTrial && !IsTrialUsed(item.itemId);
+                bool canTrial = !owned && item.supportsTrial && (!IsTrialUsed(item.itemId) || (lightCardActive && lcTrialsLeft > 0));
                 string extraTag = "";
-                if (isBundle && !bundleDone && item.ownedInBundleCount > 0)
+                if (item.category == "light_card" && lightCardActive)
+                    extraTag = "\n[轻享生效·剩" + lcDays + "天·本周试穿剩" + lcTrialsLeft + "/3]";
+                else if (isBundle && !bundleDone && item.ownedInBundleCount > 0)
                     extraTag = "\n[已抵扣" + item.ownedInBundleCount + "件·按缺口补齐]";
                 else if (trialActive)
                     extraTag = "\n[实战试穿中·剩" + trialMins + "分]";
@@ -1301,15 +1599,21 @@ namespace YifuGame.Game
                 descLbl.resizeTextMinSize = 11;
                 descLbl.resizeTextMaxSize = 14;
 
-                bool equippable = owned && (item.category == "hero_skin" || item.category == "vfx_skin" || item.category == "room_theme" || item.category == "formation_skin" || item.category == "card_frame");
-                if (item.consumable)
+                bool equippable = owned && (item.category == "hero_skin" || item.category == "vfx_skin" || item.category == "pet_skin" || item.category == "taunt_banner" || item.category == "room_theme" || item.category == "formation_skin" || item.category == "card_frame");
+                if (item.category == "celebration")
                 {
                     string celLabel = activeRoom != null ? "房内燃放" : "建房可放";
                     MakeButton(celLabel + " · ¥" + (item.priceCentsCny / 100f).ToString("0"), card.transform, new Vector2(0.5f, 0f), new Vector2(0, 38), new Vector2(260, 48), () => CastCelebrationInActiveRoom(captured.itemId));
                 }
+                else if (item.category == "light_card")
+                {
+                    string lcBtn = lightCardActive ? ("续费30天 · ¥" + (item.priceCentsCny / 100f).ToString("0")) : ("¥" + (item.priceCentsCny / 100f).ToString("0") + " 开通30天");
+                    MakeButton(lcBtn, card.transform, new Vector2(0.5f, 0f), new Vector2(-68, 38), new Vector2(180, 48), () => BuyCatalogItem(captured, false));
+                }
                 else if (equippable)
                 {
-                    MakeButton("已拥有 · 装备", card.transform, new Vector2(0.5f, 0f), new Vector2(item.supportsGifting ? -68 : 0, 38), new Vector2(item.supportsGifting ? 174 : 254, 48), () => EquipCatalogItem(captured));
+                    string eqLabel = IsItemCurrentlyEquipped(captured) ? "当前装备中" : "已拥有 · 装备";
+                    MakeButton(eqLabel, card.transform, new Vector2(0.5f, 0f), new Vector2(item.supportsGifting ? -68 : 0, 38), new Vector2(item.supportsGifting ? 174 : 254, 48), () => EquipCatalogItem(captured), IsItemCurrentlyEquipped(captured));
                 }
                 else if (owned)
                 {
@@ -1327,7 +1631,8 @@ namespace YifuGame.Game
                         new Vector2(splitRight ? 176 : 254, 48), () => BuyCatalogItem(captured, payCoins));
                     if (canTrial)
                     {
-                        MakeButton("免费试穿", card.transform, new Vector2(0.5f, 0f), new Vector2(96, 38), new Vector2(128, 48), () => StartItemTrial(captured), true);
+                        string trLabel = IsTrialUsed(item.itemId) ? "轻享试穿" : "免费试穿";
+                        MakeButton(trLabel, card.transform, new Vector2(0.5f, 0f), new Vector2(96, 38), new Vector2(128, 48), () => StartItemTrial(captured), true);
                     }
                 }
 
@@ -1754,6 +2059,22 @@ namespace YifuGame.Game
 
         private void BuildBattleHud()
         {
+            // 0. 池化飘血伤害跳字层 + 受击红边柔闪层（位于 HUD 卡片下方，绝不遮挡按钮）
+            damagePopupRoot = MakeRect("DamagePopupRoot", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            damagePopupRoot.anchorMin = Vector2.zero;
+            damagePopupRoot.anchorMax = Vector2.one;
+            damagePopupRoot.offsetMin = Vector2.zero;
+            damagePopupRoot.offsetMax = Vector2.zero;
+
+            var vigRect = MakeRect("HurtVignetteOverlay", pageRoot, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            vigRect.anchorMin = Vector2.zero;
+            vigRect.anchorMax = Vector2.one;
+            vigRect.offsetMin = Vector2.zero;
+            vigRect.offsetMax = Vector2.zero;
+            hurtVignetteImage = vigRect.gameObject.AddComponent<Image>();
+            hurtVignetteImage.color = new Color(0.86f, 0.12f, 0.10f, 0f);
+            hurtVignetteImage.raycastTarget = false;
+
             // A. 左上：道家角色气血 / 修为经验状态卡（对齐 survival_hud_normal 视觉规范，文字与进度条分层清晰）
             var statusCard = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0f, 1f), new Vector2(248, -100), new Vector2(468, 168), true);
             var ring = MakeImage("preserved-ui__portrait_ring", statusCard.transform, new Vector2(0f, 0.5f), new Vector2(68, 0), new Vector2(106, 106), false);
@@ -1808,12 +2129,16 @@ namespace YifuGame.Game
             battleThemeBannerText.resizeTextMinSize = 12;
             battleThemeBannerText.resizeTextMaxSize = 16;
 
-            // C. 右上：断线重连 & 随时撤离结算（充足宽幅，文字不与两侧灯笼/中国结重叠）
+            // C. 右上：断线重连 & 随时撤离结算 + 局内快捷音效静音/减震开关
             MakeButton("断线重连", pageRoot, new Vector2(1f, 1f), new Vector2(-380, -54), new Vector2(188, 62), ReconnectBattle, true);
             MakeButton("撤离结算", pageRoot, new Vector2(1f, 1f), new Vector2(-148, -54), new Vector2(252, 68), () =>
             {
                 wsClient.SendText(JsonUtility.ToJson(new BattleClientMessageDto { type = "extract_now", seq = ++inputSeq }));
             }, false);
+            var audioBtn = MakeButton(audioManager != null && audioManager.Muted ? "音效：静" : "音效：开", pageRoot, new Vector2(1f, 1f), new Vector2(-382, -116), new Vector2(184, 48), ToggleHudMute, true);
+            hudAudioBtnText = audioBtn.GetComponentInChildren<Text>();
+            var shakeBtn = MakeButton(reduceShake ? "震屏：柔" : "震屏：开", pageRoot, new Vector2(1f, 1f), new Vector2(-184, -116), new Vector2(184, 48), ToggleHudReduceShake, true);
+            hudShakeBtnText = shakeBtn.GetComponentInChildren<Text>();
 
             // D. 左下：太极虚拟摇杆视觉指示（实时响应 WASD / 鼠标触控拖动）
             var joyRing = MakeImage("preserved-ui__portrait_ring", pageRoot, new Vector2(0f, 0f), new Vector2(118, 122), new Vector2(154, 154), false);
@@ -1983,7 +2308,29 @@ namespace YifuGame.Game
         {
             if (!inBattle || wsClient == null || !wsClient.IsConnected) return;
             wsClient.SendText(JsonUtility.ToJson(new BattleClientMessageDto { type = "cast_ultimate", seq = ++inputSeq }));
-            AddCameraTrauma(0.50f);
+            AddCameraTrauma(0.45f);
+            TriggerHitStop(0.035f);
+        }
+
+        private void ToggleHudMute()
+        {
+            if (audioManager == null) return;
+            bool nextMuted = !audioManager.Muted;
+            audioManager.SetVolumes(audioManager.MasterLinear, audioManager.SfxLinear, audioManager.UiLinear, nextMuted);
+            if (hudAudioBtnText != null) hudAudioBtnText.text = nextMuted ? "音效：静" : "音效：开";
+        }
+
+        private void ToggleHudReduceShake()
+        {
+            reduceShake = !reduceShake;
+            PlayerPrefs.SetInt("yifu_reduce_shake", reduceShake ? 1 : 0);
+            PlayerPrefs.Save();
+            if (hudShakeBtnText != null) hudShakeBtnText.text = reduceShake ? "震屏：柔" : "震屏：开";
+            if (battleThemeBannerText != null)
+            {
+                battleThemeBannerText.text = reduceShake ? "已开启【柔震模式】：大幅减弱震屏并关闭顿帧" : "已恢复标准打击感震屏与顿帧";
+                bannerOverrideUntil = Time.unscaledTime + 2.5f;
+            }
         }
 
         private static bool HasValidSnapshot(BattleSnapshotDto s)
@@ -2068,10 +2415,21 @@ namespace YifuGame.Game
                     if (HasValidEmote(env.emoteEvent) && battleThemeBannerText != null)
                     {
                         bool isBossCallout = !string.IsNullOrEmpty(env.emoteEvent.playerId) && env.emoteEvent.playerId.StartsWith("boss:");
-                        battleThemeBannerText.text = isBossCallout
-                            ? env.emoteEvent.nickname + "：" + env.emoteEvent.emoteId
-                            : env.emoteEvent.nickname + " 发送联机表情：" + env.emoteEvent.emoteId;
-                        bannerOverrideUntil = Time.unscaledTime + (isBossCallout ? 2.6f : 3.5f);
+                        bool isTauntBanner = !string.IsNullOrEmpty(env.emoteEvent.playerId) && env.emoteEvent.playerId.StartsWith("taunt:");
+                        if (isTauntBanner)
+                        {
+                            battleThemeBannerText.text = "【财神送福】" + env.emoteEvent.nickname + "：" + env.emoteEvent.emoteId;
+                            bannerOverrideUntil = Time.unscaledTime + 4.0f;
+                            audioManager?.PlayTauntGong();
+                            AddCameraTrauma(0.24f);
+                        }
+                        else
+                        {
+                            battleThemeBannerText.text = isBossCallout
+                                ? env.emoteEvent.nickname + "：" + env.emoteEvent.emoteId
+                                : env.emoteEvent.nickname + " 发送联机表情：" + env.emoteEvent.emoteId;
+                            bannerOverrideUntil = Time.unscaledTime + (isBossCallout ? 2.6f : 3.5f);
+                        }
                     }
                     break;
                 case "settlement":
@@ -2182,6 +2540,9 @@ namespace YifuGame.Game
 
                 UpdateSkillBarFromPlayer(myPlayer);
                 SyncRelicHud(myPlayer);
+                if (lastTrackedMyCoins >= 0 && myPlayer.coinsCollected > lastTrackedMyCoins)
+                    audioManager?.PlayCoin();
+                lastTrackedMyCoins = myPlayer.coinsCollected;
             }
 
             // 共享春节/仙茶庭院主题视觉氛围（0 数值加成）：任一队友拥有或试穿时在两侧点亮道家灯笼与流苏
@@ -2211,13 +2572,15 @@ namespace YifuGame.Game
                     battleThemeBannerText.text = formInfo + weekInfo + fairInfo + daoxinInfo + " · 点左侧法宝槽可灵币升品";
             }
 
-            // 1. 同步 1~4 名玩家真实 44 帧 ArtActor + 脚底柔影 + 倒地互救圈
+            // 1. 同步 1~5 名玩家真实 ArtActor + 道伴灵宠跟随 + 脚底柔影 + 倒地互救圈
             var squadSummary = "";
+            reusableSeenString.Clear();
             if (snap.players != null)
             {
                 for (int i = 0; i < snap.players.Length; i++)
                 {
                     var p = snap.players[i];
+                    reusableSeenString.Add(p.playerId);
                     if (!playerActors.TryGetValue(p.playerId, out var actor))
                     {
                         actor = AcquireArtActor(p.heroId, new Vector2(p.x, p.y), 1f);
@@ -2233,6 +2596,23 @@ namespace YifuGame.Game
                     }
                     Color teamTint = pvp && p.team != myTeam ? new Color(1f, 0.70f, 0.70f, 1f) : Color.white;
                     actor.SetTint(p.downed ? new Color(1f, 0.55f, 0.55f, 0.72f) : teamTint);
+
+                    // 同步全员可见的道伴灵宠（免费青云小灵狐 / 招财金蟾崽 / 醒狮年兽崽 / 丹炉小玉兔，0 数值纯陪伴）
+                    string petId = ResolveValidPetId(p.equippedPetId);
+                    Vector2 petGoal = new Vector2(p.x + (p.facingLeft ? 1.05f : -1.05f), p.y - 0.22f);
+                    if (!playerPets.TryGetValue(p.playerId, out var petActor) || petActor == null ||
+                        !playerPetIds.TryGetValue(p.playerId, out var oldPetId) || oldPetId != petId)
+                    {
+                        if (petActor != null && playerPetIds.TryGetValue(p.playerId, out var prevPet))
+                            ReleaseArtActor(prevPet, petActor);
+                        petActor = AcquireArtActor(petId, petGoal, 1.45f);
+                        AttachGroundShadow(petActor, 0.28f);
+                        playerPets[p.playerId] = petActor;
+                        playerPetIds[p.playerId] = petId;
+                    }
+                    playerPetTargetPos[p.playerId] = petGoal;
+                    playerPetFacingLeft[p.playerId] = p.facingLeft;
+                    petActor.SetTint(p.downed ? new Color(1f, 0.72f, 0.72f, 0.75f) : Color.white);
 
                     bool isAlly = !pvp || p.team == myTeam;
                     if (p.downed && isAlly)
@@ -2264,6 +2644,7 @@ namespace YifuGame.Game
                         if (lastTrackedMyHp > 0 && p.hp < lastTrackedMyHp)
                         {
                             AddCameraTrauma(p.hp <= 0 ? 0.65f : 0.30f);
+                            TriggerHurtVignette();
                             actor.TriggerHitFlash(new Color(1f, 0.32f, 0.28f, 1f), 0.11f, 0.16f);
                             audioManager?.PlayHurt();
                         }
@@ -2280,6 +2661,18 @@ namespace YifuGame.Game
                             repeatedGround.position = new Vector3(Mathf.Floor(p.x / 5f) * 5f, Mathf.Floor(p.y / 5f) * 5f, 5);
                     }
                 }
+            }
+            reusableStaleString.Clear();
+            foreach (var kv in playerPets) if (!reusableSeenString.Contains(kv.Key)) reusableStaleString.Add(kv.Key);
+            for (int i = 0; i < reusableStaleString.Count; i++)
+            {
+                string pid = reusableStaleString[i];
+                string oldPid = playerPetIds.TryGetValue(pid, out var pp) ? pp : "pet_fox_free";
+                ReleaseArtActor(oldPid, playerPets[pid]);
+                playerPets.Remove(pid);
+                playerPetIds.Remove(pid);
+                playerPetTargetPos.Remove(pid);
+                playerPetFacingLeft.Remove(pid);
             }
 
             // 2. 同步联机奇遇祭坛（Co-op Shrines）
@@ -2342,12 +2735,15 @@ namespace YifuGame.Game
                     actor.transform.position = new Vector3(m.x, m.y, 0);
                     actor.walking = true;
                     monsterLastPos[m.entityId] = new Vector2(m.x, m.y);
+                    if (m.isBoss) trackedBossIds.Add(m.entityId);
                     if (monsterPrevHp.TryGetValue(m.entityId, out int prevHp) && m.hp < prevHp)
                     {
                         anyMonsterHit = true;
                         if (m.isBoss) anyBossHit = true;
+                        int dmg = prevHp - m.hp;
                         actor.TriggerHitFlash(new Color(1f, 0.95f, 0.72f, 1f), 0.085f, m.isBoss ? 0.08f : 0.16f);
                         SpawnHitSparks(new Vector2(m.x, m.y + 0.35f), m.isBoss ? new Color(1f, 0.85f, 0.30f, 1f) : new Color(1f, 0.55f, 0.25f, 1f), m.isBoss ? 3 : 2);
+                        SpawnDamagePopup(new Vector3(m.x, m.y + (m.isBoss ? 1.55f : 0.92f), 0f), dmg, m.isBoss || dmg >= 45);
                     }
                     monsterPrevHp[m.entityId] = m.hp;
                     var sr = actor.GetComponent<SpriteRenderer>();
@@ -2398,6 +2794,17 @@ namespace YifuGame.Game
                     {
                         var w = reusableWeapons[i];
                         ApplySkillSlot(weaponSlots[i], w.iconId, w.evolved ? "超武" : "Lv." + w.level, w.title, w.cooldownRatio, true);
+                        if (w.evolved && !string.IsNullOrEmpty(w.abilityId) && trackedEvolvedWeaponIds.Add(w.abilityId))
+                        {
+                            audioManager?.PlayEvolution();
+                            AddCameraTrauma(0.42f);
+                            TriggerHitStop(0.045f);
+                            if (battleThemeBannerText != null)
+                            {
+                                battleThemeBannerText.text = "★ 超武飞升觉醒【" + w.title + "】！弹幕威力与范围大幅跃升！";
+                                bannerOverrideUntil = Time.unscaledTime + 4.2f;
+                            }
+                        }
                     }
                     else
                     {
@@ -2881,9 +3288,16 @@ namespace YifuGame.Game
             for (int i = 0; i < reusableStaleLong.Count; i++)
             {
                 long id = reusableStaleLong[i];
+                bool wasBoss = trackedBossIds.Remove(id);
                 if (spawnKillSparks && monsterLastPos.TryGetValue(id, out var pos))
                 {
-                    SpawnHitSparks(pos, new Color(1f, 0.86f, 0.38f, 1f), 3);
+                    SpawnHitSparks(pos, new Color(1f, 0.86f, 0.38f, 1f), wasBoss ? 10 : 3);
+                    if (wasBoss)
+                    {
+                        audioManager?.PlayEvolution();
+                        AddCameraTrauma(0.55f);
+                        TriggerHitStop(0.055f);
+                    }
                 }
                 string aid = monsterActorIds.TryGetValue(id, out var s) ? s : "mob_rat";
                 ReleaseArtActor(aid, monsterActors[id]);
@@ -3338,6 +3752,7 @@ namespace YifuGame.Game
 
         private void OnDestroy()
         {
+            CancelHitStop();
             if (wsClient != null) wsClient.Disconnect();
             if (groundMat != null) Destroy(groundMat);
             if (groundQuadMesh != null) Destroy(groundQuadMesh);

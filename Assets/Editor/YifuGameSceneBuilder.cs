@@ -78,7 +78,7 @@ namespace YifuGame.Editor
             PlayerSettings.defaultWebScreenHeight = 720;
             YifuArt.Editor.YifuBuildAndAtlasOptimizer.ApplyBuildOptimizations();
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
-            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.decompressionFallback = false;
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
             PlayerSettings.WebGL.template = "PROJECT:YifuResponsive";

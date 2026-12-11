@@ -5773,6 +5773,98 @@
       "runtimeOverride": false,
       "sourceFile": "runtime/sprites/boss_thunder_drake.png",
       "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
+    },
+    {
+      "id": "pet_fox_free",
+      "resource": "DaoArt/pet_fox_free",
+      "kind": "pet-companion",
+      "sourceSha256": "14aef00eaab3e3a3ad5816612e31792cd3a37799909afb83191f9baea380d60d",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "14aef00eaab3e3a3ad5816612e31792cd3a37799909afb83191f9baea380d60d",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/pet_fox_free.png",
+      "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
+    },
+    {
+      "id": "pet_gold_toad_cub",
+      "resource": "DaoArt/pet_gold_toad_cub",
+      "kind": "pet-companion",
+      "sourceSha256": "1d6fc781bc4b204c7195d6d261b085e93dffa0f1572f8361e402be84cc3bcff1",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "1d6fc781bc4b204c7195d6d261b085e93dffa0f1572f8361e402be84cc3bcff1",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/pet_gold_toad_cub.png",
+      "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
+    },
+    {
+      "id": "pet_nian_lion_cub",
+      "resource": "DaoArt/pet_nian_lion_cub",
+      "kind": "pet-companion",
+      "sourceSha256": "6db57b2c64d6c409d7c164d05b51755f1628214d7cab4eccbccda4beada2481a",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "6db57b2c64d6c409d7c164d05b51755f1628214d7cab4eccbccda4beada2481a",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/pet_nian_lion_cub.png",
+      "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
+    },
+    {
+      "id": "pet_jade_rabbit",
+      "resource": "DaoArt/pet_jade_rabbit",
+      "kind": "pet-companion",
+      "sourceSha256": "d1097d27fb374fef3a6a589b7de8fa890730f71f9687f91be26cdd61e2d5988c",
+      "width": 1024,
+      "height": 1024,
+      "pivot": [
+        0.5,
+        0.125
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "textureOnly": false,
+      "baselineSha256": "d1097d27fb374fef3a6a589b7de8fa890730f71f9687f91be26cdd61e2d5988c",
+      "runtimeOverride": false,
+      "sourceFile": "runtime/sprites/pet_jade_rabbit.png",
+      "sourceLayer": "openai_gpt_image_2_6_sunburst_max"
     }
   ],
   "actors": [
@@ -6094,6 +6186,86 @@
       ],
       "displayHeight": 2.25,
       "staticVisibleHeightPx": 1005,
+      "floating": true
+    },
+    {
+      "id": "pet_fox_free",
+      "name": "青云小灵狐",
+      "staticArt": "pet_fox_free",
+      "frames": [
+        "pet_fox_free",
+        "pet_fox_free",
+        "pet_fox_free",
+        "pet_fox_free"
+      ],
+      "seconds": [
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "displayHeight": 0.72,
+      "staticVisibleHeightPx": 939,
+      "floating": false
+    },
+    {
+      "id": "pet_gold_toad_cub",
+      "name": "招财金蟾崽",
+      "staticArt": "pet_gold_toad_cub",
+      "frames": [
+        "pet_gold_toad_cub",
+        "pet_gold_toad_cub",
+        "pet_gold_toad_cub",
+        "pet_gold_toad_cub"
+      ],
+      "seconds": [
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "displayHeight": 0.68,
+      "staticVisibleHeightPx": 919,
+      "floating": false
+    },
+    {
+      "id": "pet_nian_lion_cub",
+      "name": "醒狮年兽崽",
+      "staticArt": "pet_nian_lion_cub",
+      "frames": [
+        "pet_nian_lion_cub",
+        "pet_nian_lion_cub",
+        "pet_nian_lion_cub",
+        "pet_nian_lion_cub"
+      ],
+      "seconds": [
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "displayHeight": 0.74,
+      "staticVisibleHeightPx": 991,
+      "floating": false
+    },
+    {
+      "id": "pet_jade_rabbit",
+      "name": "丹炉小玉兔",
+      "staticArt": "pet_jade_rabbit",
+      "frames": [
+        "pet_jade_rabbit",
+        "pet_jade_rabbit",
+        "pet_jade_rabbit",
+        "pet_jade_rabbit"
+      ],
+      "seconds": [
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "displayHeight": 0.72,
+      "staticVisibleHeightPx": 1001,
       "floating": true
     }
   ],

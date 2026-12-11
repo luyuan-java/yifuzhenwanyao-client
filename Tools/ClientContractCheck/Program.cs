@@ -109,12 +109,12 @@ namespace ClientContractCheck
                 knownIds.Add(id);
                 count++;
             }
-            if (count < 251)
-                throw new Exception("Expected at least 251 runtime art catalog entries, found " + count);
-            foreach (string requiredMapId in new[] { "env_battle_ground_01", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "vfx_proj_golden_ingot", "vfx_proj_peach_sword", "boss_gold_toad", "boss_lantern_spirit", "boss_thunder_drake" })
+            if (count < 255)
+                throw new Exception("Expected at least 255 runtime art catalog entries, found " + count);
+            foreach (string requiredMapId in new[] { "env_battle_ground_01", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "vfx_proj_golden_ingot", "vfx_proj_peach_sword", "boss_gold_toad", "boss_lantern_spirit", "boss_thunder_drake", "pet_fox_free", "pet_gold_toad_cub", "pet_nian_lion_cub", "pet_jade_rabbit" })
             {
                 if (!knownIds.Contains(requiredMapId))
-                    throw new Exception("Missing required Spring Daoist map/hero/boss/VFX asset in catalog: " + requiredMapId);
+                    throw new Exception("Missing required Spring Daoist map/hero/boss/pet/VFX asset in catalog: " + requiredMapId);
             }
 
             int actorCount = 0;
@@ -130,8 +130,8 @@ namespace ClientContractCheck
                     totalFrames++;
                 }
             }
-            if (actorCount != 16 || totalFrames != 64)
-                throw new Exception($"Expected 16 actors / 64 frames, got {actorCount}/{totalFrames}");
+            if (actorCount != 20 || totalFrames != 80)
+                throw new Exception($"Expected 20 actors / 80 frames, got {actorCount}/{totalFrames}");
 
             Console.WriteLine($"  [PASS] All {count} runtime art IDs and {actorCount} actors ({totalFrames} animation frames) resolve cleanly on disk.");
         }
@@ -165,7 +165,7 @@ namespace ClientContractCheck
             }
 
             string ctrl = File.ReadAllText(Path.Combine(clientRoot, "Assets", "Scripts", "Game", "YifuMultiplayerGameController.cs"));
-            foreach (string symbol in new[] { "snap.shrines", "reviveProgress", "JoinRoomByCode", "OpenRoomListPage", "EquipCatalogItem", "ShowGiftModal", "ReconnectBattle", "SharedSpringThemeDecor", "BattleSkillDock", "UpdateSkillBarFromPlayer", "HasValidUpgradeOffer", "TriggerUltimateSkill", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "QuickGiftTeammateFromSettlement", "OpenShopWithCategory", "vfx_proj_golden_ingot", "SyncZones", "SyncRelicHud", "duel_1v1", "doufa", "pvp_finished", "ShowForgeModal", "ToggleQuickMatchQueue", "CycleFormation", "skill_clone", "guard_furnace", "polarity_doufa", "autoIdleBattle", "SelectTravelPassBook", "StartItemTrial", "CastCelebrationInActiveRoom", "ClaimRoomCelebrationFromBar", "ownedInBundleCount" })
+            foreach (string symbol in new[] { "snap.shrines", "reviveProgress", "JoinRoomByCode", "OpenRoomListPage", "EquipCatalogItem", "ShowGiftModal", "ReconnectBattle", "SharedSpringThemeDecor", "BattleSkillDock", "UpdateSkillBarFromPlayer", "HasValidUpgradeOffer", "TriggerUltimateSkill", "env_battle_arena_center_plaza", "env_battle_prop_lantern_pillar", "hero_huofu", "hero_jianxia", "QuickGiftTeammateFromSettlement", "OpenShopWithCategory", "vfx_proj_golden_ingot", "SyncZones", "SyncRelicHud", "duel_1v1", "doufa", "pvp_finished", "ShowForgeModal", "ToggleQuickMatchQueue", "CycleFormation", "skill_clone", "guard_furnace", "polarity_doufa", "autoIdleBattle", "SelectTravelPassBook", "StartItemTrial", "CastCelebrationInActiveRoom", "ClaimRoomCelebrationFromBar", "ownedInBundleCount", "StepCompanionPets", "SpawnDamagePopup", "TriggerHitStop", "TriggerHurtVignette", "ToggleHudReduceShake", "EquipFreeStarterPet", "taunt:" })
             {
                 if (!ctrl.Contains(symbol))
                     throw new Exception("YifuMultiplayerGameController missing UI/gameplay wiring: " + symbol);

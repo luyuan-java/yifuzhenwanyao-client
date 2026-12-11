@@ -62,8 +62,13 @@ namespace YifuGame.Protocol
         public string equippedRoomThemeId;
         public string equippedFormationSkinId;
         public string equippedCardFrameId;
+        public string equippedPetId;
+        public string equippedTauntId;
         public int festiveCoins;
         public bool hasPermanentAdFree;
+        public long lightCardExpiresAtUnix;
+        public int lightCardTrialWeekKey;
+        public int lightCardWeeklyTrialsUsed;
         public bool travelPassUnlocked;
         public int travelPassXp;
         public int[] claimedFreeLevels;
@@ -348,6 +353,8 @@ namespace YifuGame.Protocol
         public string heroId;
         public string skinId;
         public string equippedVfxId;
+        public string equippedPetId;
+        public string equippedTauntId;
         public string ownsRoomThemeId;
         public string ownsDlcId;
         public bool ready;
@@ -526,6 +533,8 @@ namespace YifuGame.Protocol
         public string heroId;
         public string skinId;
         public string equippedVfxId;
+        public string equippedPetId;
+        public string equippedTauntId;
         public float x;
         public float y;
         public bool facingLeft;

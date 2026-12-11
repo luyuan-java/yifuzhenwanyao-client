@@ -64,6 +64,9 @@ namespace YifuGame.Game
             clips["hurt"] = CreateToneClip("hurt", 0.16f, 165f, 72f, true);
             clips["level_up"] = CreateArpeggioClip("level_up", new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.09f);
             clips["victory"] = CreateArpeggioClip("victory", new[] { 523.25f, 659.25f, 783.99f, 1318.5f }, 0.12f);
+            clips["evolution"] = CreateArpeggioClip("evolution", new[] { 523.25f, 659.25f, 783.99f, 1046.5f, 1318.5f, 1567.98f }, 0.065f);
+            clips["taunt_gong"] = CreateToneClip("taunt_gong", 0.34f, 440f, 196f, true);
+            clips["coin"] = CreateToneClip("coin", 0.08f, 1318.5f, 1760f, false);
         }
 
         public void SetVolumes(float master, float sfx, float ui, bool muted)
@@ -86,6 +89,9 @@ namespace YifuGame.Game
         public void PlayHurt() => Play("hurt", SfxLinear, 0.50f, 0.15f, 0.04f);
         public void PlayLevelUp() => Play("level_up", UiLinear, 0.45f, 0.25f, 0f);
         public void PlayVictory() => Play("victory", UiLinear, 0.50f, 0.40f, 0f);
+        public void PlayEvolution() => Play("evolution", UiLinear, 0.52f, 0.35f, 0f);
+        public void PlayTauntGong() => Play("taunt_gong", SfxLinear, 0.52f, 0.30f, 0.03f);
+        public void PlayCoin() => Play("coin", SfxLinear, 0.22f, 0.06f, 0.06f);
 
         private void Play(string key, float busLinear, float relWeight, float cooldownSec, float pitchJitter)
         {
