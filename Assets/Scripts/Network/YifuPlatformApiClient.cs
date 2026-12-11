@@ -84,6 +84,26 @@ namespace YifuGame.Network
             return PostJson("/api/v1/ads/rewarded/claim", req, onDone);
         }
 
+        public IEnumerator SaveLoadoutPreset(SavePresetRequestDto req, Action<PresetResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/presets/save", req, onDone);
+        }
+
+        public IEnumerator DeleteLoadoutPreset(DeletePresetRequestDto req, Action<PresetResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/presets/delete", req, onDone);
+        }
+
+        public IEnumerator PinMatchHighlight(PinHighlightRequestDto req, Action<HighlightResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/highlights/pin", req, onDone);
+        }
+
+        public IEnumerator UnpinMatchHighlight(UnpinHighlightRequestDto req, Action<HighlightResponseDto, string> onDone)
+        {
+            return PostJson("/api/v1/highlights/unpin", req, onDone);
+        }
+
         public IEnumerator CreateRoom(CreateRoomRequestDto req, Action<RoomResponseDto, string> onDone)
         {
             return PostJson("/api/v1/rooms/create", req, onDone);

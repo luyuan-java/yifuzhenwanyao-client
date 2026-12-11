@@ -64,6 +64,9 @@ namespace YifuGame.Game
         private float nextMatchPollTime;
         private bool matchPollInFlight;
         private string statusBanner = "连接平台服中…";
+        private float statusToastUntil;
+        private GameObject lobbyToastObj;
+        private string selectedLobbyTab = "coop";
         private string joinRoomCodeInput = "";
         private string giftTargetPlayerId = "";
         private string shopCategoryFilter = "all";
@@ -145,6 +148,7 @@ namespace YifuGame.Game
         private readonly List<Image> relicIcons = new List<Image>();
         private readonly List<Text> relicSlotLabels = new List<Text>();
         private SpriteRenderer furnaceView;
+        private SpriteRenderer myFormationHalo;
         private bool autoIdleBattle;
         private Text autoIdleBtnText;
         private float autoUpgradeAtTime;
@@ -315,7 +319,8 @@ namespace YifuGame.Game
                         selectedHeroId = urlHero;
                     else
                         selectedHeroId = IsValidHeroId(resp.profile.selectedHeroId) ? resp.profile.selectedHeroId : "hero_daotong";
-                    SetBanner("欢迎道友 " + resp.profile.nickname + " · " + platform.DisplayName + "（无体力/0数值/随时停）");
+                    statusBanner = "";
+                    statusToastUntil = 0f;
                     FetchCurrentRotation();
                     ShowLobbyPage();
                 }));
@@ -446,9 +451,16 @@ namespace YifuGame.Game
                 }));
             }
 
+            if (onLobbyPage && lobbyToastObj != null && lobbyToastObj.activeSelf && !matchmakingQueued && Time.unscaledTime > statusToastUntil &&
+                (string.IsNullOrEmpty(statusBanner) || (!statusBanner.Contains("离线") && !statusBanner.Contains("失败") && !statusBanner.Contains("阻断"))))
+            {
+                lobbyToastObj.SetActive(false);
+            }
+
             if (Input.GetKeyDown(KeyCode.Escape) && !inBattle)
             {
-                ShowLobbyPage();
+                if (modalLayer != null) ClearModal();
+                else ShowLobbyPage();
             }
         }
 
@@ -614,11 +626,14 @@ namespace YifuGame.Game
             {
                 txt.transform.SetParent(damagePopupRoot, false);
             }
+            bool goldenDmg = IsCosmeticActiveForSelf("damage_font_spring_gold", "damage_style");
             txt.gameObject.SetActive(true);
-            txt.fontSize = highlight ? 26 : 20;
-            txt.fontStyle = highlight ? FontStyle.Bold : FontStyle.Normal;
+            txt.fontSize = (highlight ? 26 : 20) + (goldenDmg ? 2 : 0);
+            txt.fontStyle = (highlight || goldenDmg) ? FontStyle.Bold : FontStyle.Normal;
             txt.text = highlight ? ("-" + damage + "!") : ("-" + damage);
-            Color baseColor = highlight ? new Color(1f, 0.34f, 0.20f, 1f) : new Color(1f, 0.95f, 0.72f, 1f);
+            Color baseColor = goldenDmg
+                ? (highlight ? new Color(1f, 0.48f, 0.14f, 1f) : new Color(1f, 0.86f, 0.34f, 1f))
+                : (highlight ? new Color(1f, 0.34f, 0.20f, 1f) : new Color(1f, 0.95f, 0.72f, 1f));
             txt.color = baseColor;
             var rt = txt.rectTransform;
             rt.sizeDelta = new Vector2(140f, 40f);
@@ -630,7 +645,7 @@ namespace YifuGame.Game
                 drift = new Vector2(UnityEngine.Random.Range(-0.42f, 0.42f), highlight ? 1.25f : 0.92f),
                 elapsed = 0f,
                 duration = highlight ? 0.72f : 0.56f,
-                peakScale = highlight ? 1.38f : 1.15f,
+                peakScale = (highlight ? 1.38f : 1.15f) * (goldenDmg ? 1.12f : 1f),
                 baseColor = baseColor
             });
         }
@@ -697,6 +712,7 @@ namespace YifuGame.Game
             modalLayer = null;
             activeModalKind = "";
             springLanternDecorRoot = null;
+            lobbyToastObj = null;
             joystickThumb = null;
             ultimateSlot = null;
             weaponSlots.Clear();
@@ -721,6 +737,7 @@ namespace YifuGame.Game
             autoIdleBattle = false;
             autoUpgradeAtTime = 0f;
             furnaceView = null;
+            myFormationHalo = null;
             latestSnapshot = null;
             pendingUpgrade = null;
             latestSettlement = null;
@@ -770,11 +787,61 @@ namespace YifuGame.Game
             }
         }
 
+        private static void GetHeroBrief(string heroId, out string weaponLine, out string ultLine)
+        {
+            switch (heroId)
+            {
+                case "hero_lingyi":
+                    weaponLine = "主修：青囊灵葫（疗愈伤妖）";
+                    ultLine = "大招：回春甘露阵";
+                    break;
+                case "hero_leixiu":
+                    weaponLine = "主修：掌心雷（天雷落阵）";
+                    ultLine = "大招：九霄天雷诀";
+                    break;
+                case "hero_huofu":
+                    weaponLine = "主修：三昧火符（灼烧火场）";
+                    ultLine = "大招：赤焰招财阵";
+                    break;
+                case "hero_jianxia":
+                    weaponLine = "主修：八卦旋镖（环绕多段）";
+                    ultLine = "大招：玉衡万刃阵";
+                    break;
+                default:
+                    weaponLine = "主修：飞剑诀（追踪锁敌）";
+                    ultLine = "大招：万剑镇妖符";
+                    break;
+            }
+        }
+
+        private string GetAffixSummary()
+        {
+            if (selectedAffixes.Count == 0) return "未选词缀";
+            string first = selectedAffixes[0] == "affix_festive_bounty" ? "招财灯会"
+                : (selectedAffixes[0] == "affix_swift_wind" ? "乘风御剑" : "万妖来朝");
+            return selectedAffixes.Count == 1 ? (first + " (1)") : (first + " 等" + selectedAffixes.Count + "项");
+        }
+
+        private string GetShortFormationName()
+        {
+            string full = FormationNames[selectedFormationIdx % FormationNames.Length];
+            int idx = full.IndexOf('(');
+            return idx > 0 ? full.Substring(0, idx) : full;
+        }
+
         private void ShowLobbyPage()
         {
             ResetPage(false);
             onLobbyPage = true;
             bool portrait = Screen.height > Screen.width;
+            Color colInk = new Color(0.16f, 0.13f, 0.09f);
+            Color colMuted = new Color(0.42f, 0.36f, 0.28f);
+            Color colOnJade = new Color(0.99f, 0.96f, 0.86f);
+            Color colGoldLight = new Color(0.96f, 0.85f, 0.55f);
+            Color colGoldDark = new Color(0.54f, 0.35f, 0.07f);
+            Color colJade = new Color(0.12f, 0.42f, 0.32f);
+
+            // 1. 全屏日光道家庭院背景（保留 >55% 呼吸留白）
             var bgImg = MakeImage(portrait ? "original-base__bg_courtyard_portrait" : "original-base__bg_courtyard_landscape",
                 canvas.transform, new Vector2(0.5f, 0.5f), Vector2.zero, scaler.referenceResolution, false);
             bgImg.preserveAspect = false;
@@ -783,121 +850,474 @@ namespace YifuGame.Game
             bgImg.rectTransform.sizeDelta = Vector2.zero;
             bgImg.rectTransform.SetSiblingIndex(0);
             fullBleedBackdrop = bgImg.gameObject;
-            MakeImage("branding__yifu-zhen-wanyao-logo-primary", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -135), new Vector2(520, 290), false);
-            MakeButton("音效", pageRoot, new Vector2(1f, 1f), new Vector2(-106, -54), new Vector2(148, 52), ShowAudioSettingsModal, true);
 
-            var topBar = MakeImage("preserved-ui__panel_main", pageRoot, new Vector2(0.5f, 1f), new Vector2(0, -280), new Vector2(portrait ? 980 : 1520, 96), true);
-            string rotTag = rotationState != null ? ("  |  本周五行：" + rotationState.weeklyAffixTitle) : "";
-            string petTag = "";
+            var prof = loginState != null ? loginState.profile : null;
+            string nick = prof != null && !string.IsNullOrEmpty(prof.nickname) ? prof.nickname : "道友预览";
+            int coinsVal = prof != null ? prof.festiveCoins : 0;
+            int essenceVal = prof != null ? prof.forgeEssence : 0;
+            int bestWaveVal = prof != null ? prof.bestWave : 0;
+            int passTierVal = prof != null ? ComputeTravelPassTier(prof.travelPassXp) : 0;
+            string petId = ResolveValidPetId(prof != null ? prof.equippedPetId : "pet_fox_free");
+            string petName = PetDisplayName(petId);
             string cardTag = "";
-            if (loginState != null && loginState.profile != null)
+            if (prof != null)
             {
-                petTag = "  |  道伴：" + PetDisplayName(loginState.profile.equippedPetId);
                 long nowU = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (loginState.profile.lightCardExpiresAtUnix > nowU)
+                if (prof.lightCardExpiresAtUnix > nowU)
                 {
-                    int daysLeft = Mathf.Max(1, (int)((loginState.profile.lightCardExpiresAtUnix - nowU + 86399) / 86400));
-                    cardTag = "  |  轻享卡(剩" + daysLeft + "天)";
+                    int daysLeft = Mathf.Max(1, (int)((prof.lightCardExpiresAtUnix - nowU + 86399) / 86400));
+                    cardTag = " · 轻享卡" + daysLeft + "天";
                 }
             }
-            string coinsText = loginState != null
-                ? ("招财灵币：" + loginState.profile.festiveCoins + "  |  炼器灵粹：" + loginState.profile.forgeEssence + "  |  战令经验：" + loginState.profile.travelPassXp + petTag + cardTag + rotTag)
-                : "本地预览";
-            MakeLabel(statusBanner + "\n" + coinsText + "  |  无体力 · 0付费数值 · 随时停",
-                topBar.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(portrait ? 920 : 1460, 84), 20);
 
-            // 五名道家 Q 版正式可玩角色选择（5 人开黑不撞角，0 付费属性差异）
+            // 2. 极简贴边顶栏：左身份胶囊 + 中央精巧 Logo/五行周常胶囊 + 右双货币胶囊/音效圆章
+            var playerPill = MakeImage("preserved-ui__stat_field", pageRoot, new Vector2(0f, 1f),
+                portrait ? new Vector2(220, -68) : new Vector2(252, -56),
+                portrait ? new Vector2(390, 68) : new Vector2(430, 68), true);
+            var avatarRing = MakeImage("preserved-ui__portrait_ring", playerPill.transform, new Vector2(0f, 0.5f), new Vector2(38, 0), new Vector2(52, 52), false);
+            MakeImage("preserved-ui__badge_taiji", avatarRing.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36, 36), false);
+            var nameLbl = MakeLabel(nick + (portrait ? "" : (string.IsNullOrEmpty(cardTag) ? " · 无体力" : cardTag)),
+                playerPill.transform, new Vector2(0f, 0.5f), new Vector2(portrait ? 220 : 242, 13), new Vector2(portrait ? 296 : 336, 28), 18);
+            nameLbl.alignment = TextAnchor.MiddleLeft;
+            nameLbl.fontStyle = FontStyle.Bold;
+            nameLbl.color = colInk;
+            nameLbl.resizeTextForBestFit = true;
+            nameLbl.resizeTextMinSize = 13;
+            nameLbl.resizeTextMaxSize = 18;
+            var metaLbl = MakeLabel("最高波次 " + bestWaveVal + "  ·  永不过期战令 Lv." + passTierVal + (portrait ? cardTag : ""),
+                playerPill.transform, new Vector2(0f, 0.5f), new Vector2(portrait ? 220 : 242, -13), new Vector2(portrait ? 296 : 336, 22), 13);
+            metaLbl.alignment = TextAnchor.MiddleLeft;
+            metaLbl.color = colMuted;
+            metaLbl.resizeTextForBestFit = true;
+            metaLbl.resizeTextMinSize = 11;
+            metaLbl.resizeTextMaxSize = 13;
+
+            // 左上身份胶囊下方轻便利入口（0 数值：快捷开房预设 & 精彩战绩收藏阁）
+            int presetCount = prof != null && prof.loadoutPresets != null ? prof.loadoutPresets.Length : 0;
+            int presetCap = prof != null && prof.presetSlotCap > 0 ? prof.presetSlotCap : 2;
+            int hlCount = prof != null && prof.pinnedHighlights != null ? prof.pinnedHighlights.Length : 0;
+            int hlCap = prof != null && prof.highlightSlotCap > 0 ? prof.highlightSlotCap : 5;
+            MakeButton("快捷预设 " + presetCount + "/" + presetCap, pageRoot, new Vector2(0f, 1f),
+                portrait ? new Vector2(112, -132) : new Vector2(142, -116),
+                portrait ? new Vector2(174, 40) : new Vector2(204, 40), ShowPresetsModal, true);
+            MakeButton("战绩收藏 " + hlCount + "/" + hlCap, pageRoot, new Vector2(0f, 1f),
+                portrait ? new Vector2(112, -180) : new Vector2(360, -116),
+                portrait ? new Vector2(174, 40) : new Vector2(204, 40), ShowHighlightsModal, true);
+
+            // 中上精巧品牌 Logo + 本周五行细胶囊
+            MakeImage("branding__yifu-zhen-wanyao-logo-primary", pageRoot, new Vector2(0.5f, 1f),
+                portrait ? new Vector2(0, -182) : new Vector2(0, -84),
+                portrait ? new Vector2(316, 148) : new Vector2(336, 156), false);
+            string weeklyTitle = rotationState != null && !string.IsNullOrEmpty(rotationState.weeklyAffixTitle)
+                ? ("本周五行 · " + rotationState.weeklyAffixTitle + "  ▸")
+                : "本周五行 · 零加肝轮换  ▸";
+            var weekPill = MakeImage("preserved-ui__section_plate", pageRoot, new Vector2(0.5f, 1f),
+                portrait ? new Vector2(0, -278) : new Vector2(0, -178), new Vector2(454, 44), true);
+            weekPill.raycastTarget = true;
+            var weekBtn = weekPill.gameObject.AddComponent<Button>();
+            weekBtn.targetGraphic = weekPill;
+            weekBtn.onClick.AddListener(() => { audioManager?.PlayUiClick(); selectedLobbyTab = "rotation"; ShowLobbyPage(); });
+            var weekLbl = MakeLabel(weeklyTitle, weekPill.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(326, 30), 15);
+            weekLbl.color = colGoldLight;
+            weekLbl.fontStyle = FontStyle.Bold;
+            weekLbl.resizeTextForBestFit = true;
+            weekLbl.resizeTextMinSize = 12;
+            weekLbl.resizeTextMaxSize = 15;
+
+            // 右上：双货币胶囊 + 圆形音效设置章
+            float curY = portrait ? -68f : -56f;
+            float curW = portrait ? 176f : 216f;
+            var coinPill = MakeImage("preserved-ui__stat_field", pageRoot, new Vector2(1f, 1f),
+                new Vector2(portrait ? -396 : -436, curY), new Vector2(curW, 54), true);
+            MakeImage("preserved-ui__reward_coin_tile", coinPill.transform, new Vector2(0f, 0.5f), new Vector2(28, 0), new Vector2(32, 32), false);
+            var coinLbl = MakeLabel((portrait ? "灵币 " : "招财灵币 ") + coinsVal, coinPill.transform, new Vector2(0.5f, 0.5f), new Vector2(18, 0), new Vector2(curW - 56f, 34), 16);
+            coinLbl.fontStyle = FontStyle.Bold;
+            coinLbl.color = colInk;
+            coinLbl.resizeTextForBestFit = true;
+            coinLbl.resizeTextMinSize = 12;
+            coinLbl.resizeTextMaxSize = 16;
+
+            var essPill = MakeImage("preserved-ui__stat_field", pageRoot, new Vector2(1f, 1f),
+                new Vector2(portrait ? -208 : -208, curY), new Vector2(curW, 54), true);
+            essPill.raycastTarget = true;
+            var essBtn = essPill.gameObject.AddComponent<Button>();
+            essBtn.targetGraphic = essPill;
+            essBtn.onClick.AddListener(() => { audioManager?.PlayUiClick(); ShowForgeModal(); });
+            MakeImage("preserved-ui__badge_lotus", essPill.transform, new Vector2(0f, 0.5f), new Vector2(28, 0), new Vector2(32, 32), false);
+            var essLbl = MakeLabel((portrait ? "灵粹 " : "炼器灵粹 ") + essenceVal, essPill.transform, new Vector2(0.5f, 0.5f), new Vector2(18, 0), new Vector2(curW - 56f, 34), 16);
+            essLbl.fontStyle = FontStyle.Bold;
+            essLbl.color = colInk;
+            essLbl.resizeTextForBestFit = true;
+            essLbl.resizeTextMinSize = 12;
+            essLbl.resizeTextMaxSize = 16;
+
+            var audioRing = MakeImage("preserved-ui__portrait_ring", pageRoot, new Vector2(1f, 1f), new Vector2(-58, curY), new Vector2(58, 58), false);
+            audioRing.raycastTarget = true;
+            var audioBtn = audioRing.gameObject.AddComponent<Button>();
+            audioBtn.targetGraphic = audioRing;
+            audioBtn.onClick.AddListener(() => { audioManager?.PlayUiClick(); ShowAudioSettingsModal(); });
+            MakeImage("preserved-ui__badge_compass", audioRing.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38, 38), false);
+
+            // 瞬态轻提示 Toast（仅在显式操作反馈/排队/异常时出现，居中于左侧庭院舞台，绝不触碰右侧指令卡）
+            bool showToast = !string.IsNullOrEmpty(statusBanner) &&
+                (Time.unscaledTime <= statusToastUntil || matchmakingQueued || statusBanner.Contains("离线") || statusBanner.Contains("失败") || statusBanner.Contains("阻断"));
+            if (showToast)
+            {
+                var toastBg = MakeRect("LobbyToast", pageRoot, portrait ? new Vector2(0.5f, 1f) : new Vector2(0f, 1f),
+                    portrait ? new Vector2(0, -326) : new Vector2(540, -228), new Vector2(portrait ? 840 : 620, 36));
+                var tImg = toastBg.gameObject.AddComponent<Image>();
+                tImg.color = new Color(0.08f, 0.25f, 0.19f, 0.88f);
+                tImg.raycastTarget = false;
+                var tLbl = MakeLabel(statusBanner, toastBg, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(portrait ? 804 : 584, 30), 14);
+                tLbl.color = colOnJade;
+                tLbl.resizeTextForBestFit = true;
+                tLbl.resizeTextMinSize = 11;
+                tLbl.resizeTextMaxSize = 14;
+                lobbyToastObj = toastBg.gameObject;
+            }
+
+            // 3. 开放庭院舞台：当前出战主角大立绘 + 道伴灵宠 + 左侧精简道号铭牌 + 紧凑 5 英雄头像坞
+            var activeHeroRow = ArtCatalog.Actor(selectedHeroId);
+            GetHeroBrief(selectedHeroId, out string weaponLine, out string ultLine);
+
+            if (activeRoom != null && !string.IsNullOrEmpty(activeRoom.sharedByPlayerId))
+            {
+                string sharer = !string.IsNullOrEmpty(activeRoom.sharedByNickname) ? activeRoom.sharedByNickname : activeRoom.sharedByPlayerId;
+                string themeName = activeRoom.sharedRoomThemeId == "theme_immortal_tea_pavilion" ? "聚宝仙茶庭院" : "招财灯会";
+                string dlcTag = !string.IsNullOrEmpty(activeRoom.sharedDlcId)
+                    ? (" · " + (!string.IsNullOrEmpty(activeRoom.sharedDlcByNickname) ? activeRoom.sharedDlcByNickname : "房主") + "共享DLC")
+                    : "";
+                var ribbon = MakeImage("preserved-ui__section_plate", pageRoot, portrait ? new Vector2(0.5f, 1f) : new Vector2(0f, 1f),
+                    portrait ? new Vector2(0, -374) : new Vector2(468, -238), new Vector2(portrait ? 820 : 680, 50), true);
+                ribbon.color = new Color(1f, 0.88f, 0.82f, 1f);
+                var ribLbl = MakeLabel("由 " + sharer + " 请全队赏景【" + themeName + "】" + dlcTag, ribbon.transform, new Vector2(0f, 0.5f),
+                    new Vector2(portrait ? 344 : 280, 0), new Vector2(portrait ? 540 : 440, 34), 15);
+                ribLbl.color = colOnJade;
+                ribLbl.fontStyle = FontStyle.Bold;
+                ribLbl.resizeTextForBestFit = true;
+                ribLbl.resizeTextMinSize = 12;
+                ribLbl.resizeTextMaxSize = 15;
+                MakeButton("同款主题", ribbon.transform, new Vector2(1f, 0.5f), new Vector2(-94, 0), new Vector2(138, 36), () =>
+                {
+                    SendFunnelEvent("room_shared_theme_preview", activeRoom.sharedRoomThemeId);
+                    OpenShopWithCategory("social");
+                }, true);
+            }
+
+            // 英雄大立绘 + 道伴灵宠自然立于太极庭院
+            Vector2 heroStagePos = portrait ? new Vector2(0, 290) : new Vector2(616, activeRoom != null ? 10 : -8);
+            Vector2 heroStageAnchor = portrait ? new Vector2(0.5f, 0.5f) : new Vector2(0f, 0.5f);
+            float heroArtPx = portrait ? 410f : 430f;
+            MakeImage(activeHeroRow.staticArt, pageRoot, heroStageAnchor, heroStagePos, new Vector2(heroArtPx, heroArtPx), false);
+
+            // 装备的道伴灵宠立于主角身旁（点击可前往外观商城更换）
+            var petArt = MakeImage(ArtCatalog.Actor(petId).staticArt, pageRoot, heroStageAnchor,
+                heroStagePos + (portrait ? new Vector2(198, -108) : new Vector2(210, -112)),
+                new Vector2(portrait ? 138 : 150, portrait ? 138 : 150), false);
+            petArt.raycastTarget = true;
+            var petBtn = petArt.gameObject.AddComponent<Button>();
+            petBtn.targetGraphic = petArt;
+            petBtn.onClick.AddListener(() => { audioManager?.PlayUiClick(); OpenShopWithCategory("social"); });
+
+            if (!portrait)
+            {
+                // 横屏左侧道号铭牌（简洁透亮，不压人物）
+                var plate = MakeImage("preserved-ui__card_paper", pageRoot, new Vector2(0f, 0.5f), new Vector2(196, 16), new Vector2(276, 188), true);
+                var badgeBg = MakeRect("RoleBadge", plate.transform, new Vector2(0.5f, 1f), new Vector2(0, -32), new Vector2(214, 26));
+                badgeBg.gameObject.AddComponent<Image>().color = new Color(0.79f, 0.23f, 0.17f, 0.96f);
+                var badgeTxt = MakeLabel("出战道友 · 0付费属性差", badgeBg, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(204, 22), 12);
+                badgeTxt.color = colOnJade;
+                badgeTxt.fontStyle = FontStyle.Bold;
+
+                var hTitle = MakeLabel(activeHeroRow.name, plate.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(236, 40), 28);
+                hTitle.fontStyle = FontStyle.Bold;
+                hTitle.color = colInk;
+                var hDesc = MakeLabel(weaponLine + "\n" + ultLine + "\n道伴：" + petName, plate.transform, new Vector2(0.5f, 0f), new Vector2(0, 48), new Vector2(236, 66), 13);
+                hDesc.color = colMuted;
+                hDesc.resizeTextForBestFit = true;
+                hDesc.resizeTextMinSize = 11;
+                hDesc.resizeTextMaxSize = 13;
+            }
+            else
+            {
+                // 竖屏角色紧凑名牌胶囊
+                var pTag = MakeImage("preserved-ui__stat_field", pageRoot, new Vector2(0.5f, 0.5f), new Vector2(0, 62), new Vector2(540, 46), true);
+                var pTagLbl = MakeLabel(activeHeroRow.name + "  ·  " + weaponLine.Replace("主修：", "") + "  ·  道伴：" + petName,
+                    pTag.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(506, 32), 15);
+                pTagLbl.color = colInk;
+                pTagLbl.fontStyle = FontStyle.Bold;
+                pTagLbl.resizeTextForBestFit = true;
+                pTagLbl.resizeTextMinSize = 12;
+                pTagLbl.resizeTextMaxSize = 15;
+            }
+
+            // 横屏开黑组队态：5 人开黑席位条浮现于英雄坞正上方（不遮庭院、替代底部丑陋长条）
+            if (!portrait && activeRoom != null)
+            {
+                var sqBar = MakeImage("preserved-ui__card_paper", pageRoot, new Vector2(0f, 0f), new Vector2(540, 222), new Vector2(860, 78), true);
+                int maxSlots = Mathf.Clamp(activeRoom.maxPlayers, 2, 5);
+                float slotW = 156f;
+                float slotStep = 164f;
+                for (int s = 0; s < maxSlots; s++)
+                {
+                    bool hasMember = activeRoom.members != null && s < activeRoom.members.Length && activeRoom.members[s] != null;
+                    float sx = (s - (maxSlots - 1) * 0.5f) * slotStep;
+                    var slotCard = MakeImage(hasMember ? "preserved-ui__stat_field" : "preserved-ui__card_normal",
+                        sqBar.transform, new Vector2(0.5f, 0.5f), new Vector2(sx, 0), new Vector2(slotW, 56), true);
+                    if (hasMember)
+                    {
+                        var mem = activeRoom.members[s];
+                        string memHero = IsValidHeroId(mem.heroId) ? mem.heroId : "hero_daotong";
+                        MakeImage(ArtCatalog.Actor(memHero).staticArt, slotCard.transform, new Vector2(0f, 0.5f), new Vector2(24, 0), new Vector2(36, 36), false);
+                        bool memHost = !string.IsNullOrEmpty(activeRoom.hostPlayerId) && mem.playerId == activeRoom.hostPlayerId;
+                        var mName = MakeLabel(mem.nickname, slotCard.transform, new Vector2(0f, 0.5f), new Vector2(96, 10), new Vector2(104, 22), 13);
+                        mName.alignment = TextAnchor.MiddleLeft;
+                        mName.fontStyle = FontStyle.Bold;
+                        mName.color = colInk;
+                        mName.resizeTextForBestFit = true;
+                        mName.resizeTextMinSize = 10;
+                        mName.resizeTextMaxSize = 13;
+                        var mRole = MakeLabel((memHost ? "房主 · " : "") + ArtCatalog.Actor(memHero).name, slotCard.transform, new Vector2(0f, 0.5f), new Vector2(96, -11), new Vector2(104, 18), 11);
+                        mRole.alignment = TextAnchor.MiddleLeft;
+                        mRole.color = memHost ? colGoldDark : colMuted;
+                        mRole.resizeTextForBestFit = true;
+                        mRole.resizeTextMinSize = 10;
+                        mRole.resizeTextMaxSize = 11;
+                    }
+                    else
+                    {
+                        slotCard.raycastTarget = true;
+                        var invBtn = slotCard.gameObject.AddComponent<Button>();
+                        invBtn.targetGraphic = slotCard;
+                        invBtn.onClick.AddListener(() =>
+                        {
+                            audioManager?.PlayUiClick();
+                            platform.InviteFriend(activeRoom.roomCode, "来《一符镇万妖》一起开黑镇妖！", (_, msg) => { SetBanner(msg); ShowLobbyPage(); });
+                        });
+                        MakeImage("preserved-ui__add_round", slotCard.transform, new Vector2(0f, 0.5f), new Vector2(24, 0), new Vector2(30, 30), false);
+                        var invLbl = MakeLabel("邀请道友\n空位 " + (s + 1) + "/" + maxSlots, slotCard.transform, new Vector2(0f, 0.5f), new Vector2(96, 0), new Vector2(100, 38), 12);
+                        invLbl.alignment = TextAnchor.MiddleLeft;
+                        invLbl.color = colMuted;
+                    }
+                }
+            }
+
+            // 紧凑 5 英雄头像切换坞（替代占满中屏的 5 张大卡）
             string[] heroes = { "hero_daotong", "hero_lingyi", "hero_leixiu", "hero_huofu", "hero_jianxia" };
-            float cardStep = portrait ? 196f : 292f;
-            float cardW = portrait ? 184f : 268f;
-            float cardH = portrait ? 246f : 282f;
-            float artSize = portrait ? 132f : 188f;
+            var heroDock = MakeImage("preserved-ui__card_paper", pageRoot,
+                portrait ? new Vector2(0.5f, 0.5f) : new Vector2(0f, 0f),
+                portrait ? new Vector2(0, -34) : new Vector2(540, 108),
+                portrait ? new Vector2(944, 138) : new Vector2(582, 134), true);
+            float hChipW = portrait ? 172f : 102f;
+            float hChipH = portrait ? 114f : 112f;
+            float hStep = portrait ? 182f : 110f;
+            float hArtSz = portrait ? 70f : 68f;
             for (int i = 0; i < heroes.Length; i++)
             {
                 string hid = heroes[i];
                 var row = ArtCatalog.Actor(hid);
-                var card = MakeImage(selectedHeroId == hid ? "preserved-ui__card_selected" : "preserved-ui__card_normal",
-                    pageRoot, new Vector2(0.5f, 0.5f), new Vector2((i - 2f) * cardStep, 48), new Vector2(cardW, cardH), true);
-                card.raycastTarget = true;
-                var btn = card.gameObject.AddComponent<Button>();
-                btn.targetGraphic = card;
-                btn.onClick.AddListener(() => { selectedHeroId = hid; ShowLobbyPage(); });
-                MakeImage(row.staticArt, card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(artSize, artSize), false);
-                var heroLbl = MakeLabel(row.name + (selectedHeroId == hid ? " · 出战" : ""), card.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -108), new Vector2(cardW - 22f, 44), portrait ? 18 : 22);
-                heroLbl.resizeTextForBestFit = true;
-                heroLbl.resizeTextMinSize = 14;
-                heroLbl.resizeTextMaxSize = portrait ? 18 : 22;
-                if (selectedHeroId == hid) heroLbl.color = new Color(0.99f, 0.96f, 0.85f);
+                bool isSel = selectedHeroId == hid;
+                var chip = MakeImage(isSel ? "preserved-ui__card_selected" : "preserved-ui__card_normal",
+                    heroDock.transform, new Vector2(0.5f, 0.5f), new Vector2((i - 2f) * hStep, 0), new Vector2(hChipW, hChipH), true);
+                chip.raycastTarget = true;
+                var btn = chip.gameObject.AddComponent<Button>();
+                btn.targetGraphic = chip;
+                btn.onClick.AddListener(() => { audioManager?.PlayUiClick(); selectedHeroId = hid; ShowLobbyPage(); });
+                MakeImage(row.staticArt, chip.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 14), new Vector2(hArtSz, hArtSz), false);
+                var lbl = MakeLabel(row.name, chip.transform, new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(hChipW - 12f, 24), portrait ? 16 : 14);
+                lbl.color = isSel ? colOnJade : colInk;
+                lbl.fontStyle = isSel ? FontStyle.Bold : FontStyle.Normal;
+                lbl.resizeTextForBestFit = true;
+                lbl.resizeTextMinSize = 11;
+                lbl.resizeTextMaxSize = portrait ? 16 : 14;
             }
 
-            // 免费道家阵法 / 免费 PvE 炼器台 / 本周零加肝轮换 / 一键快速匹配（横竖屏自适应零重叠）
-            string formLabel = "阵法：" + FormationNames[selectedFormationIdx % FormationNames.Length];
-            int essenceVal = loginState != null && loginState.profile != null ? loginState.profile.forgeEssence : 0;
-            string forgeLabel = "免费炼器台(灵粹" + essenceVal + ")";
-            string rotModeLabel = rotationState != null ? ("本周轮换：" + ModeLabel(rotationState.featuredMode)) : "本周轮换：万法同源";
-            string mmLabel = matchmakingQueued ? (!string.IsNullOrEmpty(matchmakingStatusText) ? matchmakingStatusText : "匹配中…点击取消") : "一键快速匹配";
-            if (portrait)
+            // 左下/底部极简良心承诺微标
+            var microBg = MakeRect("AntiWorkMicroTag", pageRoot,
+                portrait ? new Vector2(0.5f, 0f) : new Vector2(0f, 0f),
+                portrait ? new Vector2(0, 26) : new Vector2(236, 26),
+                new Vector2(portrait ? 460 : 390, 28));
+            microBg.gameObject.AddComponent<Image>().color = new Color(0.09f, 0.23f, 0.18f, 0.72f);
+            var microLbl = MakeLabel("无体力限制  ·  0 付费数值  ·  随时开黑随时停", microBg, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(portrait ? 440 : 374, 24), 12);
+            microLbl.color = colOnJade;
+
+            // 4. 焦点主行动指令卡（横屏靠右悬停 564×738 / 竖屏贴底拇指热区 1008×700）
+            var cmdPanel = MakeImage("preserved-ui__panel_main", pageRoot,
+                portrait ? new Vector2(0.5f, 0f) : new Vector2(1f, 0.5f),
+                portrait ? new Vector2(0, 410) : new Vector2(-326, -34),
+                portrait ? new Vector2(1008, 704) : new Vector2(564, 738), true);
+            float innerW = portrait ? 904f : 476f;
+            float halfW = (innerW - 16f) * 0.5f;
+
+            if (activeRoom != null)
             {
-                MakeButton(formLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-250, 514), new Vector2(460, 52), CycleFormation, true);
-                MakeButton(forgeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(250, 514), new Vector2(460, 52), ShowForgeModal, true);
-                MakeButton(rotModeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-250, 452), new Vector2(460, 52), StartFeaturedRotation, false);
-                MakeButton(mmLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(250, 452), new Vector2(460, 52), () => ToggleQuickMatchQueue("coop"), !matchmakingQueued);
+                BuildSquadCommandCard(cmdPanel.transform, innerW, halfW, portrait, colInk, colMuted, colOnJade, colGoldLight, colGoldDark);
             }
             else
             {
-                MakeButton(formLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-545, 386), new Vector2(300, 52), CycleFormation, true);
-                MakeButton(forgeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(-190, 386), new Vector2(340, 52), ShowForgeModal, true);
-                MakeButton(rotModeLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(185, 386), new Vector2(350, 52), StartFeaturedRotation, false);
-                MakeButton(mmLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(550, 386), new Vector2(320, 52), () => ToggleQuickMatchQueue("coop"), !matchmakingQueued);
+                BuildDefaultCommandCard(cmdPanel.transform, innerW, halfW, portrait, colInk, colMuted, colOnJade, colGoldDark, colJade);
             }
 
-            // 房间词缀 + 1v1 好友演武 + 镇妖斗法 5v5（紧凑排布于 ±720px 内，横屏/方屏均不裁边；竖屏独立成行）
-            float affixStep = portrait ? 340f : 276f;
-            float affixW = portrait ? 316f : 262f;
-            MakeButton(HasAffix("affix_festive_bounty") ? "词缀：招财灯会 ✓" : "词缀：招财灯会",
-                pageRoot, new Vector2(0.5f, 0f), new Vector2(-affixStep, 322), new Vector2(affixW, 54), () => ToggleAffix("affix_festive_bounty"), !HasAffix("affix_festive_bounty"));
-            MakeButton(HasAffix("affix_swift_wind") ? "词缀：乘风御剑 ✓" : "词缀：乘风御剑",
-                pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 322), new Vector2(affixW, 54), () => ToggleAffix("affix_swift_wind"), !HasAffix("affix_swift_wind"));
-            MakeButton(HasAffix("affix_boss_rush") ? "词缀：万妖来朝 ✓" : "词缀：万妖来朝",
-                pageRoot, new Vector2(0.5f, 0f), new Vector2(affixStep, 322), new Vector2(affixW, 54), () => ToggleAffix("affix_boss_rush"), !HasAffix("affix_boss_rush"));
+            // 面板底部分割线 + 5 圆章系统功能坞（严格承袭 01-main.webp 道家圆章美学）
+            float divY = portrait ? -144f : -154f;
+            var divRect = MakeRect("CommandDivider", cmdPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0, divY), new Vector2(innerW, 2));
+            divRect.gameObject.AddComponent<Image>().color = new Color(0.78f, 0.65f, 0.42f, 0.45f);
 
-            Vector2 duelPos = portrait ? new Vector2(-235, 390) : new Vector2(-560, 322);
-            Vector2 doufaPos = portrait ? new Vector2(235, 390) : new Vector2(560, 322);
-            MakeButton("1v1 好友演武", pageRoot, new Vector2(0.5f, 0f), duelPos, new Vector2(244, 54), () => StartQuickMatch("duel_1v1"), true);
-            MakeButton("镇妖斗法 5v5", pageRoot, new Vector2(0.5f, 0f), doufaPos, new Vector2(244, 54), () => StartQuickMatch("doufa"), true);
+            bool showVoluntary = loginState != null && YifuMonetizationGuard.ShouldShowVoluntaryRewardEntry(
+                loginState.monetizationPolicy, platform.SupportsVoluntaryRewardedAds, loginState.profile.hasPermanentAdFree);
+            BuildLobbyFeatureDock(cmdPanel.transform, innerW, portrait ? -238f : -246f, essenceVal, showVoluntary, colInk, colOnJade);
 
-            // 核心多人与商业化入口按钮
-            MakeButton("单人秒开镇妖", pageRoot, new Vector2(0.5f, 0f), new Vector2(-580, 232), new Vector2(276, 68), () => StartQuickMatch("solo"), false);
-            MakeButton("创建开黑房间", pageRoot, new Vector2(0.5f, 0f), new Vector2(-290, 232), new Vector2(276, 68), () => StartQuickMatch("coop"), false);
-            MakeButton("公开开黑房", pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 232), new Vector2(276, 68), OpenRoomListPage, true);
-            MakeButton("良心外观商城", pageRoot, new Vector2(0.5f, 0f), new Vector2(290, 232), new Vector2(276, 68), OpenShopPage, true);
-            MakeButton("永不过期战令", pageRoot, new Vector2(0.5f, 0f), new Vector2(580, 232), new Vector2(276, 68), OpenTravelPassPage, true);
+            UnifiedInputController.FocusFirstSelectable(pageRoot);
+        }
 
-            // 房码输入直连开黑条
-            var codeField = MakeInputField("输入好友6位房码…", joinRoomCodeInput, pageRoot, new Vector2(0.5f, 0f), new Vector2(-150, 152), new Vector2(340, 56));
-            codeField.onValueChanged.AddListener(v => joinRoomCodeInput = (v ?? "").Trim().ToUpperInvariant());
-            MakeButton("房码加入开黑", pageRoot, new Vector2(0.5f, 0f), new Vector2(180, 152), new Vector2(280, 60), () => JoinRoomByCode(joinRoomCodeInput), false);
-
-            // 若当前已创建/加入房间，展示房码、队员名单、全队共享主题横幅、全队同乐礼炮与一键发车
-            if (activeRoom != null)
+        private void BuildDefaultCommandCard(Transform parent, float innerW, float halfW, bool portrait, Color colInk, Color colMuted, Color colOnJade, Color colGoldDark, Color colJade)
+        {
+            // 顶部标题与轻松节奏徽章（横屏显示，竖屏保持紧凑高度直接上模式卡）
+            float modeY = portrait ? 256f : 238f;
+            if (!portrait)
             {
-                Vector2 firePos = portrait ? new Vector2(-250, 574) : new Vector2(-515, 152);
-                Vector2 claimPos = portrait ? new Vector2(250, 574) : new Vector2(515, 152);
-                Vector2 celSize = portrait ? new Vector2(460, 50) : new Vector2(316, 56);
-                MakeButton("放招财礼炮(请全队)", pageRoot, new Vector2(0.5f, 0f), firePos, celSize, () => CastCelebrationInActiveRoom("celebration_firework"), true);
+                var hdr = MakeLabel("山门启程", parent, new Vector2(0.5f, 0.5f), new Vector2(-innerW * 0.5f + 78f, 304f), new Vector2(156, 40), 28);
+                hdr.alignment = TextAnchor.MiddleLeft;
+                hdr.fontStyle = FontStyle.Bold;
+                hdr.color = colInk;
 
-                var claimableCel = FindClaimableCelebration(activeRoom);
-                if (claimableCel != null)
-                {
-                    string celId = claimableCel.celebrationId;
-                    MakeButton("沾喜气 +" + claimableCel.rewardCoins + "灵币(" + claimableCel.casterNickname + ")", pageRoot, new Vector2(0.5f, 0f), claimPos, celSize, () => ClaimRoomCelebrationFromBar(celId), false);
-                }
-                else
-                {
-                    MakeButton("摆仙茶席(全队+70币)", pageRoot, new Vector2(0.5f, 0f), claimPos, celSize, () => CastCelebrationInActiveRoom("celebration_tea_feast"), true);
-                }
+                var calmPill = MakeImage("preserved-ui__stat_field", parent, new Vector2(0.5f, 0.5f), new Vector2(innerW * 0.5f - 108f, 304f), new Vector2(216, 32), true);
+                var calmLbl = MakeLabel("单局 6~10 分钟 · 随时撤离", calmPill.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(198, 24), 12);
+                calmLbl.color = colJade;
+                calmLbl.fontStyle = FontStyle.Bold;
+            }
 
-                var roomBar = MakeImage("preserved-ui__section_plate", pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 64), new Vector2(1380, 92), true);
+            // 3 模式切换卡（替代原散落两行的 6 个模式按钮）
+            string featuredMode = rotationState != null && !string.IsNullOrEmpty(rotationState.featuredMode) ? rotationState.featuredMode : "skill_clone";
+            string featuredName = ModeLabel(featuredMode);
+            string[] tabIds = { "coop", "rotation", "pvp" };
+            string[] tabTitles = { "镇妖合作", "本周轮换", "演武斗法" };
+            string[] tabSubs = { "1~5人 · 经典", featuredName, "1v1 / 5v5 对抗" };
+            float tabW = (innerW - 20f) / 3f;
+            float tabStep = tabW + 10f;
+            for (int i = 0; i < 3; i++)
+            {
+                string tid = tabIds[i];
+                bool sel = selectedLobbyTab == tid;
+                var tab = MakeImage(sel ? "preserved-ui__card_selected" : "preserved-ui__card_normal",
+                    parent, new Vector2(0.5f, 0.5f), new Vector2((i - 1) * tabStep, modeY), new Vector2(tabW, 66), true);
+                tab.raycastTarget = true;
+                var tBtn = tab.gameObject.AddComponent<Button>();
+                tBtn.targetGraphic = tab;
+                tBtn.onClick.AddListener(() => { audioManager?.PlayUiClick(); selectedLobbyTab = tid; ShowLobbyPage(); });
+                var tMain = MakeLabel(tabTitles[i], tab.transform, new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(tabW - 14f, 26), 17);
+                tMain.fontStyle = FontStyle.Bold;
+                tMain.color = sel ? colOnJade : colInk;
+                var tSub = MakeLabel(tabSubs[i], tab.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -14), new Vector2(tabW - 14f, 20), 12);
+                tSub.color = sel ? new Color(0.96f, 0.85f, 0.55f) : colMuted;
+                tSub.resizeTextForBestFit = true;
+                tSub.resizeTextMinSize = 10;
+                tSub.resizeTextMaxSize = 12;
+            }
+
+            // 模式简介卡
+            float descY = portrait ? 166f : 146f;
+            var descBox = MakeImage("preserved-ui__card_paper", parent, new Vector2(0.5f, 0.5f), new Vector2(0, descY), new Vector2(innerW, portrait ? 80 : 92), true);
+            string descTitle;
+            string descBody;
+            if (selectedLobbyTab == "rotation")
+            {
+                string weekAff = rotationState != null && !string.IsNullOrEmpty(rotationState.weeklyAffixTitle) ? rotationState.weeklyAffixTitle : "五行周常词缀";
+                descTitle = "本周零加肝轮换 · " + featuredName + "（" + weekAff + "）";
+                descBody = featuredMode == "guard_furnace"
+                    ? "1~5 人守护聚宝招财炉坚持 180 秒，拾取元宝自动修炉，共享常规奖励池不加肝。"
+                    : (featuredMode == "polarity_doufa"
+                        ? "2v2~5v5 阴阳极每 25 秒切换 +40% 爆发，公平预设拉平 0 养成差。"
+                        : "全员锁定同 1 把轮换法宝畅爽刷怪，公平预设拉平 0 养成差，随时可撤离。");
+            }
+            else if (selectedLobbyTab == "pvp")
+            {
+                descTitle = "轻对抗演武斗法 · 公平拉平（0 局外养成差）";
+                descBody = "1v1 好友演武（150s 选卡双停防偷杀）或 5v5 镇妖斗法（镜像战场竞速空投精英），输赢皆得永不过期战令经验。";
+            }
+            else
+            {
+                descTitle = "镇妖合作 · 五大春节首领 + 局内法宝升品";
+                descBody = "自由单刷或 2~5 人开黑，免费阵法全队共享，\n倒地可互救，无体力限制、随时可撤离结算。";
+            }
+            var dTitleLbl = MakeLabel(descTitle, descBox.transform, new Vector2(0.5f, 1f), new Vector2(0, -24), new Vector2(innerW - 36f, 26), 15);
+            dTitleLbl.alignment = TextAnchor.MiddleLeft;
+            dTitleLbl.fontStyle = FontStyle.Bold;
+            dTitleLbl.color = colInk;
+            dTitleLbl.resizeTextForBestFit = true;
+            dTitleLbl.resizeTextMinSize = 12;
+            dTitleLbl.resizeTextMaxSize = 15;
+            var dBodyLbl = MakeLabel(descBody, descBox.transform, new Vector2(0.5f, 0f), new Vector2(0, portrait ? 26 : 32), new Vector2(innerW - 36f, portrait ? 38 : 48), 13);
+            dBodyLbl.alignment = TextAnchor.MiddleLeft;
+            dBodyLbl.color = colMuted;
+            dBodyLbl.resizeTextForBestFit = true;
+            dBodyLbl.resizeTextMinSize = 11;
+            dBodyLbl.resizeTextMaxSize = 13;
+
+            // 战前轻配置双胶囊：阵法一键切 + 词缀浮层入口
+            float prepY = portrait ? 88f : 64f;
+            BuildPrepRow(parent, halfW, prepY, colInk, colGoldDark);
+
+            // 唯一焦点主按钮 + 下方双次行动按钮
+            float priY = portrait ? 8f : -16f;
+            float secY = portrait ? -76f : -100f;
+            string mmLabel = matchmakingQueued ? (!string.IsNullOrEmpty(matchmakingStatusText) ? matchmakingStatusText : "匹配中…点击取消") : "一键快速匹配";
+            if (selectedLobbyTab == "rotation")
+            {
+                MakeButton("立即挑战 · " + featuredName, parent, new Vector2(0.5f, 0.5f), new Vector2(0, priY), new Vector2(innerW, 74), StartFeaturedRotation, false);
+                MakeButton("单人秒开镇妖", parent, new Vector2(0.5f, 0.5f), new Vector2(-(halfW * 0.5f + 8f), secY), new Vector2(halfW, 56), () => StartQuickMatch("solo"), true);
+                MakeButton("好友开黑 / 房码", parent, new Vector2(0.5f, 0.5f), new Vector2(halfW * 0.5f + 8f, secY), new Vector2(halfW, 56), ShowPartyRoomModal, true);
+            }
+            else if (selectedLobbyTab == "pvp")
+            {
+                MakeButton("镇妖斗法 5v5", parent, new Vector2(0.5f, 0.5f), new Vector2(0, priY), new Vector2(innerW, 74), () => StartQuickMatch("doufa"), false);
+                MakeButton("1v1 好友演武", parent, new Vector2(0.5f, 0.5f), new Vector2(-(halfW * 0.5f + 8f), secY), new Vector2(halfW, 56), () => StartQuickMatch("duel_1v1"), true);
+                MakeButton("好友开黑 / 房码", parent, new Vector2(0.5f, 0.5f), new Vector2(halfW * 0.5f + 8f, secY), new Vector2(halfW, 56), ShowPartyRoomModal, true);
+            }
+            else
+            {
+                MakeButton(mmLabel, parent, new Vector2(0.5f, 0.5f), new Vector2(0, priY), new Vector2(innerW, 74), () => ToggleQuickMatchQueue("coop"), matchmakingQueued);
+                MakeButton("单人秒开镇妖", parent, new Vector2(0.5f, 0.5f), new Vector2(-(halfW * 0.5f + 8f), secY), new Vector2(halfW, 56), () => StartQuickMatch("solo"), true);
+                MakeButton("好友开黑 / 房码", parent, new Vector2(0.5f, 0.5f), new Vector2(halfW * 0.5f + 8f, secY), new Vector2(halfW, 56), ShowPartyRoomModal, true);
+            }
+        }
+
+        private void BuildSquadCommandCard(Transform parent, float innerW, float halfW, bool portrait, Color colInk, Color colMuted, Color colOnJade, Color colGoldLight, Color colGoldDark)
+        {
+            int memberCount = activeRoom.members != null ? activeRoom.members.Length : 1;
+            bool isHost = loginState == null || string.IsNullOrEmpty(activeRoom.hostPlayerId) || activeRoom.hostPlayerId == loginState.profile.playerId;
+
+            // 1. 深玉鎏金房码顶盒
+            float headerY = portrait ? 248f : 254f;
+            var roomBox = MakeImage("preserved-ui__section_plate", parent, new Vector2(0.5f, 0.5f), new Vector2(0, headerY), new Vector2(innerW, portrait ? 102 : 112), true);
+            var rMeta = MakeLabel(ModeLabel(activeRoom.mode) + "  ·  " + memberCount + "/" + activeRoom.maxPlayers + " 人就位",
+                roomBox.transform, new Vector2(0f, 1f), new Vector2(214, -26), new Vector2(290, 26), 15);
+            rMeta.alignment = TextAnchor.MiddleLeft;
+            rMeta.color = colOnJade;
+            rMeta.fontStyle = FontStyle.Bold;
+
+            var rCode = MakeLabel("房码  " + activeRoom.roomCode, roomBox.transform, new Vector2(0f, 0f), new Vector2(214, 32), new Vector2(290, 40), 26);
+            rCode.alignment = TextAnchor.MiddleLeft;
+            rCode.color = colGoldLight;
+            rCode.fontStyle = FontStyle.Bold;
+
+            MakeButton("复制房码", roomBox.transform, new Vector2(1f, 0.5f), new Vector2(-196, 0), new Vector2(128, 42), () =>
+            {
+                GUIUtility.systemCopyBuffer = activeRoom.roomCode;
+                SetBanner("已复制开黑房码：" + activeRoom.roomCode + "，发给好友即可一键入队！");
+                ShowLobbyPage();
+            }, true);
+            MakeButton("退出", roomBox.transform, new Vector2(1f, 0.5f), new Vector2(-84, 0), new Vector2(88, 42), () =>
+            {
+                activeRoom = null;
+                SetBanner("已离开房间，返回山门大厅");
+                ShowLobbyPage();
+            }, true);
+
+            // 2. 竖屏队员概览 / 全队同乐礼炮与仙茶席条（保留全量庆祝玩法）
+            float celY = portrait ? 156f : 154f;
+            if (portrait)
+            {
                 string membersDesc = "";
                 if (activeRoom.members != null)
                 {
@@ -907,41 +1327,396 @@ namespace YifuGame.Game
                         membersDesc += activeRoom.members[m].nickname;
                     }
                 }
-                string sharer = !string.IsNullOrEmpty(activeRoom.sharedByNickname) ? activeRoom.sharedByNickname : activeRoom.sharedByPlayerId;
-                string dlcTag = !string.IsNullOrEmpty(activeRoom.sharedDlcId)
-                    ? (" · " + (!string.IsNullOrEmpty(activeRoom.sharedDlcByNickname) ? activeRoom.sharedDlcByNickname : "房主") + "共享DLC")
-                    : "";
-                string themeName = activeRoom.sharedRoomThemeId == "theme_immortal_tea_pavilion" ? "聚宝仙茶庭院" : "招财灯会";
-                string themeDesc = string.IsNullOrEmpty(activeRoom.sharedByPlayerId)
-                    ? ("队员：" + membersDesc + dlcTag)
-                    : ("由 " + sharer + " 请全队赏景【" + themeName + "】" + dlcTag + " · 队员：" + membersDesc);
-                MakeLabel("房间码：" + activeRoom.roomCode + "  |  " + ModeLabel(activeRoom.mode) + "  |  人数：" + (activeRoom.members != null ? activeRoom.members.Length : 1) + "/" + activeRoom.maxPlayers + "\n" + themeDesc,
-                    roomBar.transform, new Vector2(0.5f, 0.5f), new Vector2(-280, 0), new Vector2(700, 82), 18);
-                if (!string.IsNullOrEmpty(activeRoom.sharedByPlayerId))
-                {
-                    MakeButton("同款主题", roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-575, 0), new Vector2(130, 56), () =>
-                    {
-                        SendFunnelEvent("room_shared_theme_preview", activeRoom.sharedRoomThemeId);
-                        OpenShopWithCategory("social");
-                    }, true);
-                }
-                MakeButton("刷新队伍", roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-430, 0), new Vector2(140, 58), RefreshActiveRoom);
-                MakeButton("邀请好友", roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-270, 0), new Vector2(150, 58), () =>
-                {
-                    platform.InviteFriend(activeRoom.roomCode, "来《一符镇万妖》一起开黑镇妖！", (_, msg) => { SetBanner(msg); ShowLobbyPage(); });
-                });
-                bool isHost = loginState == null || string.IsNullOrEmpty(activeRoom.hostPlayerId) || activeRoom.hostPlayerId == loginState.profile.playerId;
-                string startLabel = activeRoom.status == "in_battle" ? "进入战斗" : (isHost ? "立即开战" : "等待房主开战");
-                MakeButton(startLabel, roomBar.transform, new Vector2(1f, 0.5f), new Vector2(-95, 0), new Vector2(165, 58), LaunchRoomIntoBattle, !isHost && activeRoom.status != "in_battle");
+                var mLine = MakeLabel("队员：" + membersDesc, parent, new Vector2(0.5f, 0.5f), new Vector2(0, 184), new Vector2(innerW - 12f, 26), 14);
+                mLine.color = colMuted;
+                mLine.resizeTextForBestFit = true;
+                mLine.resizeTextMinSize = 11;
+                mLine.resizeTextMaxSize = 14;
+                celY = 142f;
             }
-            else if (loginState != null && YifuMonetizationGuard.ShouldShowVoluntaryRewardEntry(
-                loginState.monetizationPolicy, platform.SupportsVoluntaryRewardedAds, loginState.profile.hasPermanentAdFree))
+            MakeButton("放招财礼炮(请全队)", parent, new Vector2(0.5f, 0.5f), new Vector2(-(halfW * 0.5f + 8f), celY), new Vector2(halfW, 50), () => CastCelebrationInActiveRoom("celebration_firework"), true);
+            var claimableCel = FindClaimableCelebration(activeRoom);
+            if (claimableCel != null)
             {
-                string adLabel = loginState.profile.hasPermanentAdFree ? "免广告特权 · 直领招财礼袋" : "自愿观影 · 领招财灵币（纯外观）";
-                MakeButton(adLabel, pageRoot, new Vector2(0.5f, 0f), new Vector2(0, 66), new Vector2(460, 64), ClaimVoluntaryReward);
+                string celId = claimableCel.celebrationId;
+                MakeButton("沾喜气 +" + claimableCel.rewardCoins + "币(" + claimableCel.casterNickname + ")", parent, new Vector2(0.5f, 0.5f),
+                    new Vector2(halfW * 0.5f + 8f, celY), new Vector2(halfW, 50), () => ClaimRoomCelebrationFromBar(celId), false);
+            }
+            else
+            {
+                MakeButton("摆仙茶席(全队+70币)", parent, new Vector2(0.5f, 0.5f), new Vector2(halfW * 0.5f + 8f, celY), new Vector2(halfW, 50), () => CastCelebrationInActiveRoom("celebration_tea_feast"), true);
             }
 
-            UnifiedInputController.FocusFirstSelectable(pageRoot);
+            // 3. 战前阵法与词缀双芯片
+            BuildPrepRow(parent, halfW, portrait ? 78f : 76f, colInk, colGoldDark);
+
+            // 4. 房主立即开战主按钮 + 邀请好友 / 刷新队伍双次钮
+            string startLabel = activeRoom.status == "in_battle"
+                ? "进入战斗"
+                : (isHost ? ("立即开战 (" + memberCount + "/" + activeRoom.maxPlayers + ")") : "等待房主开战");
+            MakeButton(startLabel, parent, new Vector2(0.5f, 0.5f), new Vector2(0, portrait ? 2f : -6f), new Vector2(innerW, 74), LaunchRoomIntoBattle, !isHost && activeRoom.status != "in_battle");
+
+            float secY = portrait ? -78f : -94f;
+            MakeButton("邀请好友", parent, new Vector2(0.5f, 0.5f), new Vector2(-(halfW * 0.5f + 8f), secY), new Vector2(halfW, 56), () =>
+            {
+                platform.InviteFriend(activeRoom.roomCode, "来《一符镇万妖》一起开黑镇妖！", (_, msg) => { SetBanner(msg); ShowLobbyPage(); });
+            }, true);
+            MakeButton("刷新队伍", parent, new Vector2(0.5f, 0.5f), new Vector2(halfW * 0.5f + 8f, secY), new Vector2(halfW, 56), RefreshActiveRoom, true);
+        }
+
+        private void BuildPrepRow(Transform parent, float halfW, float yPos, Color colInk, Color colGoldDark)
+        {
+            var formChip = MakeImage("preserved-ui__stat_field", parent, new Vector2(0.5f, 0.5f), new Vector2(-(halfW * 0.5f + 8f), yPos), new Vector2(halfW, 48), true);
+            formChip.raycastTarget = true;
+            var fBtn = formChip.gameObject.AddComponent<Button>();
+            fBtn.targetGraphic = formChip;
+            fBtn.onClick.AddListener(() => { audioManager?.PlayUiClick(); CycleFormation(); });
+            var fLbl = MakeLabel("阵法：" + GetShortFormationName(), formChip.transform, new Vector2(0f, 0.5f), new Vector2(halfW * 0.5f - 12f, 0), new Vector2(halfW - 44f, 32), 15);
+            fLbl.alignment = TextAnchor.MiddleLeft;
+            fLbl.color = colInk;
+            fLbl.fontStyle = FontStyle.Bold;
+            fLbl.resizeTextForBestFit = true;
+            fLbl.resizeTextMinSize = 12;
+            fLbl.resizeTextMaxSize = 15;
+            MakeImage("preserved-ui__dropdown_arrow", formChip.transform, new Vector2(1f, 0.5f), new Vector2(-20, 0), new Vector2(16, 12), false);
+
+            var affixChip = MakeImage("preserved-ui__stat_field", parent, new Vector2(0.5f, 0.5f), new Vector2(halfW * 0.5f + 8f, yPos), new Vector2(halfW, 48), true);
+            affixChip.raycastTarget = true;
+            var aBtn = affixChip.gameObject.AddComponent<Button>();
+            aBtn.targetGraphic = affixChip;
+            aBtn.onClick.AddListener(() => { audioManager?.PlayUiClick(); ShowAffixModal(); });
+            var aLbl = MakeLabel("词缀：" + GetAffixSummary(), affixChip.transform, new Vector2(0f, 0.5f), new Vector2(halfW * 0.5f - 12f, 0), new Vector2(halfW - 44f, 32), 15);
+            aLbl.alignment = TextAnchor.MiddleLeft;
+            aLbl.color = selectedAffixes.Count > 0 ? colGoldDark : colInk;
+            aLbl.fontStyle = FontStyle.Bold;
+            aLbl.resizeTextForBestFit = true;
+            aLbl.resizeTextMinSize = 12;
+            aLbl.resizeTextMaxSize = 15;
+            MakeImage("preserved-ui__dropdown_arrow", affixChip.transform, new Vector2(1f, 0.5f), new Vector2(-20, 0), new Vector2(16, 12), false);
+        }
+
+        private void BuildLobbyFeatureDock(Transform parent, float innerW, float yPos, int essenceVal, bool showVoluntary, Color colInk, Color colOnJade)
+        {
+            var entries = new List<(string label, string icon, string badge, UnityEngine.Events.UnityAction action)>
+            {
+                ("炼器台", "preserved-ui__badge_lotus", essenceVal > 0 ? essenceVal.ToString() : "", ShowForgeModal),
+                ("公开房", "preserved-ui__icon_pavilion", "", OpenRoomListPage),
+                ("外观商城", "preserved-ui__badge_compass", "", OpenShopPage),
+                ("永不战令", "preserved-ui__icon_scroll", "", OpenTravelPassPage)
+            };
+            if (showVoluntary)
+            {
+                string rewardTitle = (loginState != null && loginState.profile != null && loginState.profile.hasPermanentAdFree) ? "免广福礼" : "招财福礼";
+                entries.Add((rewardTitle, "preserved-ui__reward_coin_tile", "", ClaimVoluntaryReward));
+            }
+            int count = entries.Count;
+            float step = innerW / count;
+            for (int i = 0; i < count; i++)
+            {
+                var item = entries[i];
+                float x = (i - (count - 1) * 0.5f) * step;
+                var slot = MakeRect("Dock_" + item.label, parent, new Vector2(0.5f, 0.5f), new Vector2(x, yPos), new Vector2(88, 96));
+                var ring = MakeImage("preserved-ui__portrait_ring", slot, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(64, 64), false);
+                ring.raycastTarget = true;
+                var btn = ring.gameObject.AddComponent<Button>();
+                btn.targetGraphic = ring;
+                var captured = item.action;
+                btn.onClick.AddListener(() => { audioManager?.PlayUiClick(); captured?.Invoke(); });
+                MakeImage(item.icon, ring.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44, 44), false);
+                if (!string.IsNullOrEmpty(item.badge))
+                {
+                    var bRect = MakeRect("Badge", ring.transform, new Vector2(1f, 1f), new Vector2(-4, -8), new Vector2(34, 18));
+                    bRect.gameObject.AddComponent<Image>().color = new Color(0.79f, 0.23f, 0.17f, 0.96f);
+                    var bTxt = MakeLabel(item.badge, bRect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 16), 11);
+                    bTxt.color = colOnJade;
+                    bTxt.fontStyle = FontStyle.Bold;
+                }
+                var lbl = MakeLabel(item.label, slot, new Vector2(0.5f, 0f), new Vector2(0, 14), new Vector2(88, 24), 14);
+                lbl.color = colInk;
+                lbl.fontStyle = FontStyle.Bold;
+            }
+        }
+
+        private void ShowAffixModal()
+        {
+            BeginModal("AffixModal", "affix", new Vector2(780, 520));
+            var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780, 520), true);
+            var titlePlate = MakeImage("preserved-ui__title_plate", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(380, 74), true);
+            var tTxt = MakeLabel("局内房间词缀（最多选 2 项）", titlePlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(320, 40), 22);
+            tTxt.color = new Color(0.99f, 0.96f, 0.86f);
+
+            var affixes = new (string id, string title, string desc)[]
+            {
+                ("affix_festive_bounty", "招财灯会", "局内招财灵币掉落与节日欢庆氛围提升（纯外观奖励）"),
+                ("affix_swift_wind", "乘风御剑", "全队移动与节奏更轻快，适合快节奏爽刷"),
+                ("affix_boss_rush", "万妖来朝", "妖魔与首领攻势更猛烈，适合开黑小队配合挑战")
+            };
+            for (int i = 0; i < affixes.Length; i++)
+            {
+                var af = affixes[i];
+                bool on = HasAffix(af.id);
+                var row = MakeImage(on ? "preserved-ui__card_selected" : "preserved-ui__card_paper",
+                    bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -138 - i * 96), new Vector2(676, 82), true);
+                row.raycastTarget = true;
+                var btn = row.gameObject.AddComponent<Button>();
+                btn.targetGraphic = row;
+                string capturedId = af.id;
+                btn.onClick.AddListener(() => { audioManager?.PlayUiClick(); ToggleAffix(capturedId); ShowAffixModal(); });
+                MakeImage(on ? "preserved-ui__checkbox_on" : "preserved-ui__checkbox_off", row.transform, new Vector2(0f, 0.5f), new Vector2(44, 0), new Vector2(36, 36), false);
+                var nm = MakeLabel(af.title + (on ? "  ✓ 已启用" : ""), row.transform, new Vector2(0f, 0.5f), new Vector2(360, 14), new Vector2(560, 28), 20);
+                nm.alignment = TextAnchor.MiddleLeft;
+                nm.fontStyle = FontStyle.Bold;
+                nm.color = on ? new Color(0.99f, 0.96f, 0.86f) : new Color(0.16f, 0.13f, 0.09f);
+                var ds = MakeLabel(af.desc, row.transform, new Vector2(0f, 0.5f), new Vector2(360, -16), new Vector2(560, 24), 14);
+                ds.alignment = TextAnchor.MiddleLeft;
+                ds.color = on ? new Color(0.95f, 0.88f, 0.68f) : new Color(0.42f, 0.36f, 0.28f);
+            }
+            MakeButton("确定", bg.transform, new Vector2(0.5f, 0f), new Vector2(0, 54), new Vector2(240, 56), ClearModal, false);
+            UnifiedInputController.FocusFirstSelectable(modalLayer);
+        }
+
+        private void ShowPartyRoomModal()
+        {
+            BeginModal("PartyRoomModal", "party", new Vector2(820, 540));
+            var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 540), true);
+            var titlePlate = MakeImage("preserved-ui__title_plate", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(380, 74), true);
+            var tTxt = MakeLabel("好友开黑 / 房码直连", titlePlate.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(320, 40), 23);
+            tTxt.color = new Color(0.99f, 0.96f, 0.86f);
+
+            MakeLabel("支持 1~5 人好友同队不撞角，任一队友持春节主题或 DLC 即全队免费共享",
+                bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -96), new Vector2(720, 36), 16);
+
+            // 创建开黑房间 & 公开房入口
+            MakeButton("创建开黑房间 (1~5人)", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(-176, 76), new Vector2(320, 66), () =>
+            {
+                ClearModal();
+                StartQuickMatch("coop");
+            }, false);
+            MakeButton("浏览公开开黑房", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(176, 76), new Vector2(320, 66), () =>
+            {
+                ClearModal();
+                OpenRoomListPage();
+            }, true);
+
+            // 6 位房码直连卡片
+            var codeCard = MakeImage("preserved-ui__card_paper", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -48), new Vector2(692, 134), true);
+            var cHint = MakeLabel("已有好友房间码？输入 6 位房码立即入队", codeCard.transform, new Vector2(0.5f, 1f), new Vector2(0, -28), new Vector2(620, 28), 16);
+            cHint.fontStyle = FontStyle.Bold;
+            var codeField = MakeInputField("输入好友6位房码…", joinRoomCodeInput, codeCard.transform, new Vector2(0.5f, 0f), new Vector2(-148, 48), new Vector2(344, 56));
+            codeField.onValueChanged.AddListener(v => joinRoomCodeInput = (v ?? "").Trim().ToUpperInvariant());
+            MakeButton("房码加入开黑", codeCard.transform, new Vector2(0.5f, 0f), new Vector2(182, 48), new Vector2(268, 58), () =>
+            {
+                ClearModal();
+                JoinRoomByCode(joinRoomCodeInput);
+            }, false);
+
+            MakeButton("返回大厅", bg.transform, new Vector2(0.5f, 0f), new Vector2(0, 54), new Vector2(220, 54), ClearModal, true);
+            UnifiedInputController.FocusFirstSelectable(modalLayer);
+        }
+
+        private void ShowPresetsModal()
+        {
+            if (loginState == null || loginState.profile == null)
+            {
+                SetBanner("尚未连接平台服，暂不可管理快捷预设");
+                ShowLobbyPage();
+                return;
+            }
+            var prof = loginState.profile;
+            int cap = prof.presetSlotCap > 0 ? prof.presetSlotCap : 2;
+            var list = prof.loadoutPresets ?? new LoadoutPresetDto[0];
+            BeginModal("PresetsModal", "presets", new Vector2(1040, 680));
+            var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1040, 680), true);
+            MakeLabel("开黑快捷方案预设（" + list.Length + "/" + cap + " 套 · 0 战斗数值轻便利）", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(880, 44), 24);
+            string curFormationId = FormationIds[selectedFormationIdx % FormationIds.Length];
+            string curHeroName = ArtCatalog.Actor(selectedHeroId).name;
+            MakeButton("保存当前配置（" + curHeroName + "）", bg.transform, new Vector2(0.5f, 1f), new Vector2(-170, -106), new Vector2(360, 48), () =>
+            {
+                string mode = string.IsNullOrEmpty(selectedLobbyTab) || selectedLobbyTab == "rotation" ? "coop" : selectedLobbyTab;
+                StartCoroutine(api.SaveLoadoutPreset(new SavePresetRequestDto
+                {
+                    playerId = prof.playerId,
+                    presetId = "",
+                    name = curHeroName + "·" + ModeLabel(mode),
+                    mode = mode,
+                    heroId = selectedHeroId,
+                    formationId = curFormationId,
+                    affixes = selectedAffixes.ToArray()
+                }, (resp, err) =>
+                {
+                    if (resp != null && resp.ok && resp.profile != null)
+                    {
+                        loginState.profile = resp.profile;
+                        SetBanner(resp.message);
+                    }
+                    else SetBanner("保存预设提示：" + err);
+                    ShowPresetsModal();
+                }));
+            });
+            if (!IsProfileOwned("preset_slot_expand"))
+            {
+                MakeButton("商城扩容至 5 套（¥6）", bg.transform, new Vector2(0.5f, 1f), new Vector2(210, -106), new Vector2(310, 48), () =>
+                {
+                    ClearModal();
+                    OpenShopWithCategory("pass_card");
+                }, true);
+            }
+
+            if (list.Length == 0)
+            {
+                MakeLabel("暂无已保存方案。选好出战道友、阵法与词缀后点上方按钮一键保存。", bg.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(840, 64), 20);
+            }
+            else
+            {
+                int showCount = Mathf.Min(list.Length, 5);
+                for (int i = 0; i < showCount; i++)
+                {
+                    var pr = list[i];
+                    var row = MakeImage("preserved-ui__list_row", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -182 - i * 82), new Vector2(920, 70), true);
+                    string hName = IsValidHeroId(pr.heroId) ? ArtCatalog.Actor(pr.heroId).name : pr.heroId;
+                    MakeLabel(pr.name + "  |  " + ModeLabel(pr.mode) + "  |  " + hName + "  |  阵法:" + pr.formationId,
+                        row.transform, new Vector2(0f, 0.5f), new Vector2(320, 0), new Vector2(580, 48), 16);
+                    var captured = pr;
+                    MakeButton("一键套用", row.transform, new Vector2(1f, 0.5f), new Vector2(-204, 0), new Vector2(138, 46), () =>
+                    {
+                        if (IsValidHeroId(captured.heroId)) selectedHeroId = captured.heroId;
+                        for (int f = 0; f < FormationIds.Length; f++)
+                            if (FormationIds[f] == captured.formationId) selectedFormationIdx = f;
+                        selectedAffixes.Clear();
+                        if (captured.affixes != null) selectedAffixes.AddRange(captured.affixes);
+                        if (!string.IsNullOrEmpty(captured.mode)) selectedLobbyTab = captured.mode;
+                        SetBanner("已一键切换至快捷方案【" + captured.name + "】");
+                        ClearModal();
+                        ShowLobbyPage();
+                    });
+                    MakeButton("删除", row.transform, new Vector2(1f, 0.5f), new Vector2(-72, 0), new Vector2(102, 46), () =>
+                    {
+                        StartCoroutine(api.DeleteLoadoutPreset(new DeletePresetRequestDto
+                        {
+                            playerId = prof.playerId,
+                            presetId = captured.presetId
+                        }, (resp, err) =>
+                        {
+                            if (resp != null && resp.ok && resp.profile != null)
+                            {
+                                loginState.profile = resp.profile;
+                                SetBanner(resp.message);
+                            }
+                            else SetBanner("删除预设失败：" + err);
+                            ShowPresetsModal();
+                        }));
+                    }, true);
+                }
+            }
+            MakeButton("返回大厅", bg.transform, new Vector2(0.5f, 0f), new Vector2(0, 48), new Vector2(220, 52), () => { ClearModal(); ShowLobbyPage(); }, true);
+            UnifiedInputController.FocusFirstSelectable(modalLayer);
+        }
+
+        private void ShowHighlightsModal()
+        {
+            if (loginState == null || loginState.profile == null)
+            {
+                SetBanner("尚未连接平台服，暂不可查看战绩收藏");
+                ShowLobbyPage();
+                return;
+            }
+            var prof = loginState.profile;
+            int cap = prof.highlightSlotCap > 0 ? prof.highlightSlotCap : 5;
+            var pinned = prof.pinnedHighlights ?? new MatchHighlightDto[0];
+            var recent = prof.recentMatches ?? new MatchHighlightDto[0];
+            BeginModal("HighlightsModal", "highlights", new Vector2(1100, 720));
+            var bg = MakeImage("preserved-ui__panel_main", modalLayer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100, 720), true);
+            MakeLabel("精彩战绩永久收藏阁（已收藏 " + pinned.Length + "/" + cap + " 席 · 0 数值纯纪念）", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(920, 44), 24);
+            if (!IsProfileOwned("highlight_vault_expand"))
+            {
+                MakeButton("扩容至 20 席（¥6）", bg.transform, new Vector2(1f, 1f), new Vector2(-148, -48), new Vector2(220, 46), () =>
+                {
+                    ClearModal();
+                    OpenShopWithCategory("pass_card");
+                }, true);
+            }
+
+            MakeLabel("已永久收藏（最多展示前 4 席）", bg.transform, new Vector2(0f, 1f), new Vector2(210, -104), new Vector2(360, 32), 17);
+            if (pinned.Length == 0)
+            {
+                MakeLabel("暂未收藏对局，完成对局后可在结算页或下方最近战绩一键收藏。", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -152), new Vector2(940, 40), 16);
+            }
+            else
+            {
+                for (int i = 0; i < pinned.Length && i < 4; i++)
+                {
+                    var h = pinned[i];
+                    var row = MakeImage("preserved-ui__list_row", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -152 - i * 62), new Vector2(980, 54), true);
+                    MakeLabel((h.isMvp ? "[MVP] " : "") + ModeLabel(h.mode) + " · " + h.result + " · 波次" + h.wavesCleared + " · 击杀" + h.kills + " · " + h.durationSec + "秒",
+                        row.transform, new Vector2(0f, 0.5f), new Vector2(360, 0), new Vector2(680, 38), 15);
+                    string mid = h.matchId;
+                    MakeButton("移出", row.transform, new Vector2(1f, 0.5f), new Vector2(-84, 0), new Vector2(124, 38), () =>
+                    {
+                        StartCoroutine(api.UnpinMatchHighlight(new UnpinHighlightRequestDto
+                        {
+                            playerId = prof.playerId,
+                            matchId = mid
+                        }, (resp, err) =>
+                        {
+                            if (resp != null && resp.ok && resp.profile != null)
+                            {
+                                loginState.profile = resp.profile;
+                                SetBanner(resp.message);
+                            }
+                            else SetBanner("移出失败：" + err);
+                            ShowHighlightsModal();
+                        }));
+                    }, true);
+                }
+            }
+
+            MakeLabel("最近对局记录（一键收入收藏阁）", bg.transform, new Vector2(0f, 1f), new Vector2(210, -408), new Vector2(360, 32), 17);
+            if (recent.Length == 0)
+            {
+                MakeLabel("暂无最近对局记录，完成一局镇妖或斗法后自动写入。", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -456), new Vector2(940, 40), 16);
+            }
+            else
+            {
+                for (int i = 0; i < recent.Length && i < 3; i++)
+                {
+                    var h = recent[i];
+                    var row = MakeImage("preserved-ui__list_row", bg.transform, new Vector2(0.5f, 1f), new Vector2(0, -456 - i * 62), new Vector2(980, 54), true);
+                    MakeLabel((h.isMvp ? "[MVP] " : "") + ModeLabel(h.mode) + " · " + h.result + " · 波次" + h.wavesCleared + " · 击杀" + h.kills + " · " + h.durationSec + "秒",
+                        row.transform, new Vector2(0f, 0.5f), new Vector2(360, 0), new Vector2(680, 38), 15);
+                    string mid = h.matchId;
+                    MakeButton("永久收藏", row.transform, new Vector2(1f, 0.5f), new Vector2(-94, 0), new Vector2(142, 38), () => PinHighlightByMatchId(mid, true));
+                }
+            }
+
+            MakeButton("返回大厅", bg.transform, new Vector2(0.5f, 0f), new Vector2(0, 42), new Vector2(220, 50), () => { ClearModal(); ShowLobbyPage(); }, true);
+            UnifiedInputController.FocusFirstSelectable(modalLayer);
+        }
+
+        private void PinHighlightByMatchId(string matchId, bool reopenModal)
+        {
+            if (loginState == null || loginState.profile == null || string.IsNullOrEmpty(matchId)) return;
+            StartCoroutine(api.PinMatchHighlight(new PinHighlightRequestDto
+            {
+                playerId = loginState.profile.playerId,
+                matchId = matchId
+            }, (resp, err) =>
+            {
+                if (resp != null && resp.ok && resp.profile != null)
+                {
+                    loginState.profile = resp.profile;
+                    SetBanner(resp.message);
+                }
+                else SetBanner("收藏战绩提示：" + err);
+                if (reopenModal) ShowHighlightsModal();
+            }));
+        }
+
+        private bool IsProfileOwned(string itemId)
+        {
+            if (loginState == null || loginState.profile == null || loginState.profile.ownedItemIds == null) return false;
+            for (int i = 0; i < loginState.profile.ownedItemIds.Length; i++)
+                if (loginState.profile.ownedItemIds[i] == itemId) return true;
+            return false;
         }
 
         private void OpenRoomListPage()
@@ -1308,10 +2083,10 @@ namespace YifuGame.Game
         private static bool MatchesShopCategory(CatalogItemDto item, string filter)
         {
             if (string.IsNullOrEmpty(filter) || filter == "all") return true;
-            if (filter == "pass_card") return item.category == "travel_pass" || item.category == "perm_ad_free_card" || item.category == "light_card";
+            if (filter == "pass_card") return item.category == "travel_pass" || item.category == "perm_ad_free_card" || item.category == "light_card" || item.category == "convenience";
             if (filter == "vfx_skin") return item.category == "vfx_skin";
             if (filter == "hero_skin") return item.category == "hero_skin";
-            if (filter == "social") return item.category == "pet_skin" || item.category == "taunt_banner" || item.category == "room_theme" || item.category == "bundle" || item.category == "dlc_pack" || item.category == "emote_pack" || item.category == "banner" || item.category == "mvp_pose" || item.category == "avatar_frame" || item.category == "formation_skin" || item.category == "card_frame" || item.category == "celebration";
+            if (filter == "social") return item.category == "pet_skin" || item.category == "taunt_banner" || item.category == "room_theme" || item.category == "bundle" || item.category == "dlc_pack" || item.category == "emote_pack" || item.category == "banner" || item.category == "mvp_pose" || item.category == "avatar_frame" || item.category == "formation_skin" || item.category == "card_frame" || item.category == "damage_style" || item.category == "settlement_seal" || item.category == "celebration";
             return true;
         }
 
@@ -1328,6 +2103,8 @@ namespace YifuGame.Game
                 case "room_theme": return p.equippedRoomThemeId == item.itemId;
                 case "formation_skin": return p.equippedFormationSkinId == item.itemId;
                 case "card_frame": return p.equippedCardFrameId == item.itemId;
+                case "damage_style": return p.equippedDamageStyleId == item.itemId;
+                case "settlement_seal": return p.equippedSealId == item.itemId;
                 default: return false;
             }
         }
@@ -1395,6 +2172,21 @@ namespace YifuGame.Game
                 }
             }
             return false;
+        }
+
+        private bool IsCosmeticActiveForSelf(string itemId, string category)
+        {
+            if (loginState == null || loginState.profile == null || string.IsNullOrEmpty(itemId)) return false;
+            if (IsTrialActive(itemId, out _)) return true;
+            var p = loginState.profile;
+            switch (category)
+            {
+                case "formation_skin": return p.equippedFormationSkinId == itemId;
+                case "card_frame": return p.equippedCardFrameId == itemId;
+                case "damage_style": return p.equippedDamageStyleId == itemId;
+                case "settlement_seal": return p.equippedSealId == itemId;
+                default: return false;
+            }
         }
 
         private RoomCelebrationDto FindClaimableCelebration(RoomViewDto room)
@@ -1519,6 +2311,41 @@ namespace YifuGame.Game
             }));
         }
 
+        private void ExtendItemTrialViaAd(CatalogItemDto item)
+        {
+            if (loginState == null || item == null) return;
+            platform.ShowVoluntaryRewardedAd("shop_trial_extend",
+                loginState.profile.hasPermanentAdFree,
+                loginState.monetizationPolicy.rewardedAdSlotEnabled,
+                adRes =>
+                {
+                    if (!adRes.rewarded)
+                    {
+                        SetBanner(adRes.message);
+                        OpenShopPage();
+                        return;
+                    }
+                    StartCoroutine(api.ClaimVoluntaryRewardedAd(new ClaimRewardedAdRequestDto
+                    {
+                        playerId = loginState.profile.playerId,
+                        platformId = platform.PlatformId,
+                        slotId = "shop_trial_extend",
+                        targetItemId = item.itemId,
+                        userInitiated = true
+                    }, (resp, err) =>
+                    {
+                        if (resp != null && resp.ok)
+                        {
+                            if (resp.profile != null) loginState.profile = resp.profile;
+                            SendFunnelEvent("ad_trial_extend_click", item.itemId);
+                            SetBanner(resp.message);
+                        }
+                        else SetBanner("续享试穿提示：" + err);
+                        OpenShopPage();
+                    }));
+                });
+        }
+
         private void RenderShopPage()
         {
             ResetPage(false);
@@ -1599,7 +2426,10 @@ namespace YifuGame.Game
                 descLbl.resizeTextMinSize = 11;
                 descLbl.resizeTextMaxSize = 14;
 
-                bool equippable = owned && (item.category == "hero_skin" || item.category == "vfx_skin" || item.category == "pet_skin" || item.category == "taunt_banner" || item.category == "room_theme" || item.category == "formation_skin" || item.category == "card_frame");
+                bool equippable = owned && (item.category == "hero_skin" || item.category == "vfx_skin" || item.category == "pet_skin" || item.category == "taunt_banner" || item.category == "room_theme" || item.category == "formation_skin" || item.category == "card_frame" || item.category == "damage_style" || item.category == "settlement_seal");
+                bool canAdExtendTrial = !owned && item.supportsTrial && !canTrial && loginState != null &&
+                    YifuMonetizationGuard.ShouldShowVoluntaryRewardEntry(
+                        loginState.monetizationPolicy, platform.SupportsVoluntaryRewardedAds, loginState.profile.hasPermanentAdFree);
                 if (item.category == "celebration")
                 {
                     string celLabel = activeRoom != null ? "房内燃放" : "建房可放";
@@ -1607,7 +2437,8 @@ namespace YifuGame.Game
                 }
                 else if (item.category == "light_card")
                 {
-                    string lcBtn = lightCardActive ? ("续费30天 · ¥" + (item.priceCentsCny / 100f).ToString("0")) : ("¥" + (item.priceCentsCny / 100f).ToString("0") + " 开通30天");
+                    string lcDaysText = item.itemId == "light_card_quarterly" ? "90天" : "30天";
+                    string lcBtn = lightCardActive ? ("续费" + lcDaysText + " · ¥" + (item.priceCentsCny / 100f).ToString("0")) : ("¥" + (item.priceCentsCny / 100f).ToString("0") + " 开通" + lcDaysText);
                     MakeButton(lcBtn, card.transform, new Vector2(0.5f, 0f), new Vector2(-68, 38), new Vector2(180, 48), () => BuyCatalogItem(captured, false));
                 }
                 else if (equippable)
@@ -1626,7 +2457,7 @@ namespace YifuGame.Game
                     string prefix = (isBundle && item.ownedInBundleCount > 0) ? "补齐 " : "";
                     string priceText = effCoins > 0 ? (prefix + effCoins + "币/¥" + (effCents / 100f).ToString("0.##")) : (prefix + "¥" + (effCents / 100f).ToString("0.##") + " 直购");
                     bool payCoins = effCoins > 0 && shopState.festiveCoins >= effCoins;
-                    bool splitRight = canTrial || item.supportsGifting;
+                    bool splitRight = canTrial || canAdExtendTrial || item.supportsGifting;
                     MakeButton(priceText, card.transform, new Vector2(0.5f, 0f), new Vector2(splitRight ? -72 : 0, 38),
                         new Vector2(splitRight ? 176 : 254, 48), () => BuyCatalogItem(captured, payCoins));
                     if (canTrial)
@@ -1634,11 +2465,16 @@ namespace YifuGame.Game
                         string trLabel = IsTrialUsed(item.itemId) ? "轻享试穿" : "免费试穿";
                         MakeButton(trLabel, card.transform, new Vector2(0.5f, 0f), new Vector2(96, 38), new Vector2(128, 48), () => StartItemTrial(captured), true);
                     }
+                    else if (canAdExtendTrial)
+                    {
+                        string adTrLabel = loginState.profile.hasPermanentAdFree ? "免广续试" : "观影续试";
+                        MakeButton(adTrLabel, card.transform, new Vector2(0.5f, 0f), new Vector2(96, 38), new Vector2(128, 48), () => ExtendItemTrialViaAd(captured), true);
+                    }
                 }
 
                 if (item.supportsGifting)
                 {
-                    if (canTrial)
+                    if (canTrial || canAdExtendTrial)
                     {
                         MakeButton("赠好友", card.transform, new Vector2(1f, 1f), new Vector2(-58, -32), new Vector2(94, 36), () => ShowGiftModal(captured), true);
                     }
@@ -1848,7 +2684,7 @@ namespace YifuGame.Game
             // 永不绝版书架切换条（多卷接力、自由切换在研卷、0 焦虑）
             if (passState.books != null && passState.books.Length > 0)
             {
-                int bCount = Mathf.Min(passState.books.Length, 3);
+                int bCount = Mathf.Min(passState.books.Length, 4);
                 for (int b = 0; b < bCount; b++)
                 {
                     var book = passState.books[b];
@@ -1858,10 +2694,11 @@ namespace YifuGame.Game
                     if (b == 0) shortName = "第1卷·新春招财";
                     else if (b == 1) shortName = "第2卷·五岳仙锋";
                     else if (b == 2) shortName = "第3卷·群英赏灯";
+                    else if (b == 3) shortName = "第4卷·十殿瑞兽";
                     string badge = book.active ? " [在研]" : "";
                     if (book.claimableCount > 0) badge += " 可领" + book.claimableCount;
                     MakeButton(shortName + badge, panel.transform, new Vector2(0.5f, 1f),
-                        new Vector2((b - (bCount - 1) * 0.5f) * 390f, -108), new Vector2(368, 46),
+                        new Vector2((b - (bCount - 1) * 0.5f) * 352f, -108), new Vector2(332, 46),
                         () => SelectTravelPassBook(capturedPassId), !viewing);
                 }
             }
@@ -1931,7 +2768,8 @@ namespace YifuGame.Game
                     {
                         if (resp != null && resp.ok)
                         {
-                            loginState.profile.festiveCoins = resp.totalFestiveCoins;
+                            if (resp.profile != null) loginState.profile = resp.profile;
+                            else loginState.profile.festiveCoins = resp.totalFestiveCoins;
                             SetBanner(resp.message);
                         }
                         else SetBanner("领取失败：" + err);
@@ -2659,6 +3497,22 @@ namespace YifuGame.Game
                         cameraTargetPos = nextTarget;
                         if (repeatedGround != null)
                             repeatedGround.position = new Vector3(Mathf.Floor(p.x / 5f) * 5f, Mathf.Floor(p.y / 5f) * 5f, 5);
+                        // 局内脚底八卦金光瑞纹（零改战斗服同步代码、纯视觉 0 数值）
+                        if (IsCosmeticActiveForSelf("formation_skin_bagua_gold", "formation_skin"))
+                        {
+                            if (myFormationHalo == null)
+                            {
+                                myFormationHalo = SpawnWorldSprite("MyFormationHalo", "preserved-ui__badge_compass",
+                                    new Vector3(p.x, p.y - 0.16f, 0f), 1.35f, -9450, new Color(1f, 0.84f, 0.34f, 0.52f));
+                            }
+                            myFormationHalo.transform.position = new Vector3(p.x, p.y - 0.16f, 0f);
+                            myFormationHalo.transform.rotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 28f);
+                        }
+                        else if (myFormationHalo != null)
+                        {
+                            ReleaseWorldSprite(myFormationHalo);
+                            myFormationHalo = null;
+                        }
                     }
                 }
             }
@@ -3447,6 +4301,29 @@ namespace YifuGame.Game
 
             // 1. 队友战绩榜（10 人斗法双列完整展示，先全量遍历读取本局战令经验避免截断成 +0）
             var statPlate = MakeImage("preserved-ui__card_paper", bg.transform, new Vector2(1f, 0.5f), new Vector2(-478, 52), new Vector2(880, 310), true);
+            if (IsCosmeticActiveForSelf("card_frame_wuyue_jade", "card_frame"))
+            {
+                statPlate.color = new Color(0.88f, 0.99f, 0.92f, 1f);
+                var jadeTag = MakeLabel("【五岳灵玉笺】", statPlate.transform, new Vector2(0f, 1f), new Vector2(98, -18), new Vector2(180, 26), 13);
+                jadeTag.color = new Color(0.11f, 0.45f, 0.34f, 1f);
+                jadeTag.fontStyle = FontStyle.Bold;
+            }
+            if (IsCosmeticActiveForSelf("seal_settlement_caishen", "settlement_seal"))
+            {
+                var sealImg = MakeImage("preserved-ui__badge_taiji", bg.transform, new Vector2(1f, 1f), new Vector2(-88, -74), new Vector2(88, 88), false);
+                sealImg.color = new Color(0.92f, 0.22f, 0.18f, 0.92f);
+                var sealLbl = MakeLabel("御赐招财", sealImg.transform, new Vector2(0.5f, 0f), new Vector2(0, -14), new Vector2(110, 26), 14);
+                sealLbl.color = new Color(0.88f, 0.16f, 0.14f, 1f);
+                sealLbl.fontStyle = FontStyle.Bold;
+            }
+            if (loginState != null && !string.IsNullOrEmpty(summary.matchId))
+            {
+                string capturedMatchId = summary.matchId;
+                MakeButton("收藏本局战绩", bg.transform, new Vector2(0f, 1f), new Vector2(126, -74), new Vector2(186, 46), () =>
+                {
+                    PinHighlightByMatchId(capturedMatchId, false);
+                }, true);
+            }
             string myId = loginState != null && loginState.profile != null ? loginState.profile.playerId : "";
             int myEarnedXp = 0;
             if (summary.players != null && summary.players.Length > 0)
@@ -3681,7 +4558,11 @@ namespace YifuGame.Game
             else if (selectedAffixes.Count < 2) selectedAffixes.Add(id);
             ShowLobbyPage();
         }
-        private void SetBanner(string msg) { statusBanner = msg; }
+        private void SetBanner(string msg)
+        {
+            statusBanner = msg;
+            statusToastUntil = Time.unscaledTime + 5.0f;
+        }
 
         private RectTransform MakeRect(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size)
         {
@@ -3741,11 +4622,11 @@ namespace YifuGame.Game
             var btn = img.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
             btn.onClick.AddListener(() => { audioManager?.PlayUiClick(); if (onClick != null) onClick.Invoke(); });
-            float padX = useSecondary ? 56f : 112f;
-            var txt = MakeLabel(label, img.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Mathf.Max(64f, size.x - padX), size.y - 10f), size.x < 190f ? 18 : 20);
+            float padX = useSecondary ? 76f : 112f;
+            var txt = MakeLabel(label, img.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Mathf.Max(64f, size.x - padX), size.y - 10f), size.x < 190f ? 17 : 20);
             txt.resizeTextForBestFit = true;
-            txt.resizeTextMinSize = 14;
-            txt.resizeTextMaxSize = size.x < 190f ? 18 : 21;
+            txt.resizeTextMinSize = 13;
+            txt.resizeTextMaxSize = size.x < 190f ? 17 : 20;
             txt.color = useSecondary ? new Color(0.11f, 0.24f, 0.19f) : new Color(0.99f, 0.96f, 0.86f);
             return btn;
         }

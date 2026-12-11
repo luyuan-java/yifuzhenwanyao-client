@@ -51,6 +51,31 @@ namespace YifuGame.Protocol
     }
 
     [Serializable]
+    public sealed class LoadoutPresetDto
+    {
+        public string presetId;
+        public string name;
+        public string mode;
+        public string heroId;
+        public string formationId;
+        public string[] affixes;
+    }
+
+    [Serializable]
+    public sealed class MatchHighlightDto
+    {
+        public string matchId;
+        public string mode;
+        public string result;
+        public int wavesCleared;
+        public int durationSec;
+        public int kills;
+        public bool isMvp;
+        public string heroId;
+        public long recordedAtUnix;
+    }
+
+    [Serializable]
     public sealed class PlayerProfileDto
     {
         public string playerId;
@@ -62,6 +87,8 @@ namespace YifuGame.Protocol
         public string equippedRoomThemeId;
         public string equippedFormationSkinId;
         public string equippedCardFrameId;
+        public string equippedDamageStyleId;
+        public string equippedSealId;
         public string equippedPetId;
         public string equippedTauntId;
         public int festiveCoins;
@@ -69,6 +96,9 @@ namespace YifuGame.Protocol
         public long lightCardExpiresAtUnix;
         public int lightCardTrialWeekKey;
         public int lightCardWeeklyTrialsUsed;
+        public int adRewardWeekKey;
+        public int adBagWeeklyUsed;
+        public int adTrialExtendWeeklyUsed;
         public bool travelPassUnlocked;
         public int travelPassXp;
         public int[] claimedFreeLevels;
@@ -87,6 +117,11 @@ namespace YifuGame.Protocol
         public int forgeEssence;
         public int weeklyCelebrationWeek;
         public int weeklyCelebrationCoins;
+        public int presetSlotCap;
+        public LoadoutPresetDto[] loadoutPresets;
+        public int highlightSlotCap;
+        public MatchHighlightDto[] recentMatches;
+        public MatchHighlightDto[] pinnedHighlights;
     }
 
     [Serializable]
@@ -330,6 +365,7 @@ namespace YifuGame.Protocol
         public string playerId;
         public string platformId;
         public string slotId;
+        public string targetItemId;
         public bool userInitiated;
     }
 
@@ -337,11 +373,73 @@ namespace YifuGame.Protocol
     public sealed class ClaimRewardedAdResponseDto
     {
         public bool ok;
+        public string slotId;
         public bool skippedViaAdFree;
         public int rewardCoinsGranted;
         public int combatBonusGranted;
         public int totalFestiveCoins;
+        public int weeklyUsed;
+        public int weeklyCap;
+        public string trialExtendedItemId;
+        public long trialExpiresAtUnix;
         public string message;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class SavePresetRequestDto
+    {
+        public string playerId;
+        public string presetId;
+        public string name;
+        public string mode;
+        public string heroId;
+        public string formationId;
+        public string[] affixes;
+    }
+
+    [Serializable]
+    public sealed class DeletePresetRequestDto
+    {
+        public string playerId;
+        public string presetId;
+    }
+
+    [Serializable]
+    public sealed class PresetResponseDto
+    {
+        public bool ok;
+        public int presetSlotCap;
+        public LoadoutPresetDto[] loadoutPresets;
+        public string message;
+        public PlayerProfileDto profile;
+        public string errorMessage;
+    }
+
+    [Serializable]
+    public sealed class PinHighlightRequestDto
+    {
+        public string playerId;
+        public string matchId;
+    }
+
+    [Serializable]
+    public sealed class UnpinHighlightRequestDto
+    {
+        public string playerId;
+        public string matchId;
+    }
+
+    [Serializable]
+    public sealed class HighlightResponseDto
+    {
+        public bool ok;
+        public int highlightSlotCap;
+        public MatchHighlightDto[] recentMatches;
+        public MatchHighlightDto[] pinnedHighlights;
+        public string message;
+        public PlayerProfileDto profile;
         public string errorMessage;
     }
 

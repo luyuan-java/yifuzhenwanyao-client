@@ -1,30 +1,16 @@
 {
-    "passed": true,
+    "passed": false,
     "editorVersion": "7000.0.0a22",
     "graphicsDevice": "Direct3D12",
-    "timestampUtc": "2026-12-05T12:28:20.9636276Z",
-    "failure": "",
+    "timestampUtc": "2026-12-11T02:06:36.5085750Z",
+    "failure": "System.Exception: Smoke check failed: Daoist Taiji-Bagua center plaza spawned\r\n   at YifuGame.Editor.YifuBattleSmokeReview.Require(Boolean cond, String desc) in F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-client\\Assets\\Editor\\YifuBattleSmokeReview.cs:line 93\r\n   at YifuGame.Editor.YifuBattleSmokeReview.Tick() in F:\\work\\xuanming-ai-workspace\\yifuzhenwanyao\\yifuzhenwanyao-client\\Assets\\Editor\\YifuBattleSmokeReview.cs:line 129",
     "checks": [
         "YifuMultiplayerGameController active in MainGame",
         "Lobby rendered with Solo QuickMatch button",
-        "BattleGround spawned",
-        "Daoist Taiji-Bagua center plaza spawned",
-        "Spring Festival stone lantern pillars spawned",
-        "BattleSkillDock skill bar rendered",
-        "No bogus Lv.0 UpgradeModal popped up on battle entry",
-        "Starter weapon skill displayed on HUD",
-        "Active ultimate skill displayed on HUD",
-        "Zero magenta (#FF00FF) error pixels on live battle frame (D3D12/URP)",
-        "Zero magenta pixels during ultimate burst",
-        "Extract settlement button accessible",
-        "SettlementModal opened after graceful extract",
-        "Zero magenta pixels behind settlement modal"
+        "BattleGround spawned"
     ],
     "runtimeErrors": [],
     "captureFiles": [
-        "IntegrationReports/captures/smoke-lobby.png",
-        "IntegrationReports/captures/smoke-battle-live.png",
-        "IntegrationReports/captures/smoke-battle-ultimate.png",
-        "IntegrationReports/captures/smoke-settlement.png"
+        "IntegrationReports/captures/smoke-lobby.png"
     ]
 }
